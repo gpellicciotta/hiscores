@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 986.3, input: 186, output: 65088, cache_read: 13697604, cache_write: 217772}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T11:45:38Z"
 ---
 # T0010: Add the Admin Console skeleton at admin/ on support.webapp with the neutral look
 
@@ -39,4 +44,7 @@ Add the Admin Console skeleton at admin/ on support.webapp with the neutral look
 
 - [2026-12-08] **[Doc]**
   Updated devops, admin spec, style guide, wireframes, and CHANGELOG.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
