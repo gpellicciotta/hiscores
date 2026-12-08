@@ -10,9 +10,9 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
   | Method   | Path                       | State   | Does                                                                |
   | :------- | :------------------------- | :------ | :------------------------------------------------------------------ |
-  | `GET`    | `/api/auth-token/callback` | planned | Validate an Auth authorization code and return a one-time passcode. |
-  | `POST`   | `/api/auth-token`          | planned | Exchange the one-time passcode for a 30-day session token.          |
-  | `DELETE` | `/api/auth-token`          | planned | Revoke the current session token, which signs the user out.         |
+  | `GET`    | `/api/auth-token/callback` | served  | Validate an Auth authorization code and return a one-time passcode. |
+  | `POST`   | `/api/auth-token`          | served  | Exchange the one-time passcode for a 30-day session token.          |
+  | `DELETE` | `/api/auth-token`          | served  | Revoke the current session token, which signs the user out.         |
 
 - Users (`R1`, `R9`):
 
@@ -189,7 +189,7 @@ Validates the code that [Auth](https://auth.pellicciotta.com) redirected the bro
 
 **Errors**
 - `400 missing-authorization-code`
-- `403 sign-in-failed` (Auth rejected the code)
+- `403 sign-in-failed` (Auth rejected the code, or another account already uses the email address Auth reports)
 
 **Response**
 `200 OK`
@@ -209,6 +209,7 @@ Exchanges a one-time passcode for a Bearer session token valid for 30 days.
 
 **Notes**
 - The passcode works once; it expires after 5 minutes.
+- The Basic credentials are the email address and the passcode, joined by a colon and Base64-encoded.
 - The reply also sets the cookie `remember-me` to the session token, for 30 days on path `/`.
 - A request that carries a valid Bearer session token instead of Basic credentials gets that session back.
 

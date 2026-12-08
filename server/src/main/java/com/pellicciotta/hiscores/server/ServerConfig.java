@@ -22,30 +22,59 @@ import java.util.Map;
  * @param corsAllowedOrigins the origins allowed to call the API from a browser; empty allows none
  * @param rateLimitPerMinute the requests a client address may make to the API in one minute
  * @param minClientVersions the minimum {@code Client-Version} per client name; a client below it gets 426
+ * @param authBaseUrl the origin of Auth, the sign-in service
+ * @param authAppName the name of this application in Auth
+ * @param authAppSecret the secret of this application in Auth, or {@code null} when none is set; a secret
  */
 public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbPassword, Path webappDir, Path adminDir,
-    List<String> corsAllowedOrigins, int rateLimitPerMinute, Map<String, String> minClientVersions) {
+    List<String> corsAllowedOrigins, int rateLimitPerMinute, Map<String, String> minClientVersions,
+    String authBaseUrl, String authAppName, String authAppSecret) {
   private static final String ENV_PREFIX = "HISCORES_";
   private static final int DEFAULT_RATE_LIMIT_PER_MINUTE = 120;
+  private static final String DEFAULT_AUTH_BASE_URL = "https://auth.pellicciotta.com";
+  private static final String DEFAULT_AUTH_APP_NAME = "hiscores";
 
   /** The setting names in listing order. */
   static final List<String> NAMES = List.of("port", "db-jdbc-url", "db-user", "db-password", "webapp-dir", "admin-dir",
-      "cors-allowed-origins", "rate-limit-per-minute", "min-client-versions");
+      "cors-allowed-origins", "rate-limit-per-minute", "min-client-versions", "auth-base-url", "auth-app-name",
+      "auth-app-secret");
 
-  private static final Map<String, String> DEFAULTS = Map.of(
-      "port", "8080",
-      "db-jdbc-url", "jdbc:mariadb://localhost:3306/hiscores",
-      "db-user", "hiscores",
-      "webapp-dir", "webapp/src",
-      "admin-dir", "admin",
-      "cors-allowed-origins", "",
-      "rate-limit-per-minute", "120",
-      "min-client-versions", "");
+  private static final Map<String, String> DEFAULTS = Map.ofEntries(
+      Map.entry("port", "8080"),
+      Map.entry("db-jdbc-url", "jdbc:mariadb://localhost:3306/hiscores"),
+      Map.entry("db-user", "hiscores"),
+      Map.entry("webapp-dir", "webapp/src"),
+      Map.entry("admin-dir", "admin"),
+      Map.entry("cors-allowed-origins", ""),
+      Map.entry("rate-limit-per-minute", "120"),
+      Map.entry("min-client-versions", ""),
+      Map.entry("auth-base-url", DEFAULT_AUTH_BASE_URL),
+      Map.entry("auth-app-name", DEFAULT_AUTH_APP_NAME));
 
   /** Copies the lists and maps, so the record stays immutable. */
   public ServerConfig {
     corsAllowedOrigins = List.copyOf(corsAllowedOrigins);
     minClientVersions = Map.copyOf(minClientVersions);
+  }
+
+  /**
+   * Creates settings with the default Auth connection: the production Auth, the application {@code hiscores}, and no
+   * secret.
+   *
+   * @param port the TCP port to listen on
+   * @param dbJdbcUrl the JDBC URL of the MariaDB database
+   * @param dbUser the database user
+   * @param dbPassword the database password, or {@code null}
+   * @param webappDir the directory the web app is served from
+   * @param adminDir the directory the Admin Console is served from
+   * @param corsAllowedOrigins the origins allowed to call the API from a browser
+   * @param rateLimitPerMinute the requests a client address may make to the API in one minute
+   * @param minClientVersions the minimum {@code Client-Version} per client name
+   */
+  public ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbPassword, Path webappDir, Path adminDir,
+      List<String> corsAllowedOrigins, int rateLimitPerMinute, Map<String, String> minClientVersions) {
+    this(port, dbJdbcUrl, dbUser, dbPassword, webappDir, adminDir, corsAllowedOrigins, rateLimitPerMinute,
+        minClientVersions, DEFAULT_AUTH_BASE_URL, DEFAULT_AUTH_APP_NAME, null);
   }
 
   /**
@@ -90,7 +119,10 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
         Path.of(values.get("admin-dir")),
         parseOrigins(values.get("cors-allowed-origins")),
         parseRateLimit(values.get("rate-limit-per-minute")),
-        parseMinClientVersions(values.get("min-client-versions")));
+        parseMinClientVersions(values.get("min-client-versions")),
+        values.get("auth-base-url"),
+        values.get("auth-app-name"),
+        values.get("auth-app-secret"));
   }
 
   /**
@@ -120,7 +152,10 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
     text.append("  rate-limit-per-minute: ").append(rateLimitPerMinute).append('\n');
     text.append("  min-client-versions: ").append(minClientVersions.entrySet().stream()
         .sorted(Map.Entry.comparingByKey()).map(entry -> entry.getKey() + "=" + entry.getValue())
-        .collect(java.util.stream.Collectors.joining(",")));
+        .collect(java.util.stream.Collectors.joining(","))).append('\n');
+    text.append("  auth-base-url: ").append(authBaseUrl).append('\n');
+    text.append("  auth-app-name: ").append(authAppName).append('\n');
+    text.append("  auth-app-secret: ").append(authAppSecret == null ? "<unset>" : "***");
     return text.toString();
   }
 

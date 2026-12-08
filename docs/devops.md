@@ -69,6 +69,9 @@ Configuration files are not supported yet.
 | `--cors-allowed-origins`  | `HISCORES_CORS_ALLOWED_ORIGINS`  | none                                     | Comma-separated origins allowed to call the API from a browser, such as `https://hiscores.example`.               |
 | `--rate-limit-per-minute` | `HISCORES_RATE_LIMIT_PER_MINUTE` | `120`                                    | Requests per minute and client address before `429 too-many-requests`.                                            |
 | `--min-client-versions`   | `HISCORES_MIN_CLIENT_VERSIONS`   | none                                     | Comma-separated `{{client-name}}={{version}}` minimums, such as `hiscores.webapp=0.2.0`; older clients get `426`. |
+| `--auth-base-url`         | `HISCORES_AUTH_BASE_URL`         | `https://auth.pellicciotta.com`          | Origin of Auth, which validates the authorization codes of sign-in.                                               |
+| `--auth-app-name`         | `HISCORES_AUTH_APP_NAME`         | `hiscores`                               | Name of this application in Auth.                                                                                 |
+| `--auth-app-secret`       | `HISCORES_AUTH_APP_SECRET`       | none                                     | Secret of this application in Auth; a secret, shown as `***` when listed. Sign-in fails with `403` without it.    |
 
 The server counts requests per client address from the first `X-Forwarded-For` entry that the proxy in front of the server sets.
 Without that header, all requests share one address, because the HTTP layer does not expose the socket address.

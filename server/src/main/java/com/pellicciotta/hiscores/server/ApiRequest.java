@@ -59,6 +59,11 @@ public final class ApiRequest {
     return request.getMethod();
   }
 
+  /** Returns the value of a request header, or {@code null} when the request does not send it. */
+  public String header(String name) {
+    return request.getHeader(name);
+  }
+
   /** Returns the request path without the query string. */
   public String path() {
     return request.getRequestURI();

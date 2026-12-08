@@ -18,10 +18,19 @@ repositories {
       password = project.findProperty("github.token") ?: System.getenv("GITHUB_TOKEN")
     }
   }
+  // auth-client-java is published to GitHub Packages by the Auth project, with the same credentials.
+  maven {
+    url = 'https://maven.pkg.github.com/gpellicciotta/auth'
+    credentials {
+      username = project.findProperty("github.username") ?: System.getenv("GITHUB_USERNAME")
+      password = project.findProperty("github.token") ?: System.getenv("GITHUB_TOKEN")
+    }
+  }
 }
 
 dependencies {
   implementation     libs.support.java
+  implementation     libs.auth.client.java
   implementation     libs.gson
   runtimeOnly        libs.mariadb.client
   testImplementation libs.junit.jupiter.api

@@ -24,7 +24,7 @@ public final class ApiHandler implements HttpRequestHandler {
   private final CorsPolicy cors;
   private final ClientVersionPolicy clientVersions;
   private final RequestThrottle throttle;
-  private final ApiRouter router = new ApiRouter();
+  private final ApiRouter router;
   private final Instant startTime = Instant.now();
   private volatile DatabaseStatus cachedStatus;
   private volatile long cachedAt;
@@ -36,8 +36,20 @@ public final class ApiHandler implements HttpRequestHandler {
    * @param config the settings that hold the CORS origins, the minimum client versions, and the throttle limit
    */
   public ApiHandler(DatabaseProbe probe, ServerConfig config) {
+    this(probe, config, null, null);
+  }
+
+  /**
+   * Creates the handler with the request policies of the settings, authenticated callers, and the sign-in routes.
+   *
+   * @param probe the database check that {@code /api/status} reports
+   * @param config the settings that hold the CORS origins, the minimum client versions, and the throttle limit
+   * @param authenticator identifies the caller of each request, or {@code null} to treat every caller as anonymous
+   * @param signIn the sign-in routes, or {@code null} for none
+   */
+  public ApiHandler(DatabaseProbe probe, ServerConfig config, Authenticator authenticator, AuthTokenRoutes signIn) {
     this(probe, new CorsPolicy(config.corsAllowedOrigins()), new ClientVersionPolicy(config.minClientVersions()),
-        new RequestThrottle(config.rateLimitPerMinute(), System::currentTimeMillis));
+        new RequestThrottle(config.rateLimitPerMinute(), System::currentTimeMillis), authenticator, signIn);
   }
 
   /**
@@ -49,6 +61,12 @@ public final class ApiHandler implements HttpRequestHandler {
    * @param throttle the per-address request limit
    */
   ApiHandler(DatabaseProbe probe, CorsPolicy cors, ClientVersionPolicy clientVersions, RequestThrottle throttle) {
+    this(probe, cors, clientVersions, throttle, null, null);
+  }
+
+  private ApiHandler(DatabaseProbe probe, CorsPolicy cors, ClientVersionPolicy clientVersions,
+      RequestThrottle throttle, Authenticator authenticator, AuthTokenRoutes signIn) {
+    this.router = new ApiRouter(authenticator);
     this.probe = probe;
     this.cors = cors;
     this.clientVersions = clientVersions;
@@ -56,6 +74,9 @@ public final class ApiHandler implements HttpRequestHandler {
     router.register("GET", "/api", "Describe the API", List.of(), this::describe);
     router.register("GET", "/api/version", "Get the server version", List.of(), this::version);
     router.register("GET", "/api/status", "Get the health, uptime, and database status", List.of(), this::status);
+    if (signIn != null) {
+      signIn.register(router);
+    }
   }
 
   @Override

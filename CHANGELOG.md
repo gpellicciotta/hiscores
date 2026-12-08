@@ -9,6 +9,8 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Added the sign-in routes `GET /api/auth-token/callback`, `POST /api/auth-token`, and `DELETE /api/auth-token` on `auth-client-java` 3.0.0: the first sign-in creates the user, each sign-in updates `name` and `email` and adds the `admin` realm, a one-time passcode works once for 5 minutes, and a session lasts 30 days with the `remember-me` cookie.
+- Config: Added the `auth-base-url`, `auth-app-name`, and `auth-app-secret` settings, and wired the `Authenticator` into the API router.
 - BackEnd: Added `UserRepository` and `TokenRepository` for users, session tokens, one-time passcodes, and `add-score` tokens, with a unique `tokens.secret` column; expired tokens count as missing.
 - BackEnd: Added the `Authenticator` that turns `Authorization: Bearer` and `X-Add-Score-Token` into a `Caller` and enforces the Public, Registered, Owner, Self, Admin, and Token roles with `401` and `403`, and resolved `me` in `{{user-id}}` through `ApiRequest.userId`.
 - BackEnd: Added the REST request policies: CORS with `Vary: Origin` and a `204` preflight, `426 upgrade-required` with an `Upgrade` header for clients below `min-client-versions`, and the per-address throttle with `429 too-many-requests` and `Retry-After`.

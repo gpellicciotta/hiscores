@@ -94,6 +94,24 @@ class ServerConfigTest {
   }
 
   @Test
+  void authSettingsDefaultToTheProductionAuthAndResolveFromTheEnvironment() {
+    ServerConfig defaults = ServerConfig.resolve(List.of(), Map.of());
+
+    assertEquals("https://auth.pellicciotta.com", defaults.authBaseUrl());
+    assertEquals("hiscores", defaults.authAppName());
+    assertNull(defaults.authAppSecret());
+
+    ServerConfig custom = ServerConfig.resolve(List.of("--auth-app-name=hiscores-test"),
+        Map.of("HISCORES_AUTH_BASE_URL", "http://localhost:9000", "HISCORES_AUTH_APP_SECRET", "app-s3cret"));
+
+    assertEquals("http://localhost:9000", custom.authBaseUrl());
+    assertEquals("hiscores-test", custom.authAppName());
+    assertEquals("app-s3cret", custom.authAppSecret());
+    assertFalse(custom.describe().contains("app-s3cret"));
+    assertTrue(custom.describe().contains("auth-app-secret: ***"));
+  }
+
+  @Test
   void describeRedactsThePassword() {
     ServerConfig config = ServerConfig.resolve(List.of("--db-password=s3cret"), Map.of());
 

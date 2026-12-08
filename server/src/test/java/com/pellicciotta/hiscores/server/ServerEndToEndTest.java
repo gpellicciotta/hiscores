@@ -8,6 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.pellicciotta.hiscores.server.AuthGateway.Identity;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.URI;
@@ -16,7 +17,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -134,7 +138,8 @@ class ServerEndToEndTest {
       assertFalse(route.get("description").getAsString().isBlank());
       assertTrue(route.get("realms").isJsonArray());
     }
-    assertEquals(List.of("/api", "/api/status", "/api/version"), patterns);
+    assertEquals(List.of("/api", "/api/auth-token", "/api/auth-token", "/api/auth-token/callback", "/api/status",
+        "/api/version"), patterns);
     assertEquals("GET", routes.get(0).getAsJsonObject().get("method").getAsString());
   }
 
@@ -158,5 +163,87 @@ class ServerEndToEndTest {
     assertTrue(get("/admin").body().contains("ADMIN"));
     assertTrue(get("/admin/").body().contains("ADMIN"));
     assertTrue(get("/admin/users").body().contains("ADMIN"));
+  }
+
+  private HttpResponse<String> send(String method, String path, String authorization) throws Exception {
+    HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+        .method(method, HttpRequest.BodyPublishers.noBody());
+    if (authorization != null) {
+      builder.header("Authorization", authorization);
+    }
+    return http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+  }
+
+  /** Replaces the server with one whose Auth is a fake that knows one account and whose users live in memory. */
+  private AuthTokenRoutesTest.MutableClock startSignInServer() throws Exception {
+    server.stop();
+    AuthTokenRoutesTest.MutableClock clock = new AuthTokenRoutesTest.MutableClock(Instant.now());
+    AuthTokenRoutesTest.InMemoryStore store = new AuthTokenRoutesTest.InMemoryStore(clock);
+    AuthTokenRoutesTest.FakeGateway gateway = new AuthTokenRoutesTest.FakeGateway();
+    gateway.identities.put("good-code", new Identity(912, "Hilde Jansen", "hilde@example.com", false));
+    ServerConfig config = new ServerConfig(port, "jdbc:mariadb://unused/hiscores", "hiscores", null,
+        tempDir.resolve("webapp"), tempDir.resolve("admin"));
+    server = new HiscoresServer(config, () -> DatabaseStatus.UP, gateway, store, clock);
+    server.start();
+    return clock;
+  }
+
+  @Test
+  void signsInThroughTheCallbackTheExchangeAndSignsOut() throws Exception {
+    startSignInServer();
+
+    HttpResponse<String> callback = get("/api/auth-token/callback?authorization-code=good-code");
+    assertEquals(200, callback.statusCode());
+    JsonObject passcode = JsonParser.parseString(callback.body()).getAsJsonObject();
+    assertEquals("hilde@example.com", passcode.get("email").getAsString());
+
+    String basic = Base64.getEncoder().encodeToString(
+        ("hilde@example.com:" + passcode.get("one-time-passcode").getAsString()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    HttpResponse<String> exchange = send("POST", "/api/auth-token", "Basic " + basic);
+    assertEquals(200, exchange.statusCode());
+    JsonObject session = JsonParser.parseString(exchange.body()).getAsJsonObject();
+    String token = session.get("bearer-token").getAsString();
+    String cookie = exchange.headers().firstValue("Set-Cookie").orElse("");
+    assertTrue(cookie.startsWith("remember-me=" + token), cookie);
+    assertTrue(cookie.contains("Path=/"), cookie);
+    assertTrue(cookie.contains("Max-Age=" + Duration.ofDays(30).toSeconds()), cookie);
+
+    HttpResponse<String> again = send("POST", "/api/auth-token", "Bearer " + token);
+    assertEquals(200, again.statusCode());
+    assertEquals(token, JsonParser.parseString(again.body()).getAsJsonObject().get("bearer-token").getAsString());
+
+    HttpResponse<String> signedOut = send("DELETE", "/api/auth-token", "Bearer " + token);
+    assertEquals(204, signedOut.statusCode());
+    assertTrue(signedOut.headers().firstValue("Set-Cookie").orElse("").startsWith("remember-me="));
+
+    HttpResponse<String> afterwards = send("DELETE", "/api/auth-token", "Bearer " + token);
+    assertEquals(401, afterwards.statusCode());
+    assertEquals("unauthorized", JsonParser.parseString(afterwards.body()).getAsJsonObject().get("code").getAsString());
+  }
+
+  @Test
+  void aRejectedCodeAndAReusedPasscodeAnswerTheirErrors() throws Exception {
+    startSignInServer();
+
+    HttpResponse<String> rejected = get("/api/auth-token/callback?authorization-code=bad-code");
+    assertEquals(403, rejected.statusCode());
+    assertEquals("sign-in-failed", JsonParser.parseString(rejected.body()).getAsJsonObject().get("code").getAsString());
+    assertEquals(400, get("/api/auth-token/callback").statusCode());
+
+    JsonObject passcode = JsonParser.parseString(get("/api/auth-token/callback?authorization-code=good-code").body())
+        .getAsJsonObject();
+    String basic = "Basic " + Base64.getEncoder().encodeToString(
+        ("hilde@example.com:" + passcode.get("one-time-passcode").getAsString()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    assertEquals(200, send("POST", "/api/auth-token", basic).statusCode());
+    HttpResponse<String> reused = send("POST", "/api/auth-token", basic);
+    assertEquals(401, reused.statusCode());
+    assertEquals("invalid-passcode", JsonParser.parseString(reused.body()).getAsJsonObject().get("code").getAsString());
+  }
+
+  @Test
+  void anUnknownBearerTokenAnswersUnauthorizedEvenOnAPublicRoute() throws Exception {
+    startSignInServer();
+
+    assertEquals(401, send("GET", "/api/version", "Bearer unknown").statusCode());
   }
 }
