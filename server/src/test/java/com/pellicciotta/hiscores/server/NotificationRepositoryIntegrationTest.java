@@ -40,7 +40,7 @@ class NotificationRepositoryIntegrationTest {
     source = ConnectionSource.jdbc(url, System.getenv().getOrDefault("HISCORES_TEST_DB_USER", "hiscores"),
         System.getenv("HISCORES_TEST_DB_PASSWORD"));
     try (Connection connection = source.open()) {
-      SchemaInstaller.install(connection);
+      new SchemaManager(connection).setup();
     }
     repository = new NotificationRepository(source);
     userId = insertUser();

@@ -35,7 +35,7 @@ class CliTest {
   @Test
   void helpListsEveryActionAndOption() {
     assertEquals(0, run("help"));
-    for (String word : new String[] {"start", "version", "test-db-connectivity", "--port", "HISCORES_PORT", "--db-password"}) {
+    for (String word : new String[] {"start", "version", "test-db-connectivity", "upgrade-repository", "--port", "HISCORES_PORT", "--db-password"}) {
       assertTrue(out().contains(word), "help lacks " + word);
     }
   }
@@ -64,5 +64,18 @@ class CliTest {
     assertEquals(1, run("test-db-connectivity", "--db-jdbc-url=jdbc:mariadb://127.0.0.1:1/hiscores", "--db-password=s3cret"));
     assertTrue(err().contains("Database connection failed"), err());
     assertTrue(!err().contains("s3cret") && !out().contains("s3cret"));
+  }
+
+  @Test
+  void upgradeRepositoryFailureExitsWithOneWithoutLeakingThePassword() {
+    assertEquals(1, run("upgrade-repository", "--db-jdbc-url=jdbc:mariadb://127.0.0.1:1/hiscores", "--db-password=s3cret"));
+    assertTrue(err().contains("could not be upgraded"), err());
+    assertTrue(!err().contains("s3cret") && !out().contains("s3cret"));
+  }
+
+  @Test
+  void upgradeRepositoryRejectsInvalidOptionsWithTwo() {
+    assertEquals(2, run("upgrade-repository", "--port=abc"));
+    assertTrue(err().contains("port"), err());
   }
 }

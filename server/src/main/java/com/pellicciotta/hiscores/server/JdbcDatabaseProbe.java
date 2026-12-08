@@ -1,11 +1,13 @@
 package com.pellicciotta.hiscores.server;
 
+import com.pellicciotta.support.app.Version;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Optional;
 
-/** A {@link DatabaseProbe} that connects over JDBC and runs {@code SELECT 1}. */
+/** A {@link DatabaseProbe} that connects over JDBC, runs {@code SELECT 1}, and reads the active schema version. */
 public final class JdbcDatabaseProbe implements DatabaseProbe {
   private static final int TIMEOUT_SECONDS = 3;
 
@@ -13,6 +15,7 @@ public final class JdbcDatabaseProbe implements DatabaseProbe {
   private final String user;
   private final String password;
   private volatile String lastError;
+  private volatile String lastVersion;
 
   /**
    * Creates a probe.
@@ -35,12 +38,29 @@ public final class JdbcDatabaseProbe implements DatabaseProbe {
       statement.setQueryTimeout(TIMEOUT_SECONDS);
       statement.execute("SELECT 1");
       lastError = null;
+      lastVersion = readActiveVersion(connection);
       return DatabaseStatus.UP;
     }
     catch (SQLException e) {
       lastError = e.getMessage();
+      lastVersion = null;
       return DatabaseStatus.DOWN;
     }
+  }
+
+  private static String readActiveVersion(Connection connection) {
+    try {
+      Version version = new SchemaManager(connection).activeVersion();
+      return version == null ? null : version.getVersionString();
+    }
+    catch (RuntimeException e) { // A database that answers but cannot tell its version is still up
+      return null;
+    }
+  }
+
+  @Override
+  public Optional<String> activeVersion() {
+    return Optional.ofNullable(lastVersion);
   }
 
   /**

@@ -1,5 +1,11 @@
--- Hiscores MariaDB schema; see docs/specs/data-model-spec.md. Every statement is idempotent.
+-- Hiscores MariaDB upgrade script: each block runs once, for the versions after the active version, up to the codebase version.
+-- Add a block per new version, tagged '-- <X.Y>', and add the same version to Versions and its changes to setup-db.sql.
+-- Every statement carries a tag and never names the database.
 
+-- <0.1> Setting the character set
+/*!50503 SET NAMES utf8mb4 */;
+
+-- <0.1> Creating table `versions`
 CREATE TABLE IF NOT EXISTS `versions` (
   `version`           VARCHAR(50)  NOT NULL,
   `major-version`     INT          NOT NULL,
@@ -12,6 +18,7 @@ CREATE TABLE IF NOT EXISTS `versions` (
   PRIMARY KEY (`version`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- <0.1> Creating table `users`
 CREATE TABLE IF NOT EXISTS `users` (
   `id`                 BIGINT       NOT NULL AUTO_INCREMENT,
   `auth-user-id`       BIGINT       NULL,
@@ -27,6 +34,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   UNIQUE KEY `users-email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- <0.1> Creating table `tokens`
 CREATE TABLE IF NOT EXISTS `tokens` (
   `id`                 BIGINT       NOT NULL AUTO_INCREMENT,
   `type`               ENUM('session', 'one-time-code', 'add-score') NOT NULL,
@@ -42,6 +50,7 @@ CREATE TABLE IF NOT EXISTS `tokens` (
   CONSTRAINT `tokens-user-fk` FOREIGN KEY (`user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- <0.1> Creating table `games`
 CREATE TABLE IF NOT EXISTS `games` (
   `id`               BIGINT        NOT NULL AUTO_INCREMENT,
   `owner-user-id`    BIGINT        NOT NULL,
@@ -59,6 +68,7 @@ CREATE TABLE IF NOT EXISTS `games` (
   CONSTRAINT `games-owner-fk` FOREIGN KEY (`owner-user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- <0.1> Creating table `scores`
 CREATE TABLE IF NOT EXISTS `scores` (
   `id`               BIGINT       NOT NULL AUTO_INCREMENT,
   `game-id`          BIGINT       NOT NULL,
@@ -75,6 +85,7 @@ CREATE TABLE IF NOT EXISTS `scores` (
   CONSTRAINT `scores-player-fk` FOREIGN KEY (`player-id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- <0.1> Creating table `notifications`
 CREATE TABLE IF NOT EXISTS `notifications` (
   `id`            BIGINT        NOT NULL AUTO_INCREMENT,
   `user-id`       BIGINT        NOT NULL,
@@ -90,5 +101,9 @@ CREATE TABLE IF NOT EXISTS `notifications` (
   CONSTRAINT `notifications-user-fk` FOREIGN KEY (`user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+-- <0.1> Retiring other versions
+UPDATE `versions` SET `deletion-time` = CURRENT_TIMESTAMP WHERE `version` NOT IN ('0.1.0') AND `deletion-time` IS NULL;
+
+-- <0.1> Recording version 0.1.0
 INSERT IGNORE INTO `versions` (`version`, `major-version`, `minor-version`, `patch-version`, `label`, `info`)
-VALUES ('1.0.0', 1, 0, 0, 'initial', 'Users, tokens, games, scores, and notifications.');
+VALUES ('0.1.0', 0, 1, 0, NULL, '["Initial schema with users, tokens, games, scores, and notifications"]');

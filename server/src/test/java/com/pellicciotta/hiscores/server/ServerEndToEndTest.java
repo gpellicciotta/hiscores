@@ -25,6 +25,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,7 +52,7 @@ class ServerEndToEndTest {
       port = socket.getLocalPort();
     }
     ServerConfig config = new ServerConfig(port, "jdbc:mariadb://unused/hiscores", "hiscores", null, webapp, admin);
-    server = new HiscoresServer(config, () -> DatabaseStatus.UP);
+    server = new HiscoresServer(config, probeAt("0.1.0"));
     server.start();
   }
 
@@ -99,9 +100,24 @@ class ServerEndToEndTest {
     String hildeSession = store.createSession(hilde.id(), clock.instant().plus(Duration.ofDays(30))).secret();
     ServerConfig config = new ServerConfig(port, "jdbc:mariadb://unused/hiscores", "hiscores", null,
         tempDir.resolve("webapp"), tempDir.resolve("admin")).withChangelogFile(changelog);
-    server = new HiscoresServer(config, () -> DatabaseStatus.UP, new AuthTokenRoutesTest.FakeGateway(), store, clock);
+    server = new HiscoresServer(config, probeAt("0.1.0"), new AuthTokenRoutesTest.FakeGateway(), store, clock);
     server.start();
     return new OperationsServer(adminSession, hildeSession);
+  }
+
+  /** A probe of a reachable database whose schema is at the given version, or has none when the version is null. */
+  private static DatabaseProbe probeAt(String version) {
+    return new DatabaseProbe() {
+      @Override
+      public DatabaseStatus check() {
+        return DatabaseStatus.UP;
+      }
+
+      @Override
+      public Optional<String> activeVersion() {
+        return Optional.ofNullable(version);
+      }
+    };
   }
 
   private static JsonObject object(HttpResponse<String> response) {
@@ -122,7 +138,7 @@ class ServerEndToEndTest {
     assertEquals("http://localhost:" + port + "/api", body.get("base-url").getAsString());
     assertEquals("running", body.get("status").getAsString());
     assertEquals("connected", body.get("repository-status").getAsString());
-    assertEquals(SchemaInstaller.SCHEMA_VERSION, body.get("repository-version").getAsString());
+    assertEquals("0.1.0", body.get("repository-version").getAsString());
     assertTrue(body.get("uptime-millis").getAsLong() >= 0);
     assertFalse(body.get("uptime").getAsString().isBlank());
     assertTrue(body.getAsJsonObject("min-client-versions").isEmpty());
@@ -141,6 +157,20 @@ class ServerEndToEndTest {
 
     assertEquals("running", body.get("status").getAsString());
     assertEquals("not connected", body.get("repository-status").getAsString());
+    assertTrue(body.get("repository-version").isJsonNull());
+  }
+
+  @Test
+  void statusEndpointReportsANullVersionWhenTheRepositoryHasNoActiveVersion() throws Exception {
+    server.stop();
+    ServerConfig config = new ServerConfig(port, "jdbc:mariadb://unused/hiscores", "hiscores", null,
+        tempDir.resolve("webapp"), tempDir.resolve("admin"));
+    server = new HiscoresServer(config, probeAt(null));
+    server.start();
+
+    JsonObject body = JsonParser.parseString(get("/api/status").body()).getAsJsonObject();
+
+    assertEquals("connected", body.get("repository-status").getAsString());
     assertTrue(body.get("repository-version").isJsonNull());
   }
 

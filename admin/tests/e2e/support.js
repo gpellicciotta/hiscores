@@ -17,7 +17,7 @@ export function createData() {
             'base-url': 'http://localhost:8080/api',
             status: 'running',
             'repository-status': 'connected',
-            'repository-version': '1.0.0',
+            'repository-version': '0.1.0',
             'uptime-millis': 86_400_000,
             uptime: '1 day',
             'logged-in-session-count': 4

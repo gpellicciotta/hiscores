@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Replaced `schema.sql` and `SchemaInstaller` with `setup-db.sql`, `upgrade-db.sql`, `drop-db.sql`, `Versions`, and `SchemaManager`, folded all schema changes into baseline version `0.1` (databases created earlier record `1.0.0` and must be recreated), added the `upgrade-repository` server action, and made `GET /api/status` report the active version from the `versions` table.
 - FrontEnd: Added the Admin Console screens at `/admin`: Overview with a 30-second status poll, Users with a profile editor, mark for deletion, undo, and permanent delete, Games with a details panel and permanent delete, Tokens with revocation, Logs filtered by level and text in the browser, and the Changelog; and added `listTokens`, `revokeToken`, and `listLogs` to the API client.
 - BackEnd: Added the operations routes: `GET /api/status` in its documented shape with `logged-in-session-count` for admins, `GET /api/changelog` from `CHANGELOG.md`, `DELETE /api/server` with the start-up `X-Shutdown-Token` and `503 server-stopping` while it stops, and `GET /api/logs` over a 1000-entry in-memory buffer with `level`, `q`, and paging that never holds a secret.
 - Config: Added the `environment`, `base-url`, and `changelog-file` settings, documented in [devops.md](docs/devops.md).

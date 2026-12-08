@@ -173,9 +173,17 @@ Unread `score-submitted` notifications of the same game merge into one whose `me
 ---
 
 ## Implementation Notes
-- The schema lives in [schema.sql](../../server/src/main/resources/schema.sql); `SchemaInstaller` runs it, and running it again changes nothing.
-- The schema records its version `1.0.0` in `versions`.
-- Version `1.0.0` is still pre-release: it already includes `games.score-count` (formerly `hiscore-count`) and `games.revision`, and a development database created earlier must be dropped and recreated.
+- Three scripts under [sql/mysql](../../server/src/main/resources/sql/mysql/) hold the schema: `setup-db.sql` creates it from scratch, `upgrade-db.sql` upgrades an existing database, and `drop-db.sql` removes every table.
+- Each statement carries a `-- <X.Y>` comment tag; `SchemaManager` runs only the statements whose tag falls in the version range of the operation, through `SqlExecutor` of `support.java`.
+- `Versions` lists the supported versions, and the newest is the codebase version; `VersionsSqlTagCoverageTest` fails when `Versions` and the tags of `upgrade-db.sql` differ.
+- The schema records its active version in `versions`: the row whose `deletion-time` is empty. `GET /api/status` reports it as `repository-version`.
+- `SchemaManager.setup` creates missing tables and never alters existing ones, so running it again changes nothing.
+- `SchemaManager.upgrade` runs the `upgrade-db.sql` blocks after the active version, up to the codebase version, and keeps the data.
+  It creates the schema in an empty database, and it refuses a database that has tables but no active version, or a version newer than the codebase.
+- The `upgrade-repository` action of the server runs `SchemaManager.upgrade`.
+- To change the schema, add a new `Versions` entry, a `-- <X.Y>` block to `upgrade-db.sql`, and the same change to `setup-db.sql`.
+- Version `0.1` is the baseline: it folds every schema change made before the first release, including `games.score-count` (formerly `hiscore-count`) and `games.revision`.
+  A development database created earlier records version `1.0.0`, which is newer than `0.1`, so `upgrade-repository` refuses it; drop and recreate it.
 - `HiscoreRepository` implements the ordering and retention rules above; `ScoreRanking` holds the same ordering in Java.
 - The lowest `id` settles ties that remain after the three ordering keys.
 - A new score takes rank `1 + (stored scores that rank before it)`; it is stored only when that rank is at most `score-count`.

@@ -39,7 +39,7 @@ class HiscoreRepositoryIntegrationTest {
     source = ConnectionSource.jdbc(url, System.getenv().getOrDefault("HISCORES_TEST_DB_USER", "hiscores"),
         System.getenv("HISCORES_TEST_DB_PASSWORD"));
     try (Connection connection = source.open()) {
-      SchemaInstaller.install(connection);
+      new SchemaManager(connection).setup();
     }
     repository = new HiscoreRepository(source);
     userId = insertUser();
@@ -74,13 +74,13 @@ class HiscoreRepositoryIntegrationTest {
   }
 
   @Test
-  void schemaInstallIsIdempotentAndRecordsTheVersion() throws SQLException {
+  void schemaSetupIsIdempotentAndRecordsTheVersion() throws SQLException {
     try (Connection connection = source.open()) {
-      SchemaInstaller.install(connection);
-      SchemaInstaller.install(connection);
+      new SchemaManager(connection).setup();
+      new SchemaManager(connection).setup();
       try (Statement statement = connection.createStatement();
           ResultSet rows = statement.executeQuery("SELECT COUNT(*) FROM `versions` WHERE `version` = '"
-              + SchemaInstaller.SCHEMA_VERSION + "'")) {
+              + Versions.getCodebaseVersion().getVersionString() + "' AND `deletion-time` IS NULL")) {
         rows.next();
         assertEquals(1, rows.getInt(1));
       }

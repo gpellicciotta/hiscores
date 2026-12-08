@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.pellicciotta.support.sql.SqlScriptFileReader;
+import com.pellicciotta.support.sql.VersionedSqlStatement;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -15,7 +17,16 @@ class SchemaScriptTest {
   private static final Pattern QUOTED = Pattern.compile("`([^`]+)`");
 
   private static String script() {
-    return SchemaInstaller.script();
+    try (java.io.InputStream in = SchemaScriptTest.class.getResourceAsStream(SchemaManager.SETUP_SCRIPT)) {
+      return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+    }
+    catch (java.io.IOException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private static List<VersionedSqlStatement> statements() throws java.io.IOException {
+    return new SqlScriptFileReader().readResource(SchemaManager.SETUP_SCRIPT);
   }
 
   @Test
@@ -45,16 +56,10 @@ class SchemaScriptTest {
   }
 
   @Test
-  void statementsSplitOnSemicolonsAndIgnoreComments() {
-    List<String> statements = SchemaInstaller.statements("-- a; comment\nCREATE TABLE a (x INT);\n\nINSERT INTO a VALUES (1);\n");
-    assertEquals(List.of("CREATE TABLE a (x INT)", "INSERT INTO a VALUES (1)"), statements);
-  }
-
-  @Test
-  void scriptHasStatementsAndNoLeftoverComments() {
-    List<String> statements = SchemaInstaller.statements(script());
-    assertTrue(statements.size() >= 6);
-    statements.forEach(statement -> assertFalse(statement.contains("--"), statement));
+  void everyStatementIsTaggedWithAVersionAndHasNoLeftoverComments() throws java.io.IOException {
+    List<VersionedSqlStatement> statements = statements();
+    assertTrue(statements.size() >= 7);
+    statements.forEach(statement -> assertFalse(statement.getSqlStatement().contains("--"), statement.getSqlStatement()));
   }
 
   @Test
@@ -90,5 +95,21 @@ class SchemaScriptTest {
 
     assertTrue(tokens.contains("`secret`"), tokens);
     assertTrue(tokens.contains("UNIQUE KEY `tokens-secret` (`secret`)"), tokens);
+  }
+
+  @Test
+  void upgradeBaselineCreatesExactlyTheTablesOfSetup() throws java.io.IOException {
+    List<String> setup = createStatements(SchemaManager.SETUP_SCRIPT);
+    List<String> upgrade = createStatements(SchemaManager.UPGRADE_SCRIPT);
+
+    assertEquals(6, setup.size());
+    assertEquals(setup, upgrade, "setup-db.sql and the <0.1> block of upgrade-db.sql must create the same tables");
+  }
+
+  private static List<String> createStatements(String resource) throws java.io.IOException {
+    return new SqlScriptFileReader().readResource(resource).stream()
+        .map(VersionedSqlStatement::getSqlStatement)
+        .filter(statement -> statement.startsWith("CREATE TABLE"))
+        .toList();
   }
 }

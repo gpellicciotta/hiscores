@@ -51,7 +51,9 @@ python scripts/devops.py server start
 - `db start` runs the `mariadb:11` image as `hiscores-mariadb` with `utf8mb4` and the `utf8mb4_bin` collation (`R13`).
 - The container listens on `127.0.0.1:3306` (`--port` changes it) and keeps its data in the `hiscores-mariadb-data` volume.
 - On first use, it generates random passwords into `.env/hiscores-local.env`; Git ignores that file, and no command line shows the passwords.
-- The schema is not installed by `db start`; `SchemaInstaller.install(connection)` creates it from [schema.sql](../server/src/main/resources/schema.sql) following the [data model](specs/data-model-spec.md).
+- `db start` does not create the schema; the `upgrade-repository` server action creates an empty database at the latest version, or upgrades an older one and keeps its data.
+- The scripts `setup-db.sql`, `upgrade-db.sql`, and `drop-db.sql` live in [sql/mysql](../server/src/main/resources/sql/mysql/) and follow the [data model](specs/data-model-spec.md).
+- A database created before the `0.1` baseline records version `1.0.0`; `upgrade-repository` refuses it, so run `db reset --yes` and upgrade again.
 
 ### Configuration
 The server resolves each setting from the first source that provides it: a command-line option, an environment variable, then the default.
@@ -86,7 +88,7 @@ Production secrets belong in GCP Secret Manager and reach the container as envir
 `start` prints a random shutdown token once, and `DELETE /api/server` needs it in the `X-Shutdown-Token` header next to an Admin session.
 The token changes with every start, and the server never writes it to the log.
 
-Server actions: `start`, `test-db-connectivity`, `version`, and `help`; run `server/build/install/hiscores/bin/hiscores help` after `gradlew :server:installDist`.
+Server actions: `start`, `test-db-connectivity`, `upgrade-repository`, `version`, and `help`; run `server/build/install/hiscores/bin/hiscores help` after `gradlew :server:installDist`.
 Exit codes: `0` success, `1` operational error, `2` invalid arguments.
 
 ### Layout
@@ -118,7 +120,8 @@ python scripts/devops.py release --yes
 
 ## Test Environments
 - Local unit tests use stub database probes; the slow `MariaDbIntegrationTest` runs against the local container when `HISCORES_TEST_DB_JDBC_URL` is set, with `HISCORES_TEST_DB_USER` and `HISCORES_TEST_DB_PASSWORD`.
-- The slow `HiscoreRepositoryIntegrationTest` installs the schema and adds rows with unique names, so it is safe on a development database.
+- The slow repository tests set up the schema with `SchemaManager` and add rows with unique names, so they are safe on a development database.
+- The slow `MysqlUpgradeIntegrationTest` drops every table, so it runs only when `HISCORES_TEST_DB_ALLOW_DROP=true` confirms that the database holds nothing worth keeping.
 - End-to-end browser tests run with Playwright against the web app and mocked or local [Auth](https://auth.pellicciotta.com) endpoints.
 
 

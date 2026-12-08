@@ -1,11 +1,14 @@
 package com.pellicciotta.hiscores.server;
 
+import com.pellicciotta.support.app.Version;
 import java.io.PrintStream;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-/** The command line: {@code start}, {@code test-db-connectivity}, {@code version}, and {@code help}. */
+/** The command line: {@code start}, {@code test-db-connectivity}, {@code upgrade-repository}, {@code version}, and {@code help}. */
 public final class Cli {
   /** Exit code for success. */
   public static final int EXIT_OK = 0;
@@ -29,6 +32,7 @@ public final class Cli {
     text.append("actions:\n");
     text.append("  start                  Start the web server (blocks until interrupted)\n");
     text.append("  test-db-connectivity   Check that the database answers\n");
+    text.append("  upgrade-repository     Create or upgrade the database schema to the latest version, keeping its data\n");
     text.append("  version                Show the version and copyright\n");
     text.append("  help                   Show this usage text (default)\n\n");
     text.append("options (each also settable through the environment variable shown):\n");
@@ -66,7 +70,7 @@ public final class Cli {
       out.println(Info.banner());
       return EXIT_OK;
     }
-    if (!action.equals("start") && !action.equals("test-db-connectivity")) {
+    if (!action.equals("start") && !action.equals("test-db-connectivity") && !action.equals("upgrade-repository")) {
       err.println("error: unknown action '" + action + "'; run 'help' for the actions");
       return EXIT_USAGE;
     }
@@ -78,7 +82,31 @@ public final class Cli {
       err.println("error: " + e.getMessage());
       return EXIT_USAGE;
     }
-    return action.equals("start") ? start(config, out) : testDatabase(config, out, err);
+    return switch (action) {
+      case "start" -> start(config, out);
+      case "upgrade-repository" -> upgradeRepository(config, out, err);
+      default -> testDatabase(config, out, err);
+    };
+  }
+
+  private static int upgradeRepository(ServerConfig config, PrintStream out, PrintStream err) {
+    try (Connection connection = ConnectionSource.jdbc(config.dbJdbcUrl(), config.dbUser(), config.dbPassword()).open()) {
+      SchemaManager schema = new SchemaManager(connection);
+      Version before = schema.activeVersion();
+      Version after = schema.upgrade();
+      if (before != null && before.compareTo(after) == 0) {
+        out.println("Repository is up to date at version " + after + ": " + config.dbJdbcUrl());
+      }
+      else {
+        out.println("Repository " + (before == null ? "created" : "upgraded from version " + before) + " at version " + after + ": "
+            + config.dbJdbcUrl());
+      }
+      return EXIT_OK;
+    }
+    catch (SQLException | RuntimeException e) {
+      err.println("error: The repository at " + config.dbJdbcUrl() + " could not be upgraded: " + e.getMessage());
+      return EXIT_FAILURE;
+    }
   }
 
   private static int testDatabase(ServerConfig config, PrintStream out, PrintStream err) {

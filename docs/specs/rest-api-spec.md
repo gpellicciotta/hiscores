@@ -938,7 +938,7 @@ Returns the health of the server and its database; public, with extra detail for
 
 **Notes**
 - `status` is `starting`, `running`, `stopping`, or `stopped`; `environment` is `production`, `test`, or `development`.
-- `repository-status` is `connected` or `not connected`; `repository-version` is the schema version of this server build, and `null` while not connected.
+- `repository-status` is `connected` or `not connected`; `repository-version` is the active schema version that the database records in `versions`, and `null` while not connected or while the database records no single active version.
 - `build-time` is the time the server jar was written, or `unknown` outside a jar.
 - `environment` and `base-url` come from the `environment` and `base-url` settings; `base-url` defaults to `http://localhost:{{port}}/api`.
 - `logged-in-session-count` appears for Admin callers only, counts the sessions that have not expired, and is `null` when the database cannot answer; the Admin Console overview reads it here.
@@ -959,7 +959,7 @@ Returns the health of the server and its database; public, with extra detail for
   "base-url": "https://hiscores.pellicciotta.com/api",
   "status": "running",
   "repository-status": "connected",
-  "repository-version": "1.0.0",
+  "repository-version": "0.1.0",
   "uptime-millis": 86400000,
   "uptime": "1 day",
   "min-client-versions": {},

@@ -71,7 +71,7 @@ public final class StatusRoutes {
   private final Instant startTime = Instant.now();
   private volatile State state = State.STARTING;
   private volatile Duration shutdownDelay = DEFAULT_SHUTDOWN_DELAY;
-  private volatile DatabaseStatus cachedDatabase;
+  private volatile DatabaseSnapshot cachedDatabase;
   private volatile long cachedAt;
 
   /**
@@ -160,7 +160,8 @@ public final class StatusRoutes {
   }
 
   private void status(ApiRequest request, Response response) {
-    boolean connected = databaseStatus() == DatabaseStatus.UP;
+    DatabaseSnapshot database = database();
+    boolean connected = database.status() == DatabaseStatus.UP;
     long uptimeMillis = Duration.between(startTime, Instant.now()).toMillis();
     JsonObject body = new JsonObject();
     body.addProperty("name", Info.NAME);
@@ -171,7 +172,7 @@ public final class StatusRoutes {
     body.addProperty("base-url", config.baseUrl());
     body.addProperty("status", state.wire());
     body.addProperty("repository-status", connected ? "connected" : "not connected");
-    body.add("repository-version", connected ? new JsonPrimitive(SchemaInstaller.SCHEMA_VERSION) : JsonNull.INSTANCE);
+    body.add("repository-version", connected && database.version() != null ? new JsonPrimitive(database.version()) : JsonNull.INSTANCE);
     body.addProperty("uptime-millis", uptimeMillis);
     body.addProperty("uptime", describeUptime(uptimeMillis));
     JsonObject minimums = new JsonObject();
@@ -254,16 +255,21 @@ public final class StatusRoutes {
     return json;
   }
 
-  private DatabaseStatus databaseStatus() {
+  private DatabaseSnapshot database() {
     long now = System.currentTimeMillis();
-    DatabaseStatus cached = cachedDatabase;
+    DatabaseSnapshot cached = cachedDatabase;
     if (cached != null && now - cachedAt < DATABASE_CACHE_MILLIS) {
       return cached;
     }
-    DatabaseStatus fresh = probe.check();
+    DatabaseStatus status = probe.check();
+    DatabaseSnapshot fresh = new DatabaseSnapshot(status, status == DatabaseStatus.UP ? probe.activeVersion().orElse(null) : null);
     cachedDatabase = fresh;
     cachedAt = now;
     return fresh;
+  }
+
+  /** What one probe run found: whether the database answers, and its active schema version when it does. */
+  private record DatabaseSnapshot(DatabaseStatus status, String version) {
   }
 
   /**
