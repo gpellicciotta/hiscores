@@ -7,7 +7,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0011 Rename hiscore-count to score-count and add a revision column to games.
 - [x] T0001 Bootstrap server Gradle project, MariaDB devops scripts, and support.webapp SPA skeleton.
 - [x] T0002 Implement MariaDB schema and HiscoreRepository with score ranking and cutoff pruning.
-- [ ] T0003 Add the REST routing core: router, JSON error bodies with codes, and the GET /api route index.
+- [~] T0003 [owner: @claude] Add the REST routing core: router, JSON error bodies with codes, and the GET /api route index.
 - [ ] T0004 Implement SPA shell, Auth sign-in flow, and API client in webapp.
 - [ ] T0005 [needs: T0004, T0016, T0018, T0019, T0020, T0021, T0022] Implement SPA views for dashboard, leaderboards, token score submission, and my games and scores.
 - [ ] T0006 [needs: T0010, T0017, T0018, T0019, T0023] Implement desktop Admin Console UI at /admin for overview, users, games, tokens, and logs.
