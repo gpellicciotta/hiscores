@@ -5,18 +5,21 @@ session: claude-20261208-842d29
 needs: []
 branch: task/T0008-cut-the-v0-1-0-release-and-deploy
 worktree: .plan/work/T0008-cut-the-v0-1-0-release-and-deploy
-status: suspended
+status: completed
 started_at: "2026-12-08T15:57:17Z"
-ended_at: —
+ended_at: "2026-12-08T20:35:38Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 196.5, input: 26, output: 4057, cache_read: 532495, cache_write: 48149}
 work_duration: 211.7
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T20:31:29Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261208-c8096c
+completion-commit: ef4d74a2fcbf73947bbf2936b095da212a361a08
 ---
 # T0008: Cut the v0.1.0 release and deploy Hiscores to production on GCP
 
@@ -33,7 +36,7 @@ See [technical-spec.md](T0008-cut-the-v0-1-0-release-and-deploy/technical-spec.m
 - [x] **[Implement]** Deploy `v0.1.0` to GCP production using `python scripts/devops.py deploy v0.1.0 --yes`.
 - [x] **[Verify]**    Smoke-test production `/`, `/admin`, `/api/health`, and Auth SSO sign-in flow.
 - [x] **[Doc]**       Record release tag, production URL, and verification output in `validation-proof.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-24] **[Doc]**
@@ -63,4 +66,11 @@ See [technical-spec.md](T0008-cut-the-v0-1-0-release-and-deploy/technical-spec.m
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @gemini: Approved with zero blocking defects.
+  - Findings: [review-findings-1.md](T0008-cut-the-v0-1-0-release-and-deploy/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
