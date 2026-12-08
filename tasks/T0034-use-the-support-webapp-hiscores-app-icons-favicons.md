@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 953.6, input: 319264, output: 59462, cache_read: 14119904}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T23:48:47Z"
 ---
 # T0034: Use the support.webapp Hiscores app icons: favicons, logo, install icons, and manifest in the web app and Admin Console
 
@@ -81,4 +86,7 @@ Size estimate: 14 files, 120 lines
   - Files touched: 16.
   - Lines touched: 229.
   - Reopenings: 0.
+
+- [2026-12-09] **[Review]**
+  Round 1 requested (mode: agent).
 
