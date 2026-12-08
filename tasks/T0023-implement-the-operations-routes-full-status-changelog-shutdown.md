@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 654.3, input: 120, output: 62114, cache_read: 8197467, cache_write: 170892}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T14:55:14Z"
 ---
 # T0023: Implement the operations routes: full status, changelog, shutdown, and in-memory log entries
 
@@ -58,4 +63,7 @@ Size estimate: 7 files, 450 lines
 
 - [2026-12-08] **[Doc]**
   Updated CHANGELOG.md, rest-api-spec.md route states and notes, and the devops.md settings table.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
