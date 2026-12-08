@@ -3,8 +3,8 @@
 """Bootstraps the local development environment of Hiscores and builds it.
 
 Checks the prerequisites (Java 25, Python 3.11, Node.js 22.13 with npm, and GitHub Packages credentials for
-com.pellicciotta:support.java), creates the project-local .venv from scripts/requirements.txt, installs the web app's
-npm packages and the Playwright browser, then runs a full Gradle build. Docker is optional here; `devops.py db start`
+com.pellicciotta:support.java), creates the project-local .venv from scripts/requirements.txt, installs the npm
+packages of the web app and the Admin Console and the Playwright browser, then runs a full Gradle build. Docker is optional here; `devops.py db start`
 needs it later. Works on Windows, Linux, and macOS.
 
 Standard library only, so it runs on a bare checkout before support-python is installed.
@@ -25,6 +25,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+NODE_PROJECTS = ("webapp", "admin")
 VENV_DIR = ROOT / ".venv"
 VENV_PYTHON = VENV_DIR / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 REQUIRED_JAVA = 25
@@ -128,9 +129,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         [VENV_PYTHON, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", ROOT / "scripts" / "requirements.txt"]
     )
 
-    run([npm, "install", "--no-audit", "--no-fund"], cwd=ROOT / "webapp")
+    for project in NODE_PROJECTS:
+        run([npm, "install", "--no-audit", "--no-fund"], cwd=ROOT / project)
     if not args.skip_browser:
-        run([npx, "playwright", "install", "chromium"], cwd=ROOT / "webapp")
+        run([npx, "playwright", "install", "chromium"], cwd=ROOT / NODE_PROJECTS[0])
 
     if not args.skip_build:
         run([ROOT / ("gradlew.bat" if sys.platform == "win32" else "gradlew"), "--console=plain", "build"])

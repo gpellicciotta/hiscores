@@ -1,0 +1,61 @@
+/*
+ * Field group: a native fieldset and legend around checkboxes, radios, or related fields.
+ * Variants: the default stacks its items; `--row` sets related fields side by side and wraps them on narrow screens.
+ * An optional hint and error line follow the items; an invalid group names its error in aria-describedby.
+ * Items, hint, and error indent from the legend, so they read as part of the group.
+ */
+.field-group {
+  display: grid;
+  gap: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  padding-inline-start: var(--space-4);
+  border: 0;
+}
+
+/* The rendered legend ignores the fieldset's padding when it pulls itself back, so only the content indents. */
+.field-group__legend {
+  margin-inline-start: calc(-1 * var(--space-4));
+  margin-block-end: var(--space-1);
+  padding: 0;
+  font-weight: var(--weight-medium);
+}
+
+.field-group--row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--width-menu)), 1fr));
+  gap: var(--space-3);
+}
+
+/* The legend takes the first row, even in the row variant's grid. */
+.field-group--row > .field-group__legend {
+  grid-column: 1 / -1;
+  margin-block-end: 0;
+}
+
+.field-group__hint,
+.field-group__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.field-group__hint {
+  color: var(--color-text-muted);
+}
+
+.field-group__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+.field-group__error[hidden] {
+  display: none;
+}
+
+.field-group:disabled > .field-group__legend {
+  color: var(--color-text-disabled);
+}

@@ -1,0 +1,709 @@
+/*
+ * App shell (ADR-0004): the page grid of the top bar, navigation, banners, main area, action bar, side panel, and overlay layer.
+ * Every area is optional except the main area; the grid drops the tracks of absent areas through :has().
+ * Narrow layout below 64rem: one column; the sidebar hides, the bottom bar shows, and the side panel opens as a full-window sheet.
+ *   The nav toggle opens the sidebar as a drawer under the top bar, unless a bottom bar holds the navigation.
+ * Wide layout from 64rem: the top bar and action bar span every column; the sidebar, main column, and side panel sit between them.
+ *   The nav toggle cycles the sidebar through open, an icon rail, and hidden; the bottom bar hides.
+ * Navigation state is native and ARIA only (app-nav.js): the toggle's aria-expanded, the sidebar's hidden, and :popover-open.
+ * Custom properties do not work in media queries, so 64rem is a documented constant.
+ * Scroll modes: `app--scroll-main`, the default without a modifier, scrolls the main area between fixed bars;
+ *   `app--scroll-page` scrolls the document with sticky bars.
+ * Width options: `app--width-reading`, `app--width-narrow`, and `app--width-content` center the main column at that width token.
+ * Installed apps add the pull-to-refresh indicator to the overlay layer (pull-refresh.js).
+ * This is the only package stylesheet that sets fixed or sticky positions; bars pad themselves with the safe-area insets.
+ */
+
+.app {
+  --_app-bar-size: calc(var(--target-min) + var(--space-3));
+  --_app-sidebar-track: 0px;
+  --_app-panel-track: 0px;
+  --_app-action-offset: 0px;
+  --_app-top-offset: 0px;
+  --_app-nav-offset: 0px;
+  --_app-width: 100%;
+  display: grid;
+  grid-template-areas:
+    'top'
+    'banners'
+    'main'
+    'action'
+    'bottom';
+  grid-template-columns: minmax(0, 1fr);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* The main scroll mode applies with `app--scroll-main` or with no scroll modifier at all. */
+.app:not(.app--scroll-page) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  block-size: 100dvh;
+  overflow: hidden;
+}
+
+.app--scroll-page {
+  grid-template-rows: auto auto 1fr auto auto;
+  min-block-size: 100dvh;
+}
+
+.app--width-reading { --_app-width: var(--width-reading); }
+.app--width-narrow { --_app-width: var(--width-narrow); }
+.app--width-content { --_app-width: var(--width-content); }
+
+.app:has(> .app__sidebar:not([hidden])) { --_app-sidebar-track: var(--width-sidebar); }
+.app:has(> .app__side-panel:not([hidden])) { --_app-panel-track: var(--width-side-panel); }
+.app:has(> .app__action-bar) { --_app-action-offset: var(--_app-bar-size); }
+.app:has(> .app__top-bar) { --_app-top-offset: calc(var(--_app-bar-size) + env(safe-area-inset-top)); }
+.app:has(> .app__bottom-nav) { --_app-nav-offset: calc(var(--_app-bar-size) + env(safe-area-inset-bottom)); }
+
+/* Skip link: off screen above the top edge until focused, keeping its full target size. */
+.skip-link {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) + env(safe-area-inset-top));
+  inset-inline-start: var(--space-2);
+  z-index: var(--layer-toast);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  color: var(--color-link);
+  font-weight: var(--weight-medium);
+  translate: 0 calc(-100% - var(--space-4) - env(safe-area-inset-top));
+}
+
+.skip-link:focus {
+  translate: none;
+}
+
+/*
+ * Top bar: a nav toggle, title or brand, a menu button or breadcrumb, and account actions.
+ * It pads with the main area's formula, so its edge text starts and ends on the content column.
+ * In the wide layout with a sidebar, it starts on the sidebar's glyph column instead.
+ */
+.app__top-bar {
+  --_app-glyph-inset: calc((var(--target-min) - var(--icon-md)) / 2);
+  display: flex;
+  grid-area: top;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: calc(var(--_app-bar-size) + env(safe-area-inset-top));
+  padding-block-start: env(safe-area-inset-top);
+  padding-inline: max(var(--gutter), (100% - var(--_app-width)) / 2, env(safe-area-inset-left)) max(var(--gutter), (100% - var(--_app-width)) / 2, env(safe-area-inset-right));
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+/*
+ * Edge icon buttons reach outward by their glyph inset, so the glyph, not the 44 px box, lines up with the content.
+ * Closed popovers and hidden siblings take no room, so a button followed only by its menu still counts as last.
+ */
+.app__top-bar > .icon-button:first-child {
+  margin-inline-start: calc(-1 * var(--_app-glyph-inset));
+}
+
+.app__top-bar > .icon-button:not(:has(~ :not([popover], [hidden]))),
+.app__top-bar > .app__top-actions:not(:has(~ :not([popover], [hidden]))) > .icon-button:not(:has(~ :not([popover], [hidden]))) {
+  margin-inline-end: calc(-1 * var(--_app-glyph-inset));
+}
+
+.app__title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app__brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.app__brand-logo {
+  flex: none;
+  inline-size: var(--space-7);
+  block-size: var(--space-7);
+}
+
+.app__menu-button,
+.app__nav-toggle {
+  flex: none;
+}
+
+.app__breadcrumb {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.app__breadcrumb ol {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.app__breadcrumb li {
+  display: flex;
+  align-items: center;
+}
+
+.app__breadcrumb li + li::before {
+  padding-inline: var(--space-1);
+  color: var(--color-text-muted);
+  content: '/';
+}
+
+.app__breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
+  padding-inline: var(--space-1);
+  color: var(--color-link);
+}
+
+.app__breadcrumb a[aria-current='page'] {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.app__top-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+/* Unread count button in the top bar: badge sits at the top end; the button's accessible name carries the count. */
+.app__notifications-button {
+  position: relative;
+}
+
+.app__notifications-button[aria-current='page'] {
+  background-color: var(--color-surface-selected);
+  color: var(--color-primary);
+}
+
+.app__notifications-count {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  padding-inline: var(--space-1);
+  border-color: var(--color-surface);
+  background-color: var(--color-danger);
+  color: var(--color-on-danger);
+  pointer-events: none;
+}
+
+/* Top bar parts hidden by a layout stay hidden even where the shell or a component sets display. */
+.app__top-bar [hidden]:not([hidden='until-found' i]) {
+  display: none;
+}
+
+/* Navigation: a sidebar on wide screens and a bottom bar on narrow screens, with the same list and item parts. */
+.app__nav-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app__nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.app__nav-item .icon {
+  color: var(--color-text-muted);
+}
+
+.app__nav-item:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.app__nav-item[aria-current='page'] {
+  background-color: var(--color-surface-selected);
+  font-weight: var(--weight-semibold);
+}
+
+.app__nav-item[aria-current='page'] .icon {
+  color: var(--color-primary);
+}
+
+/* Badges sit at the end of a navigation entry while staying part of its accessible name. */
+.app__nav-item .badge {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.app__sidebar {
+  display: none;
+}
+
+/* An end navigation list pins to the sidebar bottom when open, as an icon rail, and as a drawer. */
+.app__sidebar > .app__nav-list--end {
+  margin-block-start: auto;
+  padding-block-end: var(--space-2);
+}
+
+.app__bottom-nav {
+  grid-area: bottom;
+  padding-block-end: env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  border-block-start: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.app__bottom-nav .app__nav-list {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.app__bottom-nav .app__nav-item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-block-size: var(--_app-bar-size);
+  padding-inline: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+}
+
+.app__bottom-nav .app__nav-item[aria-current='page'] {
+  background-color: transparent;
+  box-shadow: inset 0 var(--border-width-strong) 0 var(--color-primary);
+}
+
+.app__bottom-nav .app__nav-item[aria-current='page']:focus-visible {
+  box-shadow: var(--focus-glow), inset 0 var(--border-width-strong) 0 var(--color-primary);
+}
+
+/*
+ * Drawer: the sidebar as an open popover under the top bar, below 64rem or without the script.
+ * Its glyphs line up with the nav toggle's glyph on the bar gutter; the backdrop leaves the bar uncovered.
+ */
+.app > .app__sidebar:popover-open {
+  position: fixed;
+  inset: var(--_app-top-offset) auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  inline-size: min(var(--width-sidebar), 100% - var(--target-min));
+  block-size: auto;
+  margin: 0;
+  padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
+  padding-inline: calc(max(var(--gutter), env(safe-area-inset-left)) - var(--space-3)) var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-inline-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.app__sidebar::backdrop {
+  inset-block-start: calc(var(--target-min) + var(--space-3) + env(safe-area-inset-top));
+  background-color: var(--color-backdrop);
+}
+
+.app__sidebar:popover-open .app__nav-list {
+  gap: var(--space-1);
+}
+
+.app__sidebar:popover-open .app__nav-item {
+  border-radius: var(--radius-control);
+}
+
+@media (width < 64rem) {
+  .app:has(> .app__bottom-nav) > .app__top-bar > .app__nav-toggle {
+    display: none;
+  }
+}
+
+/* Banners: system and status banners above the content; the area takes no room while every banner is hidden. */
+.app__banners {
+  display: grid;
+  grid-area: banners;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  padding-inline: max(var(--gutter), (100% - var(--_app-width)) / 2);
+}
+
+.app__banners:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+/* A shell banner's dismiss icon button stays at the end edge, even when wrapped after other actions. */
+.app__banners .banner > .icon-button {
+  margin-inline-start: auto;
+}
+
+/* When another action shares a wrapped line with the dismiss button, keep the action at the start instead of centered. */
+.app__banners .banner:has(> .icon-button) > .banner__text + :not(.icon-button) {
+  margin-inline-start: 0;
+}
+
+/* Main: the content, centered at the width option's token. */
+.app__main {
+  grid-area: main;
+  min-inline-size: 0;
+  padding-block: var(--space-4);
+  padding-inline: max(var(--gutter), (100% - var(--_app-width)) / 2);
+}
+
+.app__main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.app:not(.app--scroll-page) > .app__main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Action bar: the main actions of the current screen, or a footer, at the bottom in both scroll modes. */
+.app__action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: action;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--_app-bar-size);
+  padding-block: var(--space-1) calc(var(--space-1) + env(safe-area-inset-bottom));
+  padding-inline: max(var(--gutter), (100% - var(--_app-width)) / 2, env(safe-area-inset-left)) max(var(--gutter), (100% - var(--_app-width)) / 2, env(safe-area-inset-right));
+  border-block-start: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.app:has(> .app__bottom-nav) > .app__action-bar {
+  padding-block-end: var(--space-1);
+}
+
+/* Side panel: a full-window sheet in the narrow layout. */
+.app__side-panel:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-float);
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--color-surface);
+}
+
+/* Overlay layer: no box of its own; its parts position themselves above the bars. */
+.app__overlays {
+  display: contents;
+}
+
+/* The one floating action stays above the shell's bottom bars and phone safe areas. */
+.app__overlays > .fab {
+  position: fixed;
+  z-index: var(--layer-float);
+  inset-inline-end: max(var(--space-4), env(safe-area-inset-right));
+  inset-block-end: calc(var(--space-4) + var(--_app-action-offset) + var(--_app-nav-offset) + env(safe-area-inset-bottom));
+}
+
+/* Content can scroll clear of the control in either scroll mode. */
+.app:has(> .app__overlays > .fab:not([hidden])) > .app__main {
+  padding-block-end: calc(var(--target-min) + var(--space-3) + var(--space-7));
+}
+
+/*
+ * Pull-to-refresh in the installed app (pull-refresh.js): the page keeps the browser from reloading on overscroll,
+ * and a round indicator slides down under the top bar with the pull, turning as it nears the threshold,
+ * then spins while refreshing. The module sets the travel and progress properties.
+ */
+html[data-pull-refresh] {
+  overscroll-behavior-y: contain;
+}
+
+.app__pull-indicator {
+  position: fixed;
+  inset-block-start: max(var(--_app-top-offset), env(safe-area-inset-top));
+  inset-inline-start: calc(50% - var(--target-min) / 2);
+  z-index: var(--layer-float);
+  display: grid;
+  place-items: center;
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-round);
+  background-color: var(--color-surface);
+  box-shadow: var(--elevation-1);
+  color: var(--color-primary);
+  opacity: var(--_app-pull-progress, 0);
+  pointer-events: none;
+  transform: translateY(calc(var(--_app-pull-travel, 0px) - var(--target-min)));
+}
+
+.app__pull-indicator[hidden] {
+  display: none;
+}
+
+.app__pull-indicator .icon {
+  transform: rotate(calc(var(--_app-pull-progress, 0) * 270deg));
+}
+
+.app__pull-indicator[data-state='refreshing'] {
+  opacity: 1;
+  transform: translateY(var(--space-4));
+}
+
+.app__pull-indicator[data-state='refreshing'] .icon {
+  animation: app-pull-indicator-spin var(--duration-spin) linear infinite;
+}
+
+@keyframes app-pull-indicator-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__pull-indicator[data-state='refreshing'] .icon {
+    animation: none;
+  }
+}
+
+.toast-region {
+  position: fixed;
+  inset-inline: var(--space-4);
+  inset-block-end: var(--space-4);
+  z-index: var(--layer-toast);
+}
+
+.app .toast-region {
+  inset-block-end: calc(var(--space-4) + var(--_app-action-offset) + var(--_app-nav-offset) + env(safe-area-inset-bottom));
+}
+
+/* Sticky bars of the page scroll mode. */
+.app--scroll-page > .app__top-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-sticky);
+}
+
+.app--scroll-page > .app__action-bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--layer-sticky);
+}
+
+.app--scroll-page:has(> .app__bottom-nav) > .app__action-bar {
+  inset-block-end: var(--_app-nav-offset);
+}
+
+.app--scroll-page > .app__bottom-nav {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--layer-sticky);
+}
+
+@media (width >= 64rem) {
+  .app:has(> .app__bottom-nav) {
+    --_app-nav-offset: 0px;
+  }
+
+  .app {
+    --_app-rail-track: calc(max(var(--space-2), env(safe-area-inset-left)) + var(--space-2) + 2 * var(--space-3) + var(--icon-md) + var(--border-width));
+    grid-template-areas:
+      'top     top     top'
+      'sidebar banners panel'
+      'sidebar main    panel'
+      'action  action  action';
+    grid-template-columns: var(--_app-sidebar-track) minmax(0, 1fr) var(--_app-panel-track);
+  }
+
+  /* The rail: a collapsed toggle over a shown sidebar narrows it to the glyph column. */
+  .app:has(> .app__top-bar > .app__nav-toggle[aria-expanded='false']):has(> .app__sidebar:not([hidden])) {
+    --_app-sidebar-track: var(--_app-rail-track);
+  }
+
+  /* With a sidebar, the top bar starts on the sidebar's glyph column, so the nav toggle's glyph tops the nav glyphs. */
+  .app:has(> .app__sidebar) > .app__top-bar {
+    padding-inline-start: calc(max(var(--space-2), env(safe-area-inset-left)) + var(--space-3));
+  }
+
+  .app:not(.app--scroll-page) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  .app--scroll-page {
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .app:has(> .app__bottom-nav) > .app__action-bar {
+    padding-block-end: calc(var(--space-1) + env(safe-area-inset-bottom));
+  }
+
+  .app__bottom-nav {
+    display: none;
+  }
+
+  /* A closed popover sidebar resets the platform's popover styles to sit in its grid column. */
+  .app__sidebar:not([hidden]) {
+    position: static;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    grid-area: sidebar;
+    gap: var(--space-2);
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
+    padding-inline: max(var(--space-2), env(safe-area-inset-left)) var(--space-2);
+    overflow: hidden auto;
+    border: 0;
+    border-inline-end: var(--border-width) solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .app__sidebar .app__nav-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .app__sidebar .app__nav-item {
+    border-radius: var(--radius-control);
+  }
+
+  /* The rail clips the labels, which stay the links' accessible names. */
+  .app:has(> .app__top-bar > .app__nav-toggle[aria-expanded='false']) > .app__sidebar .app__nav-item {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .app__side-panel:not([hidden]) {
+    position: static;
+    grid-area: panel;
+    z-index: auto;
+    padding-block-start: 0;
+    padding-inline-start: 0;
+    border-inline-start: var(--border-width) solid var(--color-border);
+  }
+
+  /* In the page scroll mode, the side columns stay in view between the sticky bars while the document scrolls. */
+  .app--scroll-page > :is(.app__sidebar:not([hidden]), .app__side-panel:not([hidden])) {
+    position: sticky;
+    inset-block-start: var(--_app-top-offset);
+    align-self: start;
+    block-size: calc(100dvh - var(--_app-top-offset) - var(--_app-action-offset));
+  }
+}
+
+/* Split layout and sections (admin-broadcasts.js): single column below 64rem, 3:2 split on wide viewports. */
+.app__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+@media (width >= 64rem) {
+  .app__split {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.app__section {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.app__section > h2,
+.app__section > h3 {
+  margin: 0;
+}
+
+.app__split + .app__section,
+.app__section + .app__section {
+  margin-block-start: var(--space-6);
+}
+
+.app__split > .app__section {
+  margin-block-start: 0;
+}
+
+.app__status:empty,
+.app__slot:empty {
+  display: none;
+}
+
+.app__scroll-list {
+  max-block-size: calc(var(--target-min) * 4);
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* A view's overlays and way back toggle through `hidden`; a component's own display must not defeat it (view.js). */
+.app__view :is([data-view-error], [data-view-wait], [data-view-main], [data-view-back])[hidden] {
+  display: none;
+}
+
+/* Gate page (admin-console.js): centered card for session checks, failures, and forbidden access before the shell exists. */
+.app[data-admin-console-mode='gate'] {
+  display: block;
+  block-size: auto;
+  min-block-size: 100dvh;
+  overflow: visible;
+}
+
+.app__gate {
+  display: grid;
+  gap: var(--space-4);
+  inline-size: min(var(--width-narrow), 100% - 2 * var(--gutter));
+  margin: var(--space-9) auto;
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.app__gate:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.app__gate h1,
+.app__gate p {
+  margin: 0;
+}
+
+.app__gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

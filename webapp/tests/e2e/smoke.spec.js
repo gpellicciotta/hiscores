@@ -62,6 +62,19 @@ test('installs the service worker with every precached file', async ({ page }) =
     expect(problems).toEqual([]);
 });
 
+test('leaves the Admin Console to the network, so offline it is not replaced by the cached start page', async ({ page, context }) => {
+    await page.goto('/');
+    await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.state);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+    await context.setOffline(true);
+    await expect(page.goto('/admin/')).rejects.toThrow(/ERR_INTERNET_DISCONNECTED/u);
+    // The web app itself still starts offline; a fresh page avoids the browser's error page of the failed visit.
+    const other = await context.newPage();
+    await other.goto('/');
+    await expect(other.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
+});
+
 test('switches the theme from the settings view', async ({ page }) => {
     await page.goto('/#/settings');
     await page.getByLabel('Dark').check();

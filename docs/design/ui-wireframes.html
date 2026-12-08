@@ -8,8 +8,8 @@
 <style>
 /*
  * Wireframe controls only: nothing here belongs to the design.
- * The previews are separate documents that load the app's stylesheet, ../../webapp/src/css/style.css, and nothing else
- * apart from the few preview-only rules in PREVIEW_CSS below.
+ * The previews are separate documents that load the stylesheet of the app they show, ../../webapp/src/css/style.css
+ * or ../../admin/css/style.css for the Admin Console, and nothing else apart from the few preview-only rules in PREVIEW_CSS below.
  */
 :root { --wf-ink: #1f1533; --wf-ground: #f5f3ff; --wf-panel: #ffffff; --wf-line: #c4b5fd; --wf-accent: #6d28d9; --wf-on-accent: #ffffff; color-scheme: light }
 :root[data-theme="dark"] { --wf-ink: #ede9fe; --wf-ground: #17102b; --wf-panel: #221840; --wf-line: #4c3a80; --wf-accent: #c4b5fd; --wf-on-accent: #1f1533; color-scheme: dark }
@@ -78,7 +78,6 @@ a { color: var(--wf-accent) }
     <h2 id="wf-title"></h2>
     <p id="wf-route" class="wf-route"></p>
     <p id="wf-caption"></p>
-    <p id="wf-note" class="wf-route" hidden></p>
     <div class="wf-choices" id="wf-states" role="group" aria-label="State"></div>
     <div class="wf-frames" data-size="both" id="wf-frames">
       <figure class="wf-frame wf-frame--phone">
@@ -1091,7 +1090,6 @@ const SCREENS = [
     render: adminDenied,
   },
 ];
-const ADMIN_NOTE = 'Admin frames use the bright stylesheet until the neutral look is vendored (T0010).';
 const GROUPS = { spa: 'Web app (SPA)', admin: 'Admin Console' };
 window.wireframes = { screens: SCREENS };
 
@@ -1182,7 +1180,7 @@ const loaded = Promise.all(frames.map((frame) => new Promise((resolve) => {
     resolve();
   };
   frame.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Preview</title><meta name="color-scheme" content="light dark">'
-    + `<link rel="stylesheet" href="../../webapp/src/css/style.css"><style>${PREVIEW_CSS}</style></head><body></body></html>`;
+    + `<link id="wf-app-style" rel="stylesheet" href="../../webapp/src/css/style.css"><style>${PREVIEW_CSS}</style></head><body></body></html>`;
 })));
 
 function paint(doc) {
@@ -1204,6 +1202,16 @@ function positionMenu(menuNode, anchor) {
 async function draw(frame, screen, stateId) {
   const doc = frame.contentDocument;
   ids = 0;
+  // Each app is shown with its own stylesheet: the Admin Console uses the neutral look, the web app the bright one.
+  const sheet = doc.getElementById('wf-app-style');
+  const href = `../../${screen.group === 'admin' ? 'admin' : 'webapp/src'}/css/style.css`;
+  if (sheet.getAttribute('href') !== href) {
+    await new Promise((resolve) => {
+      sheet.onload = resolve;
+      sheet.onerror = resolve;
+      sheet.setAttribute('href', href);
+    });
+  }
   paint(doc);
   doc.body.innerHTML = `<svg aria-hidden="true" style="display:none">${document.getElementById('wf-sprite').content.querySelector('svg').innerHTML}</svg>${screen.render({ state: stateId, wide: Number(frame.dataset.width) >= 1024 })}`;
   for (const node of doc.querySelectorAll('[data-wf-open]')) {
@@ -1238,9 +1246,6 @@ async function render() {
   document.getElementById('wf-title').textContent = screen.title;
   document.getElementById('wf-route').innerHTML = `Route ${screen.route.split(' · ').map((route) => `<code>${esc(route)}</code>`).join(' ')}<br>REST ${screen.api.split(' · ').map((call) => `<code>${esc(call)}</code>`).join(' ')}`;
   document.getElementById('wf-caption').textContent = screen.caption;
-  const note = document.getElementById('wf-note');
-  note.hidden = screen.group !== 'admin';
-  note.textContent = screen.group === 'admin' ? ADMIN_NOTE : '';
   frameBox.dataset.audience = screen.group;
   frameBox.dataset.size = size;
   document.getElementById('wf-states').replaceChildren(...screen.states.map((entry) => {

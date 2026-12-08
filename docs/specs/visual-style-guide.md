@@ -9,12 +9,15 @@ The design system of Hiscores and the app's local additions.
 - Look: `bright`, imported by [style.css](../../webapp/src/css/style.css) from the vendored copy.
 - The shared style guide and gallery of support.webapp describe every shared token, component, and pattern.
 - The app shell follows the shared skeletons; [index.html](../../webapp/src/index.html) keeps only the areas the app uses.
+- The Admin Console in [admin/](../../admin/) uses the same release with the `neutral` look, pinned in [design.json](../../admin/design.json) and imported by [style.css](../../admin/css/style.css).
+  It builds its shell with the shared admin console frame and adds no tokens or components of its own.
 
 ---
 
 ## Local Tokens
 Defined in [tokens.css](../../webapp/src/css/tokens.css):
 - `--app-section-gap`: the gap between the sections of the main area, a shared spacing step.
+  The Admin Console defines no local tokens.
 
 ---
 

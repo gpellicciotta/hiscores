@@ -9,14 +9,17 @@ def test_version_is_the_same_in_every_manifest_and_the_changelog():
         for line in (ROOT / "gradle.properties").read_text().splitlines()
         if line.startswith("version=")
     )
-    package = next(
-        line.split(":", 1)[1].strip(' ",')
-        for line in (ROOT / "webapp" / "package.json").read_text().splitlines()
-        if line.strip().startswith('"version"')
-    )
+    packages = {
+        app: next(
+            line.split(":", 1)[1].strip(' ",')
+            for line in (ROOT / app / "package.json").read_text().splitlines()
+            if line.strip().startswith('"version"')
+        )
+        for app in ("webapp", "admin")
+    }
     changelog = next(line for line in (ROOT / "CHANGELOG.md").read_text().splitlines() if line.startswith("## v"))
 
-    assert package == gradle
+    assert packages == {"webapp": gradle, "admin": gradle}
     assert changelog.split()[1] == f"v{gradle}"
 
 

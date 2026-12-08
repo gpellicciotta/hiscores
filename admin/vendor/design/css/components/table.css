@@ -1,0 +1,84 @@
+/*
+ * Native data tables: captions, scoped headers, numeric cells, contained scrolling, and bordered frames.
+ * Body rows show hover feedback and mark aria-selected="true" with the selected ground and a primary start edge.
+ */
+.table__scroll,
+.table__frame {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.table__frame {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.table__frame > .table {
+  background-color: transparent;
+}
+
+.table__caption {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-align: start;
+}
+
+.table :is(th, td) {
+  block-size: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table__frame > .table tbody tr:last-child :is(th, td) {
+  border-block-end: 0;
+}
+
+.table th {
+  font-weight: var(--weight-semibold);
+}
+
+/* Dense data rows reduce padding; nested controls keep their own touch targets. */
+.table--dense :is(th, td) {
+  block-size: auto;
+  padding: var(--space-1) var(--space-2);
+}
+
+.table thead {
+  background-color: var(--color-surface-sunken);
+}
+
+.table tbody tr:is(:hover, .is-hover) {
+  background-color: var(--color-surface-hover);
+}
+
+.table tbody tr[aria-selected='true'] {
+  background-color: var(--color-surface-selected);
+  box-shadow: inset var(--border-width-strong) 0 0 var(--color-primary);
+}
+
+.table tbody tr[aria-selected='true']:dir(rtl) {
+  box-shadow: inset calc(-1 * var(--border-width-strong)) 0 0 var(--color-primary);
+}
+
+.table .table__numeric {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .table tbody tr[aria-selected='true'] > :first-child {
+    border-inline-start: max(var(--border-width-strong), var(--focus-ring-width)) solid Highlight;
+  }
+}

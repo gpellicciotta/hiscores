@@ -41,3 +41,9 @@ def test_prerequisite_problems_name_each_missing_tool():
     joined = " ".join(problems)
     assert "Java 25" in joined and "Node.js 22.13" in joined and "npm" in joined and "Python 3.11" in joined
     assert bootstrap.prerequisite_problems(java_major=25, node_version=(22, 13), has_npm=True, python_version=(3, 11)) == []
+
+
+def test_every_node_project_has_a_package_file_to_install():
+    assert bootstrap.NODE_PROJECTS == ("webapp", "admin")
+    for name in bootstrap.NODE_PROJECTS:
+        assert (bootstrap.ROOT / name / "package.json").is_file()

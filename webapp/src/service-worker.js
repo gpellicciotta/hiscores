@@ -5,17 +5,18 @@
  * for the app's look, in a cache named after VERSION; activate deletes older caches.
  * A new worker waits after it installs; the page's Update toast sends `{type: 'skip-waiting'}` to activate it,
  * so open pages never mix old and new files. The first install has no page to protect and just claims it.
- * Same-origin GET requests outside `api/` are served cache first; page navigations fall back to the cached start page,
+ * Same-origin GET requests outside `api/` and the Admin Console at `admin/` are served cache first; page navigations fall back to the cached start page,
  * and to offline.html when even that is missing.
  * Bump VERSION with every change to a precached file, including a re-vendored design system.
  * tests/unit/precache.test.js fails when a file under src/, outside src/demo/ and src/vendor/, is missing here.
  */
 
-const VERSION = '2';
+const VERSION = '3';
 const PREFIX = 'hiscores-shell-';
 const CACHE = `${PREFIX}${VERSION}`;
 const LOOK = 'bright';
 const API_PATH = new URL('api/', self.location.href).pathname;
+const ADMIN_PATH = new URL('admin', self.location.href).pathname;
 const VENDOR = 'vendor/design/';
 
 const PRECACHE = [
@@ -98,7 +99,9 @@ self.addEventListener('fetch', event => {
     const { request } = event;
     const url = new URL(request.url);
     // The API is never served from the cache: the worker leaves its requests to the page.
-    if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith(API_PATH)) {
+    // The Admin Console shares this origin and scope but is its own online-only app, so the start page must never stand in for it.
+    const underAdmin = url.pathname === ADMIN_PATH || url.pathname.startsWith(`${ADMIN_PATH}/`);
+    if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith(API_PATH) || underAdmin) {
         return;
     }
     event.respondWith(caches.open(CACHE).then(async cache => {

@@ -22,7 +22,7 @@ Bootstrap a fresh checkout once:
 python scripts/bootstrap-dev-environment.py
 ```
 
-It checks the prerequisites, creates `.venv` from [requirements.txt](../scripts/requirements.txt), runs `npm install` in `webapp/`, installs the Playwright browser, and runs `gradlew build`.
+It checks the prerequisites, creates `.venv` from [requirements.txt](../scripts/requirements.txt), runs `npm install` in `webapp/` and `admin/`, installs the Playwright browser, and runs `gradlew build`.
 Pass `--skip-build` or `--skip-browser` to omit those steps.
 
 Run checks, tests, the local database, or the local server via [devops.py](../scripts/devops.py), built on [support.python](https://github.com/gpellicciotta/support.python):
@@ -39,8 +39,8 @@ python scripts/devops.py server start
 | Action                       | Runs                                                                                       |
 | :--------------------------- | :----------------------------------------------------------------------------------------- |
 | `lint`                       | `lint-markdown`, Ruff, Spotless, Checkstyle, ESLint, and the design conformance check.     |
-| `test`                       | Java unit tests, web app unit tests, and script tests.                                     |
-| `test --slow`                | Slow Java tests and Playwright browser tests.                                              |
+| `test`                       | Java unit tests, web app and Admin Console unit tests, and script tests.                   |
+| `test --slow`                | Slow Java tests and the Playwright browser tests of both apps.                             |
 | `check`                      | `lint`, every test suite, and the full Gradle build.                                       |
 | `db start`, `stop`, `status` | Create or start, stop, or inspect the `hiscores-mariadb` container.                        |
 | `db reset --yes`             | Remove the container and its data volume.                                                  |
@@ -76,7 +76,10 @@ Exit codes: `0` success, `1` operational error, `2` invalid arguments.
 ### Layout
 - `server/`: Java 25 Gradle module; `gradle.properties` holds the version for all manifests.
 - `webapp/`: vanilla ES module SPA generated from support.webapp v0.6.0 with the `bright` look; `src/` is the web root and `src/vendor/design/` the vendored design system.
-- `admin/`: Admin Console web root; created by a later task.
+- `admin/`: Admin Console web root, served at `/admin`, with its own `package.json`, tests, and `design.json`.
+  It vendors the `neutral` look of support.webapp v0.6.0 into `vendor/design/` and imports the sign-in and API modules of the web app from `/js/`, so it needs the web app at the site root.
+  Its page loads files by absolute `/admin/...` URLs, because the server answers both `/admin` and `/admin/`.
+  `npm run serve` in `admin/` serves both apps like the server does, at `http://127.0.0.1:4174/admin/`.
 - `scripts/`: Python devops and bootstrap scripts with their tests in `scripts/tests/`.
 
 ---
@@ -115,6 +118,21 @@ The SPA signs users in through [Auth](https://auth.pellicciotta.com) with the re
 5. **Sign out:** `DELETE /api/auth-token` revokes the token, then the SPA forgets it.
 
 The Playwright tests in [auth.spec.js](../webapp/tests/e2e/auth.spec.js) replace Auth and the server routes with mocks.
+
+---
+
+## Admin Console Sign-In
+The Admin Console signs in through the same [Auth](https://auth.pellicciotta.com) flow as the web app, with the relying-party name `hiscore`.
+Both apps share the origin, so they share the session in `localStorage` under `hiscores.session`: signing in to one signs in to the other.
+The Admin Console sends `Client-Version: hiscores.admin/{{version}}`.
+
+1. **Start:** Sign in sends the browser to Auth with `app-redirect-url` set to the Admin Console address plus `#/auth-callback`, and the current route is saved to come back to.
+2. **Return:** the console takes the code out of the address, checks `state`, and finishes as the web app does.
+3. **Check:** a user whose `realms` lack `admin` sees an access-denied notice with a link back to `/`; a signed-out visitor sees a Sign in prompt.
+4. **Sign out:** `DELETE /api/auth-token` revokes the token and the console forgets it. A `401` from any call ends the session the same way.
+
+The relying-party registration of `hiscore` on Auth must accept the `/admin/` return address.
+That cannot be tested here, because the Playwright tests in [console.spec.js](../admin/tests/e2e/console.spec.js) replace Auth with a mock.
 
 ---
 

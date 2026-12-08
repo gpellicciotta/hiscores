@@ -36,6 +36,12 @@ describe('createApiClient requests', () => {
         expect(calls[0].options.headers).toEqual({ Accept: 'application/json', 'Client-Version': `hiscores.webapp/${CLIENT_VERSION}` });
     });
 
+    it('reports the client name and version it is given, so the Admin Console identifies itself', async () => {
+        const { fetch, calls } = fakeFetch([{ body: [] }]);
+        await createApiClient({ fetch, clientName: 'hiscores.admin', clientVersion: '1.2.3' }).listGames();
+        expect(calls[0].options.headers['Client-Version']).toBe('hiscores.admin/1.2.3');
+    });
+
     it('sends the session token as a Bearer credential', async () => {
         const { fetch, calls } = fakeFetch([{ body: {} }]);
         await createApiClient({ fetch, getToken: () => 'abc' }).getUser('me');

@@ -45,12 +45,13 @@ from local_services import (  # noqa: E402
 
 
 class HiscoresProject(GradleProject):
-    """Gradle server project whose actions also cover the web app, the Markdown files, and the Python scripts."""
+    """Gradle server project whose actions also cover the web app, the Admin Console, the Markdown files, and the Python scripts."""
 
     def __init__(self, root: Path, **kwargs) -> None:
-        """Bind the project to its root; Gradle runs from the root and npm from `webapp/`."""
+        """Bind the project to its root; Gradle runs from the root and npm from `webapp/` and `admin/`."""
         super().__init__(root, **kwargs)
         self.webapp = self.root / "webapp"
+        self.admin = self.root / "admin"
 
     def lint(self) -> bool:
         """Lint Markdown, Python, Java, and JavaScript, and check design conformance, stopping at the first failure."""
@@ -107,12 +108,12 @@ class HiscoresProject(GradleProject):
         return summaries
 
     def _npm(self, *args: str) -> bool:
-        """Run npm in the web app directory."""
+        """Run npm in the web app directory, then in the Admin Console directory, stopping at the first failure."""
         npm = resolve_executable("npm")
         if npm is None:
             self.logger.error("npm not found on PATH; install Node.js with npm first.")
             return False
-        return self.runner([npm, *args], self.webapp, self.logger) == 0
+        return all(self.runner([npm, *args], directory, self.logger) == 0 for directory in (self.webapp, self.admin))
 
 
 def build_cli(root: Path = REPO_ROOT) -> DevopsCli:

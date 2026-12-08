@@ -8,13 +8,14 @@ The layout, controls, and wording follow the Admin Consoles of [Auth](https://au
 
 ## Scope and Layout
 - Served from `admin/` at `/admin` on the same origin as the REST API, requiring no CORS.
-- Built with vanilla ES modules using the vendored [support.webapp](https://github.com/gpellicciotta/support.webapp) design system at `/vendor/design/` and the `neutral` look.
+- Built with vanilla ES modules using the vendored [support.webapp](https://github.com/gpellicciotta/support.webapp) design system at `/admin/vendor/design/` and the `neutral` look.
 - Uses the wide shell layout: sidebar, top bar with a round account button, main content area, and optional detail side panel.
 - The account button is a round avatar with the user's initials; its menu shows the user name, a link back to Hiscores, and Sign out.
 - Restricted to authenticated users holding the `admin` realm; non-admins see an access-denied notice with a link back to `/`
   ([wireframe](../design/ui-wireframes.html#admin-access-denied)).
 - Uses hash routes `#/overview`, `#/users`, `#/users/{{user-id}}`, `#/games`, `#/tokens`, `#/logs`, and `#/changelog`, defaulting to `#/overview`.
-- Sends `Client-Version: hiscores.admin/{{version}}` and signs in through the same Auth flow as the SPA.
+- Sends `Client-Version: hiscores.admin/{{version}}` and signs in through the same Auth flow as the SPA, sharing its session.
+- Shows the brand `Hiscores Admin` in the top bar and keeps the sidebar to the six screens below, with `Back to Hiscores` at its end.
 - Never lets two bordered elements touch: buttons, chips, inputs, and cards keep at least one spacing step between them.
 - Puts every destructive action of a card or panel in a `Danger zone` at its end, with a sentence that says what happens and a right-aligned button.
 

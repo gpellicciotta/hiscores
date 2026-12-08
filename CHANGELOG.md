@@ -9,6 +9,9 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- FrontEnd: Added the Admin Console skeleton at `/admin` on support.webapp with the `neutral` look: sidebar, top bar with the account menu, the six routes, Auth sign-in, sign-out, and an access-denied notice. Its screens are placeholders.
+- FrontEnd: Made the web app service worker leave `/admin` to the network, and let `createApiClient` take a `clientName`, so the Admin Console sends `Client-Version: hiscores.admin/0.1.0`.
+- DevEx: Made `lint`, `test`, `test --slow`, and the bootstrap cover `admin/` as well as `webapp/`, and showed the Admin Console wireframes in the neutral look.
 - FrontEnd: Added the SPA shell with a hash router, a top bar with Sign in or an account menu, a Games dashboard with search, and Settings with the theme switch.
 - FrontEnd: Added the Auth sign-in flow with a random `state` check, a 30-day session kept in `localStorage`, sign-out, and a session-expired banner.
 - FrontEnd: Added the API client with one method per REST route, `Client-Version`, Bearer and sharing-token credentials, `If-Match`, and `ApiError`.

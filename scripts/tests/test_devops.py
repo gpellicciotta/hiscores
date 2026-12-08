@@ -2,13 +2,15 @@ import devops
 
 
 class Runner:
-    def __init__(self, fail_on=None):
+    def __init__(self, fail_on=None, fail_in=None):
         self.calls = []
         self.fail_on = fail_on
+        self.fail_in = fail_in
 
     def __call__(self, argv, cwd=None, logger=None):
         self.calls.append((list(map(str, argv)), cwd))
-        return 1 if self.fail_on and self.fail_on in " ".join(map(str, argv)) else 0
+        failed_here = self.fail_in is not None and cwd is not None and cwd.name == self.fail_in
+        return 1 if failed_here or (self.fail_on and self.fail_on in " ".join(map(str, argv))) else 0
 
 
 def project(tmp_path, runner):
@@ -19,6 +21,11 @@ def project(tmp_path, runner):
 
 def names(runner):
     return [" ".join(argv[1:] if argv[0].endswith(("gradlew", "gradlew.bat")) else argv) for argv, _ in runner.calls]
+
+
+def npm_dirs(runner, script):
+    """Return the names of the directories in which npm ran the script, in order."""
+    return [cwd.name for argv, cwd in runner.calls if argv[1:] == ["run", script]]
 
 
 def test_lint_runs_markdown_python_gradle_and_webapp_checks_in_order(tmp_path):
@@ -32,6 +39,8 @@ def test_lint_runs_markdown_python_gradle_and_webapp_checks_in_order(tmp_path):
     assert any("spotlessCheck" in step and "checkstyleMain" in step for step in steps)
     assert any("run lint" in step for step in steps)
     assert any("run check:design" in step for step in steps)
+    assert npm_dirs(runner, "lint") == ["webapp", "admin"]
+    assert npm_dirs(runner, "check:design") == ["webapp", "admin"]
 
 
 def test_lint_stops_at_the_first_failing_step(tmp_path):
@@ -51,8 +60,16 @@ def test_test_runs_java_webapp_and_script_suites_in_their_directories(tmp_path):
     assert any(step.startswith("--console=plain test") for step in steps)
     assert any("run test" in step for step in steps)
     assert any("pytest" in step for step in steps)
-    webapp_calls = [cwd for argv, cwd in runner.calls if "vitest" in " ".join(argv) or "run test" in " ".join(argv)]
-    assert all(str(cwd).endswith("webapp") for cwd in webapp_calls)
+    assert npm_dirs(runner, "test") == ["webapp", "admin"]
+
+
+def test_lint_stops_when_the_admin_console_fails_its_lint(tmp_path):
+    runner = Runner(fail_in="admin")
+
+    assert project(tmp_path, runner).lint() is False
+
+    assert npm_dirs(runner, "lint") == ["webapp", "admin"]
+    assert npm_dirs(runner, "check:design") == []
 
 
 def test_slow_tests_run_gradle_slow_tests_and_browser_tests(tmp_path):
@@ -63,6 +80,7 @@ def test_slow_tests_run_gradle_slow_tests_and_browser_tests(tmp_path):
     steps = names(runner)
     assert any("slowTest" in step for step in steps)
     assert any("test:slow" in step for step in steps)
+    assert npm_dirs(runner, "test:slow") == ["webapp", "admin"]
 
 
 def test_cli_help_lists_the_db_and_server_actions(tmp_path, capsys):

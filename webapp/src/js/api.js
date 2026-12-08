@@ -54,11 +54,13 @@ function queryString(query) {
  * @param {object} [options] the options
  * @param {typeof fetch} [options.fetch] the fetch function, replaceable in tests
  * @param {string} [options.baseUrl] the origin of the API without a trailing slash, empty for the page's own
+ * @param {string} [options.clientName] the name sent in `Client-Version`, such as `hiscores.admin` for the Admin Console
+ * @param {string} [options.clientVersion] the version sent in `Client-Version`
  * @param {() => string | null} [options.getToken] returns the session token, or null when signed out
  * @param {(error: ApiError) => void} [options.onUnauthorized] called when a request that carried a session token gets `401`
  * @returns {Record<string, Function>} the client, one method per route
  */
-export function createApiClient({ fetch: fetchImpl, baseUrl = '', getToken = () => null, onUnauthorized = () => {} } = {}) {
+export function createApiClient({ fetch: fetchImpl, baseUrl = '', clientName = CLIENT_NAME, clientVersion = CLIENT_VERSION, getToken = () => null, onUnauthorized = () => {} } = {}) {
     const doFetch = fetchImpl ?? globalThis.fetch.bind(globalThis);
 
     /**
@@ -76,7 +78,7 @@ export function createApiClient({ fetch: fetchImpl, baseUrl = '', getToken = () 
         const sessionToken = getToken();
         const sent = {
             Accept: 'application/json',
-            'Client-Version': `${CLIENT_NAME}/${CLIENT_VERSION}`,
+            'Client-Version': `${clientName}/${clientVersion}`,
             ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
             ...headers
         };

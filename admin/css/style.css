@@ -1,0 +1,33 @@
+/*
+ * The stylesheet entry point: the only stylesheet the Admin Console page links.
+ *
+ * It imports the vendored support.webapp design system through the neutral look entry: the shared base and reset,
+ * the look's palette, fonts, and semantic roles, every package component, and the app shell.
+ * The Admin Console adds no components or tokens of its own yet; rules here use semantic tokens only.
+ */
+
+@import url('../vendor/design/looks/neutral/index.css');
+
+/* Base: page ground and body text; the package reset holds the box model and the focus ring. */
+body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+}
+
+/* Base: headings, set in semibold with tight leading. */
+h1,
+h2 {
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-tight);
+}
+
+h1 {
+    font-size: var(--text-xl);
+}
+
+h2 {
+    font-size: var(--text-lg);
+}
