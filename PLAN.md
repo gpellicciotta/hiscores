@@ -12,4 +12,5 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0008 [needs: T0001, T0002, T0003, T0004, T0005, T0006, T0007] Cut the v0.1.0 release and deploy Hiscores to production on GCP.
 
 ## Backlog
-*(Currently no tasks)*
+- [ ] T0010 Add the Admin Console skeleton at admin/ on support.webapp with the neutral look.
+- [ ] T0009 Create the MariaDB schema, migrations, and repository layer from the data model specification.
