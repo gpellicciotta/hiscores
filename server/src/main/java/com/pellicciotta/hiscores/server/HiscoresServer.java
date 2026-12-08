@@ -28,6 +28,7 @@ public final class HiscoresServer {
   private final NotificationRoutes.Store notificationStore;
   private final Notifier notifier;
   private final Clock clock;
+  private RecycleBinPurger purger;
   private JdkHttpServerWebServer webServer;
   private LogBuffer logs;
   private StatusRoutes operations;
@@ -55,6 +56,8 @@ public final class HiscoresServer {
         RecycleBinRoutes.Store.of(new HiscoreRepository(source), new GameRepository(source)),
         NotificationRoutes.Store.of(new NotificationRepository(source)),
         Notifier.of(new NotificationRepository(source)), clock);
+    this.purger = RecycleBinPurger.forRepositories(new HiscoreRepository(source), new UserRepository(source),
+        new NotificationRepository(source));
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, UserRepository users,
@@ -178,6 +181,9 @@ public final class HiscoresServer {
     server.add(new WebAppHandler(config.webappDir(), null));
     server.start();
     webServer = server;
+    if (purger != null) {
+      purger.start();
+    }
     stopped = new CountDownLatch(1);
     operations.state(StatusRoutes.State.RUNNING);
     LOG.log(System.Logger.Level.INFO, "Server started on port " + config.port());
@@ -234,6 +240,9 @@ public final class HiscoresServer {
   public synchronized void stop() {
     if (webServer != null) {
       operations.state(StatusRoutes.State.STOPPING);
+      if (purger != null) {
+        purger.close();
+      }
       webServer.shutDown();
       webServer = null;
       operations.state(StatusRoutes.State.STOPPED);

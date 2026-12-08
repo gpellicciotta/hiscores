@@ -207,6 +207,33 @@ public final class NotificationRepository {
   }
 
   /**
+   * Tells whether a user has a notification of a source and title created at or after a time, read or not.
+   *
+   * @param userId the recipient
+   * @param notificationSource the cause
+   * @param title the exact heading
+   * @param since the earliest creation time that counts
+   * @return whether such a notification exists
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public boolean existsSince(long userId, Source notificationSource, String title, Instant since) {
+    String sql = "SELECT 1 FROM `notifications` WHERE `user-id` = ? AND `source` = ? AND `title` = ? "
+        + "AND `creation-time` >= ? LIMIT 1";
+    try (Connection connection = source.open(); PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, userId);
+      statement.setString(2, notificationSource.wire());
+      statement.setString(3, title);
+      statement.setTimestamp(4, Timestamp.from(since), utc());
+      try (ResultSet rows = statement.executeQuery()) {
+        return rows.next();
+      }
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  /**
    * Lists the notifications of a user, newest first.
    *
    * @param userId the recipient

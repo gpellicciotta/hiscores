@@ -196,7 +196,16 @@ Unread `score-submitted` notifications of the same game merge into one whose `me
 - `Notifier` turns a placed score into a `score-submitted` notification for the game owner (merged per game while unread) and a score moved to the recycle bin into a `score-removed` notification for its registered player; the score routes log a failure and carry on.
 - `HiscoreRepository.emptyRecycleBin` deletes the games of one owner whose `deletion-time` lies before a time, then the deleted scores of the owner's other games, in one transaction; a score of a deleted game leaves with its game and counts in the result.
 - Purging a game also deletes its scores and its `add-score` tokens (those whose `data` holds its `game-id`); other token types are untouched.
-- `RecycleBinPurger` runs `purgeExpired` hourly, deleting games and scores whose `deletion-time` is 30 days old. Purging deleted user accounts is not implemented yet.
+- `RecycleBinPurger` runs hourly, from the start of the server until it stops.
+  It runs `purgeExpired`, deleting games and scores whose `deletion-time` is 30 days old, and then handles the accounts marked for deletion.
+- An account whose `deletion-time` is 30 days old is deleted by `UserRepository.deleteExpired`, which rechecks the time under a row lock, so an account restored meanwhile stays.
+  It deletes the games of the account with their scores and `add-score` tokens, its notifications, and its tokens; scores it submitted to other games keep their `player-name` and lose `player-id`.
+- An account gets an `account-deletion-reminder` notification of type `warning` 15 days and 29 days after its `deletion-time`, once each, with the `action-url` `/#/account/pending-deletion`.
+  The titles are `Account deletion in 15 days` and `Account deletion in 1 day`.
+  An account first seen after day 29 gets only the second reminder.
+- The reminders add no column.
+  The job remembers each reminder it sent while it runs, and after a restart `NotificationRepository.existsSince` finds a reminder created since the `deletion-time`, so an account marked again after an undo gets its reminders again.
+  A user who discards a reminder and then waits for a restart of the server can get that reminder once more.
 - `GameRepository` creates, finds, pages, updates, soft-deletes, restores, and permanently deletes games; every write locks the row, checks an expected `revision` (`StaleRevisionException`), and increments it.
   A taken name raises `DuplicateGameNameException`; a lowered `score-count` prunes in the same transaction; a permanent delete removes the scores (by foreign key cascade) and the `add-score` tokens of the game.
 - `UserRepository` creates, finds (by `id`, `email`, or `auth-user-id`), and lists users, changes name and email, and adds a realm once; a taken email or Auth identity raises `DuplicateUserException`.

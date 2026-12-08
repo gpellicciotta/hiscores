@@ -122,6 +122,61 @@ class UserAdminIntegrationTest {
   }
 
   @Test
+  void deleteExpiredRemovesOnlyAnAccountMarkedAtOrBeforeTheCutoffAndLeavesScoresOfOtherGamesWithoutPlayerId()
+      throws SQLException {
+    User leaver = newUser();
+    User other = newUser();
+    long ownGame = newGame(leaver);
+    long otherGame = newGame(other);
+    Instant achieved = Instant.parse("2026-12-01T10:00:00Z");
+    long keptScore = hiscores.addScore(otherGame, leaver.id(), "Leaver", 900, achieved).scoreId();
+    Instant marked = Instant.parse("2026-11-01T08:00:00Z");
+    Instant cutoff = Instant.parse("2026-11-01T08:00:00Z");
+    assertFalse(users.deleteExpired(leaver.id(), cutoff), "an account that is not marked stays");
+    users.markForDeletion(leaver.id(), marked.plusSeconds(1));
+    assertFalse(users.deleteExpired(leaver.id(), cutoff), "an account marked after the cutoff stays");
+    assertTrue(users.findById(leaver.id()).isPresent());
+    users.undoDeletion(leaver.id());
+    users.markForDeletion(leaver.id(), marked);
+
+    assertTrue(users.deleteExpired(leaver.id(), cutoff));
+
+    assertTrue(users.findById(leaver.id()).isEmpty());
+    assertEquals(0, count("SELECT COUNT(*) FROM `games` WHERE `id` = ?", ownGame));
+    assertEquals(1, count("SELECT COUNT(*) FROM `scores` WHERE `id` = ? AND `player-id` IS NULL "
+        + "AND `player-name` = 'Leaver'", keptScore));
+    assertTrue(users.findById(other.id()).isPresent());
+  }
+
+  @Test
+  void theJobDeletesExpiredAccountsAndSendsEachReminderOnce() throws SQLException {
+    NotificationRepository notifications = new NotificationRepository(source);
+    User leaver = newUser();
+    User half = newUser();
+    User restored = newUser();
+    Instant now = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+    users.markForDeletion(leaver.id(), now.minus(Duration.ofDays(31)));
+    users.markForDeletion(half.id(), now.minus(Duration.ofDays(16)));
+    RecycleBinPurger purger = RecycleBinPurger.forRepositories(hiscores, users, notifications);
+
+    RecycleBinPurger.AccountResult first = purger.runAccounts();
+    RecycleBinPurger.AccountResult second = purger.runAccounts();
+    users.markForDeletion(restored.id(), now.minus(Duration.ofDays(1)));
+
+    assertTrue(first.deleted() >= 1 && first.reminders() >= 1);
+    assertEquals(0, second.reminders());
+    assertTrue(users.findById(leaver.id()).isEmpty());
+    assertEquals(1, count("SELECT COUNT(*) FROM `notifications` WHERE `user-id` = ? "
+        + "AND `source` = 'account-deletion-reminder' AND `title` = 'Account deletion in 15 days'", half.id()));
+    assertTrue(notifications.existsSince(half.id(), NotificationRepository.Source.ACCOUNT_DELETION_REMINDER,
+        RecycleBinPurger.Reminder.HALF_WAY.title(), now.minus(Duration.ofDays(16))));
+    assertFalse(notifications.existsSince(restored.id(), NotificationRepository.Source.ACCOUNT_DELETION_REMINDER,
+        RecycleBinPurger.Reminder.HALF_WAY.title(), now.minus(Duration.ofDays(16))));
+    assertTrue(users.listMarkedForDeletion().stream().anyMatch(user -> user.id() == half.id()));
+    assertTrue(users.listMarkedForDeletion().stream().noneMatch(user -> user.id() == leaver.id()));
+  }
+
+  @Test
   void permanentDeleteOfAnUnknownUserChangesNothing() {
     assertFalse(users.deletePermanently(Long.MAX_VALUE));
   }

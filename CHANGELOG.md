@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Extended `RecycleBinPurger` to delete accounts for good 30 days after their `deletion-time` (games, scores, tokens, and notifications go with them; scores in other games keep their `player-name` and lose `player-id`), to send each account an `account-deletion-reminder` notification at day 15 and day 29, once each, and started the job with the server.
 - DevOps: Added the Cloud Run image (`server/Dockerfile` and the `dockerBuildContext` Gradle task), `devops.py deploy` (image, `hiscores-upgrade` job, database upgrade, service, traffic, `GET /api/status` check with rollback), and the manual `deploy.yml` workflow with keyless Workload Identity Federation.
 - DevOps: Added `devops.py gcp-setup`, a repeatable and dry-runnable setup of the Docker repository, service accounts, the Cloud SQL database and user, and the Secret Manager secrets `HISCORES_DB_PASSWORD` and `HISCORES_AUTH_APP_SECRET`, with secret values read from hidden prompts.
 - Config: Added JNA to the server and `--enable-native-access` to its start script, so the `localSocket` JDBC option reaches Cloud SQL through `/cloudsql`; documented the production settings in [devops.md](docs/devops.md).

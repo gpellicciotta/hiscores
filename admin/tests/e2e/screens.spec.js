@@ -39,7 +39,7 @@ test.describe('Overview', () => {
         await expect(facts).toContainText('1 day');
         await expect(facts).toContainText('test');
         await expect(facts).toContainText('Connected');
-        await expect(facts).toContainText('version 1.0.0');
+        await expect(facts).toContainText('version 0.1.0');
         await expect(page.locator('[data-fact="logged-in-sessions"]')).toHaveText('4');
         await expect(facts).toContainText('http://localhost:8080/api');
         await expect(page.getByText('Active sessions')).toBeVisible();

@@ -270,9 +270,52 @@ public final class UserRepository {
    * @throws HiscoreRepository.RepositoryException when the database fails
    */
   public boolean deletePermanently(long id) {
+    return delete(id, null);
+  }
+
+  /**
+   * Lists the accounts marked for deletion.
+   *
+   * @return the users whose {@code deletion-time} is set, ordered by identifier
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public List<User> listMarkedForDeletion() {
+    String sql = "SELECT " + COLUMNS + " FROM `users` WHERE `deletion-time` IS NOT NULL ORDER BY `id`";
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement(sql);
+        ResultSet rows = statement.executeQuery()) {
+      List<User> users = new ArrayList<>();
+      while (rows.next()) {
+        users.add(map(rows));
+      }
+      return users;
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  /**
+   * Deletes an account for good as {@link #deletePermanently} does, but only while its {@code deletion-time} is set
+   * and not after a time, so an account restored meanwhile stays.
+   *
+   * @param id the user identifier
+   * @param cutoff the latest {@code deletion-time} that qualifies
+   * @return whether an account was deleted
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public boolean deleteExpired(long id, Instant cutoff) {
+    return delete(id, cutoff);
+  }
+
+  private boolean delete(long id, Instant cutoff) {
     try (Connection connection = source.open()) {
       connection.setAutoCommit(false);
       try {
+        if (cutoff != null && !lockExpired(connection, id, cutoff)) {
+          connection.rollback();
+          return false;
+        }
         List<Long> gameIds = new ArrayList<>();
         try (PreparedStatement statement =
             connection.prepareStatement("SELECT `id` FROM `games` WHERE `owner-user-id` = ?")) {
@@ -305,6 +348,19 @@ public final class UserRepository {
     }
     catch (SQLException e) {
       throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  private static boolean lockExpired(Connection connection, long id, Instant cutoff) throws SQLException {
+    String sql = "SELECT `id` FROM `users` WHERE `id` = ? AND `deletion-time` IS NOT NULL AND `deletion-time` <= ? "
+        + "FOR UPDATE";
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, id);
+      statement.setTimestamp(2, Timestamp.from(cutoff.truncatedTo(ChronoUnit.SECONDS)),
+          Calendar.getInstance(TimeZone.getTimeZone("UTC")));
+      try (ResultSet rows = statement.executeQuery()) {
+        return rows.next();
+      }
     }
   }
 
