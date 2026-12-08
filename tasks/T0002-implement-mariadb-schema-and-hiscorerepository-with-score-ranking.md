@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 340.1, input: 64, output: 33540, cache_read: 2604060, cache_write: 94245}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T07:56:01Z"
 ---
 # T0002: Implement MariaDB schema and HiscoreRepository with score ranking and cutoff pruning
 
@@ -41,4 +46,7 @@ Implement MariaDB schema and HiscoreRepository with score ranking and cutoff pru
   - Files touched: 2.
   - Lines touched: 15.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
