@@ -3,7 +3,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [x] T0001 Bootstrap server Gradle project, MariaDB devops scripts, and support.webapp SPA skeleton.
-- [ ] T0002 Implement MariaDB schema and HiscoreRepository with score ranking and cutoff pruning.
+- [~] T0002 [owner: @claude] Implement MariaDB schema and HiscoreRepository with score ranking and cutoff pruning.
 - [ ] T0003 [needs: T0002] Implement REST controller routes for Auth SSO, users, games, sharing tokens, and scores.
 - [ ] T0004 Implement SPA shell, Auth sign-in flow, and API client in webapp.
 - [ ] T0005 [needs: T0003, T0004] Implement SPA views for dashboard, leaderboards, token score submission, and my games and scores.
