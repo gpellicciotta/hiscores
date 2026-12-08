@@ -5,17 +5,22 @@ session: claude-20261208-fec318
 needs: []
 branch: task/T0025-replace-schema-sql-with-setup-db-sql-upgrade
 worktree: .plan/work/T0025-replace-schema-sql-with-setup-db-sql-upgrade
-status: active
+status: completed
 started_at: "2026-12-08T15:17:30Z"
-ended_at: —
+ended_at: "2026-12-08T15:29:57Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 660.9, input: 128, output: 55551, cache_read: 10241618, cache_write: 198887}
-review_status: pending
+  review: {turns: 1, duration_s: 58.0, input: 28, output: 4674, cache_read: 699158, cache_write: 50377}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T15:28:51Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-a4bfa9
+work_duration: 746.3
+completion-commit: 7e6da0e69c1019d06aff2ba9738114f238c232fe
 ---
 # T0025: Replace schema.sql with setup-db.sql, upgrade-db.sql, drop-db.sql, Versions, and an upgrade-repository action, as in Todos and Auth
 
@@ -61,7 +66,7 @@ Size estimate: 25 files, 700 lines; above the typical line because eleven files 
 - [x] **[Implement]** Add the three scripts, Versions, SchemaManager, and the upgrade-repository action; remove schema.sql.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update the data model and REST specifications, docs/devops.md, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -87,4 +92,11 @@ Size estimate: 25 files, 700 lines; above the typical line because eleven files 
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets every goal.
+  - Findings: [review-findings-1.md](T0025-replace-schema-sql-with-setup-db-sql-upgrade/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 

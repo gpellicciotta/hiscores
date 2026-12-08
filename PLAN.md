@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [~] T0025 [owner: @claude] Replace schema.sql with setup-db.sql, upgrade-db.sql, drop-db.sql, Versions, and an upgrade-repository action, as in Todos and Auth.
+- [x] T0025 Replace schema.sql with setup-db.sql, upgrade-db.sql, drop-db.sql, Versions, and an upgrade-repository action, as in Todos and Auth.
 - [x] T0013 Add recycle bin repository operations: soft delete, restore with re-ranking, purge, and 30-day job.
 - [x] T0012 Add the notifications table and repository with merging and the 100-per-user cap.
 - [x] T0011 Rename hiscore-count to score-count and add a revision column to games.
@@ -13,7 +13,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0005 Implement SPA views for dashboard, leaderboards, token score submission, and my games and scores.
 - [x] T0006 Implement desktop Admin Console UI at /admin for overview, users, games, tokens, and logs.
 - [ ] T0007 Configure Cloud Run, Cloud SQL, Secret Manager, and CI/CD deployment pipeline.
-- [ ] T0008 [needs: T0007, T0024, T0025] Cut the v0.1.0 release and deploy Hiscores to production on GCP.
+- [ ] T0008 [needs: T0007, T0024] Cut the v0.1.0 release and deploy Hiscores to production on GCP.
 - [x] T0010 Add the Admin Console skeleton at admin/ on support.webapp with the neutral look.
 - [x] T0014 Add REST request policies: CORS, Client-Version checks with 426, and the per-IP throttle with 429.
 - [x] T0015 Add user and token repositories with Bearer authentication, caller roles, and the me placeholder.
@@ -25,7 +25,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0021 Implement the recycle bin routes under /api/recycle-bin.
 - [x] T0022 Implement the notification routes under /api/notifications.
 - [x] T0023 Implement the operations routes: full status, changelog, shutdown, and in-memory log entries.
-- [ ] T0024 [needs: T0025] Add the 30-day account purge and the two account-deletion reminder notifications.
+- [ ] T0024 Add the 30-day account purge and the two account-deletion reminder notifications.
 
 ## Backlog
 - [ ] T0026 Fix TokenRepositoryIntegrationTest.countActiveSessions, which fails on a fresh database because other tests of its class leave sessions.
