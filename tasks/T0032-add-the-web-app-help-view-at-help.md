@@ -12,9 +12,12 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 3.1, input: 0, output: 0, cache_read: 0, cache_write: 0}
+  worker: {turns: 2, duration_s: 813.2, input: 308186, output: 53857, cache_read: 11913106, cache_write: 0}
 work_duration: 15.7
 contributors: "@claude"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T23:05:28Z"
 ---
 # T0032: Add the web app Help view at #/help with usage help, the version, and the changelog
 
@@ -70,4 +73,7 @@ Size estimate: 4 files, 300 lines
   - Files touched: 2.
   - Lines touched: 5.
   - Reopenings: 0.
+
+- [2026-12-09] **[Review]**
+  Round 1 requested (mode: agent).
 
