@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 960.4, input: 176, output: 88728, cache_read: 15323611, cache_write: 248987}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T07:48:26Z"
 ---
 # T0001: Bootstrap server Gradle project, MariaDB devops scripts, and support.webapp SPA skeleton
 
@@ -42,4 +47,7 @@ Bootstrap server Gradle project, MariaDB devops scripts, and support.webapp SPA 
   - Files touched: 5.
   - Lines touched: 87.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
