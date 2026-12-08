@@ -227,13 +227,31 @@ public final class HiscoreRepository {
    * @throws RepositoryException when the database fails
    */
   public Optional<ScoreDetail> findScore(long gameId, long scoreId) {
+    return findScore(Long.valueOf(gameId), scoreId);
+  }
+
+  /**
+   * Finds one score by its identifier alone, whether or not it or its game is in the recycle bin.
+   *
+   * @param scoreId the score
+   * @return the score with its current rank, which is {@code null} in the recycle bin; empty when none has the
+   *     identifier
+   * @throws RepositoryException when the database fails
+   */
+  public Optional<ScoreDetail> findScore(long scoreId) {
+    return findScore(null, scoreId);
+  }
+
+  private Optional<ScoreDetail> findScore(Long gameId, long scoreId) {
     String sql = "SELECT s.`id`, s.`game-id`, g.`name`, s.`player-id`, s.`player-name`, s.`score`, "
         + "s.`achievement-time`, s.`creation-time`, s.`deletion-time` FROM `scores` s "
-        + "JOIN `games` g ON g.`id` = s.`game-id` WHERE s.`id` = ? AND s.`game-id` = ?";
+        + "JOIN `games` g ON g.`id` = s.`game-id` WHERE s.`id` = ?" + (gameId == null ? "" : " AND s.`game-id` = ?");
     try (Connection connection = source.open();
         PreparedStatement statement = connection.prepareStatement(sql)) {
       statement.setLong(1, scoreId);
-      statement.setLong(2, gameId);
+      if (gameId != null) {
+        statement.setLong(2, gameId);
+      }
       try (ResultSet rows = statement.executeQuery()) {
         if (!rows.next()) {
           return Optional.empty();
@@ -272,6 +290,35 @@ public final class HiscoreRepository {
       try (ResultSet rows = statement.executeQuery()) {
         while (rows.next()) {
           scores.add(detail(rows, rows.getInt("score-rank"), null));
+        }
+      }
+      return scores;
+    }
+    catch (SQLException e) {
+      throw new RepositoryException(e);
+    }
+  }
+
+  /**
+   * Lists the scores in the recycle bin that belong to games of an owner. Scores of a game that is itself in the
+   * recycle bin are left out, since they leave with their game.
+   *
+   * @param ownerId the owner of the games
+   * @return the scores, newest deletion first, each without a rank
+   * @throws RepositoryException when the database fails
+   */
+  public List<ScoreDetail> deletedScores(long ownerId) {
+    String sql = "SELECT s.`id`, s.`game-id`, g.`name`, s.`player-id`, s.`player-name`, s.`score`, "
+        + "s.`achievement-time`, s.`creation-time`, s.`deletion-time` FROM `scores` s "
+        + "JOIN `games` g ON g.`id` = s.`game-id` WHERE g.`owner-user-id` = ? AND g.`deletion-time` IS NULL "
+        + "AND s.`deletion-time` IS NOT NULL ORDER BY s.`deletion-time` DESC, s.`id` DESC";
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, ownerId);
+      List<ScoreDetail> scores = new ArrayList<>();
+      try (ResultSet rows = statement.executeQuery()) {
+        while (rows.next()) {
+          scores.add(detail(rows, null, rows.getTimestamp("deletion-time", utc())));
         }
       }
       return scores;
@@ -411,16 +458,67 @@ public final class HiscoreRepository {
    * Deletes a game in the recycle bin for good, with its scores and add-score tokens.
    *
    * @param gameId the game
+   * @return how many scores were deleted with it
    * @throws GameNotFoundException when the game does not exist or is not in the recycle bin
    * @throws RepositoryException when the database fails
    */
-  public void purgeGame(long gameId) {
-    inTransaction(connection -> {
-      if (purgeGameRow(connection, gameId, null) < 0) {
+  public int purgeGame(long gameId) {
+    return inTransaction(connection -> {
+      int scores = purgeGameRow(connection, gameId, null);
+      if (scores < 0) {
         throw new GameNotFoundException(gameId);
       }
-      return null;
+      return scores;
     });
+  }
+
+  /**
+   * Empties the recycle bin of an owner in one transaction: deletes for good every game of the owner whose
+   * {@code deletion-time} lies before a time, with its scores and add-score tokens, and every score in the recycle bin
+   * of a game outside it that was deleted before that time. A repeat deletes nothing.
+   *
+   * @param ownerId the owner of the games
+   * @param before the exclusive upper bound of the {@code deletion-time}
+   * @return how many games and scores were deleted, counting the scores that left with their game
+   * @throws RepositoryException when the database fails
+   */
+  public PurgeResult emptyRecycleBin(long ownerId, Instant before) {
+    return inTransaction(connection -> {
+      int games = 0;
+      int scores = 0;
+      for (long gameId : binIds(connection, "games", "`owner-user-id` = ?", ownerId, before)) {
+        int removed = purgeGameRow(connection, gameId, null);
+        if (removed >= 0) {
+          games++;
+          scores += removed;
+        }
+      }
+      String ownedGame = "`game-id` IN (SELECT g.`id` FROM `games` g WHERE g.`owner-user-id` = ? "
+          + "AND g.`deletion-time` IS NULL)";
+      for (long scoreId : binIds(connection, "scores", ownedGame, ownerId, before)) {
+        if (purgeScoreRow(connection, scoreId, null)) {
+          scores++;
+        }
+      }
+      return new PurgeResult(games, scores);
+    });
+  }
+
+  private static List<Long> binIds(Connection connection, String table, String condition, long ownerId, Instant before)
+      throws SQLException {
+    String sql = "SELECT `id` FROM `" + table + "` WHERE " + condition
+        + " AND `deletion-time` IS NOT NULL AND `deletion-time` < ? ORDER BY `id`";
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, ownerId);
+      statement.setTimestamp(2, Timestamp.from(before), utc());
+      List<Long> ids = new ArrayList<>();
+      try (ResultSet rows = statement.executeQuery()) {
+        while (rows.next()) {
+          ids.add(rows.getLong(1));
+        }
+      }
+      return ids;
+    }
   }
 
   /**

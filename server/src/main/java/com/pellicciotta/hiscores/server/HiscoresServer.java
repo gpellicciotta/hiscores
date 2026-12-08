@@ -18,6 +18,7 @@ public final class HiscoresServer {
   private final GameRoutes.Store gameStore;
   private final AddScoreTokenRoutes.Store addScoreStore;
   private final ScoreRoutes.Store scoreStore;
+  private final RecycleBinRoutes.Store recycleBinStore;
   private final Notifier notifier;
   private final Clock clock;
   private JdkHttpServerWebServer webServer;
@@ -39,14 +40,15 @@ public final class HiscoresServer {
         GameRoutes.Store.of(new GameRepository(source), new NotificationRepository(source)),
         AddScoreTokenRoutes.Store.of(new GameRepository(source), new TokenRepository(source)),
         ScoreRoutes.Store.of(new HiscoreRepository(source), new GameRepository(source), new UserRepository(source)),
+        RecycleBinRoutes.Store.of(new HiscoreRepository(source), new GameRepository(source)),
         Notifier.of(new NotificationRepository(source)), clock);
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, UserRepository users,
       TokenRepository tokens, GameRoutes.Store games, AddScoreTokenRoutes.Store addScoreTokens,
-      ScoreRoutes.Store scores, Notifier notifier, Clock clock) {
+      ScoreRoutes.Store scores, RecycleBinRoutes.Store recycleBin, Notifier notifier, Clock clock) {
     this(config, probe, gateway, AuthTokenRoutes.Store.of(users, tokens), UserRoutes.Store.of(users, tokens),
-        TokenAdminRoutes.Store.of(tokens), games, addScoreTokens, scores, notifier, clock);
+        TokenAdminRoutes.Store.of(tokens), games, addScoreTokens, scores, recycleBin, notifier, clock);
   }
 
   /**
@@ -60,7 +62,7 @@ public final class HiscoresServer {
    */
   HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       Clock clock) {
-    this(config, probe, gateway, store, null, null, null, null, null, null, clock);
+    this(config, probe, gateway, store, null, null, null, null, null, null, null, clock);
   }
 
   /**
@@ -76,12 +78,13 @@ public final class HiscoresServer {
    */
   HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       ScoreRoutes.Store scoreStore, Notifier notifier, Clock clock) {
-    this(config, probe, gateway, store, null, null, null, null, scoreStore, notifier, clock);
+    this(config, probe, gateway, store, null, null, null, null, scoreStore, null, notifier, clock);
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       UserRoutes.Store userStore, TokenAdminRoutes.Store tokenStore, GameRoutes.Store gameStore,
-      AddScoreTokenRoutes.Store addScoreStore, ScoreRoutes.Store scoreStore, Notifier notifier, Clock clock) {
+      AddScoreTokenRoutes.Store addScoreStore, ScoreRoutes.Store scoreStore, RecycleBinRoutes.Store recycleBinStore,
+      Notifier notifier, Clock clock) {
     this.config = config;
     this.probe = probe;
     this.gateway = gateway;
@@ -91,6 +94,7 @@ public final class HiscoresServer {
     this.gameStore = gameStore;
     this.addScoreStore = addScoreStore;
     this.scoreStore = scoreStore;
+    this.recycleBinStore = recycleBinStore;
     this.notifier = notifier;
     this.clock = clock;
   }
@@ -124,6 +128,9 @@ public final class HiscoresServer {
     }
     if (scoreStore != null) {
       routeGroups.add(new ScoreRoutes(scoreStore, notifier, clock)::register);
+    }
+    if (recycleBinStore != null) {
+      routeGroups.add(new RecycleBinRoutes(recycleBinStore, clock)::register);
     }
     server.add(new ApiHandler(probe, config, authenticator, routeGroups));
     if (Files.isDirectory(config.adminDir())) {

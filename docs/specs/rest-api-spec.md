@@ -58,10 +58,10 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
   | Method   | Path                                   | State   | Does                                               |
   | :------- | :------------------------------------- | :------ | :------------------------------------------------- |
-  | `GET`    | `/api/recycle-bin`                     | planned | List the deleted games and scores the caller owns. |
-  | `DELETE` | `/api/recycle-bin/games/{{game-id}}`   | planned | Delete a game from the recycle bin for good.       |
-  | `DELETE` | `/api/recycle-bin/scores/{{score-id}}` | planned | Delete a score from the recycle bin for good.      |
-  | `DELETE` | `/api/recycle-bin`                     | planned | Empty the recycle bin.                             |
+  | `GET`    | `/api/recycle-bin`                     | served  | List the deleted games and scores the caller owns. |
+  | `DELETE` | `/api/recycle-bin/games/{{game-id}}`   | served  | Delete a game from the recycle bin for good.       |
+  | `DELETE` | `/api/recycle-bin/scores/{{score-id}}` | served  | Delete a score from the recycle bin for good.      |
+  | `DELETE` | `/api/recycle-bin`                     | served  | Empty the recycle bin.                             |
 
 - Notifications (`R17`):
 

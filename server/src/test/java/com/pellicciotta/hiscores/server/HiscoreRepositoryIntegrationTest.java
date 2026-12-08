@@ -578,6 +578,86 @@ class HiscoreRepositoryIntegrationTest {
     assertTrue(repository.scoresOfUser(userId).isEmpty());
   }
 
+  @Test
+  void listsTheRecycledGamesAndScoresOfOneOwner() throws SQLException {
+    long gameId = insertGame(5);
+    long recycledScore = addScoreId(gameId, "gone", 50, T0);
+    addScoreId(gameId, "kept", 40, T0);
+    long recycledGame = insertGame(3);
+    long scoreOfRecycledGame = addScoreId(recycledGame, "x", 1, T0);
+    repository.softDeleteScore(recycledScore);
+    repository.softDeleteScore(scoreOfRecycledGame);
+    repository.softDeleteGame(recycledGame);
+    GameRepository games = new GameRepository(source);
+
+    assertEquals(List.of(recycledGame), games.deletedGames(userId).stream().map(GameRepository.Game::id).toList());
+    assertEquals(List.of(recycledScore),
+        repository.deletedScores(userId).stream().map(HiscoreRepository.ScoreDetail::id).toList());
+    assertNull(repository.deletedScores(userId).get(0).rank());
+    assertTrue(games.deletedGames(insertUser()).isEmpty());
+    assertTrue(repository.deletedScores(insertUser()).isEmpty());
+  }
+
+  @Test
+  void findsAScoreByIdWithoutItsGame() throws SQLException {
+    long gameId = insertGame(5);
+    long kept = addScoreId(gameId, "kept", 40, T0);
+    long recycled = addScoreId(gameId, "gone", 30, T0);
+    repository.softDeleteScore(recycled);
+
+    assertEquals(gameId, repository.findScore(kept).orElseThrow().gameId());
+    assertEquals(1, repository.findScore(kept).orElseThrow().rank());
+    assertNotNull(repository.findScore(recycled).orElseThrow().deletionTime());
+    assertTrue(repository.findScore(-1).isEmpty());
+  }
+
+  @Test
+  void purgingAGameReportsHowManyScoresWentWithIt() throws SQLException {
+    long gameId = insertGame(5);
+    addScoreId(gameId, "a", 30, T0);
+    addScoreId(gameId, "b", 20, T0);
+    repository.softDeleteGame(gameId);
+
+    assertEquals(2, repository.purgeGame(gameId));
+  }
+
+  @Test
+  void emptyingTheBinDeletesTheEntriesOfOneOwnerDeletedBeforeTheCutoff() throws SQLException {
+    long oldGame = insertGame(3);
+    long oldGameScore = addScoreId(oldGame, "x", 1, T0);
+    long oldGameToken = insertAddScoreToken(oldGame);
+    long recentGame = insertGame(3);
+    long liveGame = insertGame(5);
+    long oldScore = addScoreId(liveGame, "old", 50, T0);
+    long recentScore = addScoreId(liveGame, "recent", 40, T0);
+    long liveScore = addScoreId(liveGame, "live", 30, T0);
+    repository.softDeleteGame(oldGame);
+    repository.softDeleteGame(recentGame);
+    repository.softDeleteScore(oldScore);
+    repository.softDeleteScore(recentScore);
+    ageDeletion("games", oldGame, 3);
+    ageDeletion("scores", oldScore, 3);
+    long otherUser = insertUser();
+    long othersGame = insert("INSERT INTO `games` (`owner-user-id`, `name`, `score-count`, `deletion-time`) "
+        + "VALUES (?, ?, 3, ?)", otherUser, "game-" + UUID.randomUUID(), java.sql.Timestamp.from(T0));
+
+    Instant yesterday = Instant.now().minusSeconds(86_400);
+    HiscoreRepository.PurgeResult result = repository.emptyRecycleBin(userId, yesterday);
+
+    assertEquals(new HiscoreRepository.PurgeResult(1, 2), result);
+    assertFalse(exists("games", oldGame));
+    assertFalse(exists("scores", oldGameScore));
+    assertFalse(exists("tokens", oldGameToken));
+    assertFalse(exists("scores", oldScore));
+    assertTrue(exists("games", recentGame));
+    assertTrue(exists("scores", recentScore));
+    assertTrue(exists("scores", liveScore));
+    assertTrue(exists("games", othersGame));
+    assertEquals(new HiscoreRepository.PurgeResult(0, 0), repository.emptyRecycleBin(userId, yesterday));
+    assertEquals(new HiscoreRepository.PurgeResult(1, 1),
+        repository.emptyRecycleBin(userId, Instant.now().plusSeconds(60)));
+  }
+
   private String nameOf(long gameId) {
     try (Connection connection = source.open();
         PreparedStatement statement = connection.prepareStatement("SELECT `name` FROM `games` WHERE `id` = ?")) {

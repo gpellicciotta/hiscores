@@ -231,6 +231,31 @@ public final class GameRepository {
   }
 
   /**
+   * Lists the games of an owner that are in the recycle bin.
+   *
+   * @param ownerId the owner
+   * @return the games, newest deletion first
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public List<Game> deletedGames(long ownerId) {
+    String sql = SELECT + " WHERE g.`owner-user-id` = ? AND g.`deletion-time` IS NOT NULL "
+        + "ORDER BY g.`deletion-time` DESC, g.`id` DESC";
+    try (Connection connection = source.open(); PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, ownerId);
+      try (ResultSet rows = statement.executeQuery()) {
+        List<Game> games = new ArrayList<>();
+        while (rows.next()) {
+          games.add(map(rows));
+        }
+        return games;
+      }
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  /**
    * Changes the given fields of a game, in the recycle bin or not. A lowered {@code score-count} deletes the lowest
    * ranked scores in the same transaction.
    *
