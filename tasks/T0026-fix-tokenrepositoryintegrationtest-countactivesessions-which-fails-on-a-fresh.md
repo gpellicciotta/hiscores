@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 101.1, input: 30, output: 5640, cache_read: 734762, cache_write: 41209}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T16:03:07Z"
 ---
 # T0026: Fix TokenRepositoryIntegrationTest.countActiveSessions, which fails on a fresh database because other tests of its class leave sessions
 
@@ -35,4 +40,7 @@ Fix TokenRepositoryIntegrationTest.countActiveSessions, which fails on a fresh d
 
 - [2026-12-08] **[Doc]**
   Added a DevEx entry under v0.1.0-pre in CHANGELOG.md.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
