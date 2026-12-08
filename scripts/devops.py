@@ -9,10 +9,13 @@ Usage:
   python scripts/devops.py lint | format | test [--slow] | build | check | clean | versions | release
   python scripts/devops.py db start | stop | status | reset --yes
   python scripts/devops.py server start [--background] | stop | status
+  python scripts/devops.py deploy [VERSION] [--dry-run] [--yes] [--skip-ci-check]
+  python scripts/devops.py gcp-setup [--credentials] [--dry-run] [--yes]
 """
 
 from __future__ import annotations
 
+import getpass
 import subprocess
 import sys
 from pathlib import Path
@@ -28,11 +31,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
     from support_python.devops import DevopsCli, GradleProject
+    from support_python.devops.deploy import DeployPipeline
+    from support_python.devops.release import capture_command, confirm_typed, read_version
     from support_python.devops.steps import resolve_executable
     from support_python.processes import terminate_process_tree
 except ImportError as exc:
     sys.exit(f"**[ERROR]** support-python is missing ({exc}); run `python scripts/bootstrap-dev-environment.py` first.")
 
+import cloud_run  # noqa: E402
 from local_services import (  # noqa: E402
     DEFAULT_DB_PORT,
     DEFAULT_SERVER_PORT,
@@ -185,10 +191,109 @@ def build_cli(root: Path = REPO_ROOT) -> DevopsCli:
         usage_suffix="start|stop|status [options]",
         configure_parser=configure_server,
     )
+    add_cloud_run_actions(cli, project, root)
     cli.harness.set_examples(
-        ["devops check", "devops db start", "devops server start", "devops server start --background", "devops versions"]
+        [
+            "devops check",
+            "devops db start",
+            "devops server start",
+            "devops server start --background",
+            "devops versions",
+            "devops deploy v0.2.0 --dry-run",
+            "devops gcp-setup --dry-run",
+        ]
     )
     return cli
+
+
+def configure_deploy(parser) -> None:
+    """Add the arguments of the `deploy` action."""
+    parser.add_argument(
+        "release_version", nargs="?", metavar="VERSION", help="release to deploy from a temporary worktree of its tag"
+    )
+    parser.add_argument("--dry-run", action="store_true", help="check the preconditions and log the plan without deploying")
+    parser.add_argument("--yes", action="store_true", help="skip the typed confirmation")
+    parser.add_argument("--skip-ci-check", action="store_true", help="skip the CI check for the tag or HEAD")
+
+
+def configure_gcp_setup(parser) -> None:
+    """Add the arguments of the `gcp-setup` action."""
+    parser.add_argument("--credentials", action="store_true", help="also create the database user and store the secrets")
+    parser.add_argument("--dry-run", action="store_true", help="log the gcloud commands without running them")
+    parser.add_argument("--yes", action="store_true", help="skip the typed confirmation")
+
+
+def add_cloud_run_actions(cli: DevopsCli, project: HiscoresProject, root: Path) -> None:
+    """Register `deploy`, which releases a tag to Cloud Run, and `gcp-setup`, which prepares the GCP project once."""
+    gcloud = cloud_run.resolve_gcloud()
+
+    def checkout_version() -> str:
+        return read_version(root) if (root / "gradle.properties").is_file() else "0.0.0"
+
+    def deploy(args, logger) -> int:
+        project.logger = logger
+        requested = args.release_version
+        version = (requested[1:] if requested[:1] in ("v", "V") else requested) if requested else checkout_version()
+        state = cloud_run.DeployState()
+        pipeline = DeployPipeline(
+            project=project,
+            steps=cloud_run.build_deploy_steps(gcloud, version, state),
+            logger=logger,
+            verify=cloud_run.build_verify_deployment(gcloud, state),
+            require_ci=not args.skip_ci_check,
+            dry_run=args.dry_run,
+            assume_yes=args.yes,
+            version=requested,
+        )
+        return pipeline.run()
+
+    cli.add_action(
+        "deploy",
+        "check the preconditions, confirm, and deploy a released version to Cloud Run",
+        deploy,
+        detail=(
+            "Deploy release VERSION to Cloud Run from a temporary worktree of its tag, so any checkout works.\n"
+            "Without VERSION, deploy the version of this checkout, which must be clean and at its release tag.\n"
+            "Both need the v<version> tag on origin and a successful CI run for its commit, and ask for a typed confirmation.\n"
+            "Steps: image, upgrade job, database upgrade, service, traffic; then a check of GET /api/status with rollback."
+        ),
+        usage_suffix="[VERSION] [--dry-run] [--yes] [--skip-ci-check]",
+        configure_parser=configure_deploy,
+    )
+
+    def gcp_setup(args, logger) -> int:
+        project_number = "{{project-number}}"
+        if not args.dry_run:
+            code, output = capture_command(
+                [gcloud, "projects", "describe", cloud_run.PROJECT, "--format=value(projectNumber)"], root
+            )
+            if code != 0 or not output.strip().isdigit():
+                logger.error(f"Could not read the number of project {cloud_run.PROJECT}: {output.strip()}")
+                return 1
+            project_number = output.strip()
+        steps = cloud_run.build_setup_steps(gcloud, credentials=args.credentials, project_number=project_number)
+        if not args.dry_run and not args.yes:
+            summary = [
+                f"About to change the GCP project {cloud_run.PROJECT}:",
+                *(f"  {n}. {s.describe()}" for n, s in enumerate(steps, 1)),
+            ]
+            if not confirm_typed(summary, f"setup {cloud_run.PROJECT}"):
+                logger.error("Setup not confirmed; nothing was run.")
+                return 1
+        return 0 if cloud_run.run_setup(steps, prompt=getpass.getpass, logger=logger, dry_run=args.dry_run) else 1
+
+    cli.add_action(
+        "gcp-setup",
+        "prepare the GCP project: registry, service accounts, database, secrets, and GitHub access",
+        gcp_setup,
+        detail=(
+            "Run the gcloud commands that prepare Cloud Run, Cloud SQL, Secret Manager, and the GitHub deployer.\n"
+            "Every step can run again; a resource that exists is kept.\n"
+            "With --credentials, it also creates the database user and stores the typed secret values, which never appear on a command line."
+        ),
+        usage_suffix="[--credentials] [--dry-run] [--yes]",
+        configure_parser=configure_gcp_setup,
+    )
 
 
 def launch_server(root: Path, environment: dict[str, str], *, background: bool, logger) -> int:

@@ -1,0 +1,50 @@
+name: Deploy
+# Deploys a released version to Google Cloud Run. Run it by hand from the Actions tab after `devops.py release`;
+# the `production` environment can require a reviewer before the job starts.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Released version to deploy, such as v0.2.0'
+        required: true
+        type: string
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+      - name: Install the devops tools
+        run: python -m venv .venv && .venv/bin/python -m pip install -r scripts/requirements.txt
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v3
+      - name: Deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: .venv/bin/python scripts/devops.py deploy "$VERSION" --yes

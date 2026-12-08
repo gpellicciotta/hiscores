@@ -88,3 +88,18 @@ def test_cli_help_lists_the_db_and_server_actions(tmp_path, capsys):
 
     help_text = capsys.readouterr().out
     assert "db" in help_text and "server" in help_text
+
+
+def test_cli_help_lists_the_deploy_and_gcp_setup_actions(tmp_path, capsys):
+    assert devops.build_cli(tmp_path).run(["help"]) == 0
+
+    help_text = capsys.readouterr().out
+    assert "deploy" in help_text and "gcp-setup" in help_text
+
+
+def test_gcp_setup_dry_run_runs_no_command(tmp_path, capsys):
+    assert devops.build_cli(tmp_path).run(["gcp-setup", "--dry-run"]) == 0
+
+    output = capsys.readouterr().out
+    assert "[dry-run]" in output
+    assert "secrets create HISCORES_DB_PASSWORD" in output

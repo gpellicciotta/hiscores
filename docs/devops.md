@@ -46,6 +46,8 @@ python scripts/devops.py server start
 | `db reset --yes`             | Remove the container and its data volume.                                                  |
 | `server start`               | Start the database, build the server, and run it on port 8080; `--background` detaches it. |
 | `server stop`, `status`      | Stop a background server, or query `GET /api/status`.                                      |
+| `deploy {{version}}`         | Deploy a released version to Cloud Run; see Pushing to Production.                         |
+| `gcp-setup`                  | Prepare the GCP project once: registry, accounts, database, secrets, and GitHub access.    |
 
 ### Local Database
 - `db start` runs the `mariadb:11` image as `hiscores-mariadb` with `utf8mb4` and the `utf8mb4_bin` collation (`R13`).
@@ -83,7 +85,7 @@ Without that header, all requests share one address, because the HTTP layer does
 `cors-allowed-origins` needs the web app origin whenever the web app runs on another origin than the API; the Admin Console shares the API origin and needs none.
 
 Local development secrets come from `.env/hiscores-local.env`, which `server start` passes to the server as `HISCORES_*` variables.
-Production secrets belong in GCP Secret Manager and reach the container as environment variables.
+Production secrets belong in GCP Secret Manager and reach the container as environment variables (see [Configuration in Production](#configuration-in-production)).
 
 `start` prints a random shutdown token once, and `DELETE /api/server` needs it in the `X-Shutdown-Token` header next to an Admin session.
 The token changes with every start, and the server never writes it to the log.
@@ -98,7 +100,8 @@ Exit codes: `0` success, `1` operational error, `2` invalid arguments.
   It vendors the `neutral` look of support.webapp v0.6.0 into `vendor/design/` and imports the sign-in and API modules of the web app from `/js/`, so it needs the web app at the site root.
   Its page loads files by absolute `/admin/...` URLs, because the server answers both `/admin` and `/admin/`.
   `npm run serve` in `admin/` serves both apps like the server does, at `http://127.0.0.1:4174/admin/`.
-- `scripts/`: Python devops and bootstrap scripts with their tests in `scripts/tests/`.
+- `server/Dockerfile`: the Cloud Run image, built from the `dockerBuildContext` Gradle task.
+- `scripts/`: Python devops and bootstrap scripts with their tests in `scripts/tests/`; `cloud_run.py` holds the Cloud Run commands.
 
 ---
 
@@ -156,16 +159,80 @@ That cannot be tested here, because the Playwright tests in [console.spec.js](..
 ---
 
 ## Production Environments
-- **Compute:** Google Cloud Run container running the Java 25 server and serving `webapp/` and `admin/`.
-- **Database:** Managed Cloud SQL MariaDB/MySQL instance (`hiscore` schema).
-- **Identity:** Relying-party registration `hiscore` on [Auth](https://auth.pellicciotta.com) with secret stored in GCP Secret Manager.
+- **Compute:** the Cloud Run service `hiscores` in `europe-west1` of the project `pellicciotta-apps` runs the Java 25 server, which serves `webapp/` and `admin/`, at `https://hiscores.pellicciotta.com`.
+- **Database:** the database `hiscores` on the shared Cloud SQL instance `db-1`, with `utf8mb4` and `utf8mb4_bin` (`R13`).
+- **Identity:** the relying-party registration `hiscore` on [Auth](https://auth.pellicciotta.com), whose secret lives in Secret Manager.
+- **Image:** Cloud Build builds `europe-west1-docker.pkg.dev/pellicciotta-apps/apps/hiscores:{{version}}` from [server/Dockerfile](../server/Dockerfile) on `eclipse-temurin:25-jre`.
+- **Schema:** the Cloud Run job `hiscores-upgrade` runs the `upgrade-repository` action of the same image before each new revision serves traffic.
+
+### Configuration in Production
+- The service and the job share these settings, set by [cloud_run.py](../scripts/cloud_run.py) on every deploy:
+
+| Variable                   | Value                                                                                  | Source          |
+| :------------------------- | :------------------------------------------------------------------------------------- | :-------------- |
+| `HISCORES_ENVIRONMENT`     | `production`                                                                           | Plain variable. |
+| `HISCORES_BASE_URL`        | `https://hiscores.pellicciotta.com/api`                                                | Plain variable. |
+| `HISCORES_AUTH_BASE_URL`   | `https://auth.pellicciotta.com`                                                        | Plain variable. |
+| `HISCORES_AUTH_APP_NAME`   | `hiscore`, the name that the web app sends to Auth.                                    | Plain variable. |
+| `HISCORES_DB_USER`         | `hiscores`                                                                             | Plain variable. |
+| `HISCORES_DB_JDBC_URL`     | `jdbc:mariadb://localhost/hiscores?localSocket=/cloudsql/{{instance-connection-name}}` | Plain variable. |
+| `HISCORES_DB_PASSWORD`     | Password of the database user.                                                         | Secret Manager. |
+| `HISCORES_AUTH_APP_SECRET` | Secret of the relying party `hiscore` in Auth.                                         | Secret Manager. |
+
+- Cloud Run mounts the Cloud SQL instance as the Unix socket `/cloudsql/pellicciotta-apps:europe-west1:db-1`.
+  MariaDB Connector/J reaches a Unix socket through JNA, so the server declares `net.java.dev.jna:jna`, and its start script passes `--enable-native-access=ALL-UNNAMED`.
+- Secret bindings use the version `latest`, which a new revision resolves when it starts.
+  After rotating a secret, deploy again or create a new revision, because running instances keep the old value.
+- The service runs as `hiscores-api-service@pellicciotta-apps.iam.gserviceaccount.com` with `roles/cloudsql.client` and `roles/secretmanager.secretAccessor` on its two secrets only.
+- **[Decided]** The service keeps `--min-instances=0`, which costs nothing when idle.
+  The hourly recycle bin purge, the request throttle, and the in-memory log buffer live in the instance, so an idle service purges only after its next request wakes it.
+  Raise `--min-instances` in [cloud_run.py](../scripts/cloud_run.py) when the 30-day purge must not wait for traffic.
+
+### Preparing the GCP Project
+Run once, as an operator signed in with `gcloud auth login` and owning `pellicciotta-apps`; every step can run again.
+
+```bash
+python scripts/devops.py gcp-setup --dry-run
+python scripts/devops.py gcp-setup --credentials
+```
+
+- It enables the APIs and creates the `apps` Docker repository, the runtime service account, the database `hiscores`, the empty secrets, and their access grants.
+- It creates the deployer service account `hiscores-deployer`, a Workload Identity pool `github` with a provider that accepts only the repository `gpellicciotta/hiscores`, and lets that repository impersonate the deployer without a key file.
+- With `--credentials`, it creates the database user through `gcloud sql users create --prompt-for-password`, and stores the two secret values that you type at hidden prompts.
+  Type the same database password at both prompts; no password ever appears on a command line.
+- The dry run lists every `gcloud` command and runs none.
+- Afterwards, register the return addresses `https://hiscores.pellicciotta.com/` and `https://hiscores.pellicciotta.com/admin/` for the relying party `hiscore` in Auth, and map the domain `hiscores.pellicciotta.com` to the service.
 
 ---
 
 ## Pushing to Production
-Deploy a tagged release with `scripts/devops.py deploy` after explicit operator approval:
+Release a version, then deploy its tag after explicit operator approval:
 
 ```bash
+python scripts/devops.py release --yes
 python scripts/devops.py deploy v{{version}} --dry-run
-python scripts/devops.py deploy v{{version}} --yes
+python scripts/devops.py deploy v{{version}}
 ```
+
+`deploy` checks that the version has no `-pre`, that the tag `v{{version}}` is on `origin`, and that CI passed for its commit.
+It asks you to type `deploy v{{version}}`, then works from a temporary worktree of the tag and stops at the first failing step:
+1. `gradlew :server:dockerBuildContext` stages the Dockerfile and the installed distribution in `server/build/docker`.
+2. Cloud Build builds and pushes the image, and the image also gets the tag `latest`.
+3. The job `hiscores-upgrade` is deployed with the new image and executed with `--wait`; a failed upgrade stops the deploy while the previous revision keeps serving.
+4. The service is deployed, and all traffic goes to the new revision.
+5. The check polls `GET /api/status` for up to a minute until it reports the deployed version, `running`, and `connected`.
+
+When the check fails, the deploy pins the traffic to the previous revision again.
+The schema upgrade stays applied, because `upgrade-repository` keeps existing data.
+Roll back by hand with `gcloud run services update-traffic hiscores --to-revisions={{revision}}=100 --region=europe-west1`.
+
+### Deploying from GitHub Actions
+The workflow [deploy.yml](../.github/workflows/deploy.yml) runs the same `deploy` from the Actions tab (`workflow_dispatch` with the version) and skips the typed confirmation, because starting the run is the approval.
+- It signs in to Google Cloud with Workload Identity Federation; it needs no key file.
+- Set the repository variables `GCP_WORKLOAD_IDENTITY_PROVIDER` (`projects/{{project-number}}/locations/global/workloadIdentityPools/github/providers/github-hiscores`) and `GCP_DEPLOYER_SERVICE_ACCOUNT` (`hiscores-deployer@pellicciotta-apps.iam.gserviceaccount.com`).
+- The job uses the GitHub environment `production`; add required reviewers to it to gate every deploy.
+- The secret `PACKAGES_TOKEN` resolves the GitHub Packages dependencies, as in [ci.yml](../.github/workflows/ci.yml).
+
+### Building the Image Locally
+`gradlew :server:dockerBuildContext` stages `server/build/docker`; `docker build server/build/docker` builds it with a local Docker engine.
+Run it with `-e HISCORES_DB_JDBC_URL=jdbc:mariadb://{{host}}:3306/hiscores`, because the Unix socket exists only on Cloud Run.

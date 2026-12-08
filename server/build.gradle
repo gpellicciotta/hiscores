@@ -33,6 +33,8 @@ dependencies {
   implementation     libs.auth.client.java
   implementation     libs.gson
   runtimeOnly        libs.mariadb.client
+  // Needed by MariaDB Connector/J for the localSocket option, which reaches Cloud SQL through /cloudsql.
+  runtimeOnly        libs.jna
   testImplementation libs.junit.jupiter.api
   testRuntimeOnly    libs.junit.jupiter.engine
   // Gradle 9 no longer bundles the JUnit Platform launcher - must be declared explicitly.
@@ -55,6 +57,8 @@ javadoc {
 application {
   applicationName = 'hiscores'
   mainClass = 'com.pellicciotta.hiscores.server.App'
+  // MariaDB Connector/J reaches the Cloud SQL Unix socket through JNA, which loads native code.
+  applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
 }
 
 checkstyle {
@@ -142,4 +146,14 @@ distributions {
       from('../CHANGELOG.md')
     }
   }
+}
+
+// The Docker build context for Cloud Build: the Dockerfile next to the installed distribution in app/.
+tasks.register('dockerBuildContext', Sync) {
+  group = 'Docker'
+  description = 'Stages the Dockerfile and the installed distribution in build/docker for Cloud Build.'
+  dependsOn 'installDist'
+  into layout.buildDirectory.dir('docker')
+  from('Dockerfile')
+  from(layout.buildDirectory.dir('install/hiscores')) { into 'app' }
 }
