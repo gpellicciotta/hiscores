@@ -1,6 +1,7 @@
 ---
 id: T0030
 owner: "@claude"
+session: claude-20261208-20ef75
 needs: []
 branch: task/T0030-add-the-web-app-recycle-bin-view-at
 worktree: .plan/work/T0030-add-the-web-app-recycle-bin-view-at
@@ -30,14 +31,39 @@ Size estimate: 5 files, 380 lines
 - CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the recycle bin screen of the wireframes and the Recycle Bin entries of docs/specs/rest-api-spec.md.
-- [ ] **[Implement]** Author failing unit and Playwright tests for the behavior in the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the view and its routes until the new tests pass.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and compare the screen with its wireframe at phone and desktop width.
-- [ ] **[Doc]**       Update CHANGELOG.md and bump the VERSION of service-worker.js with the new precached files.
+- [x] **[Read]**      Read the recycle bin screen of the wireframes and the Recycle Bin entries of docs/specs/rest-api-spec.md.
+- [x] **[Implement]** Author failing unit and Playwright tests for the behavior in the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the view and its routes until the new tests pass.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and compare the screen with its wireframe at phone and desktop width.
+- [x] **[Doc]**       Update CHANGELOG.md and bump the VERSION of service-worker.js with the new precached files.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Implement]**
+  Added the recycle-bin view, the #/bin route, an account menu link, and a before parameter on emptyRecycleBin.
+  - Undeclared files: shell.js, api.js, app.css, api.test.js.
+  - Undeclared files: style guide, gallery specimen.
+
+- [2026-12-08] **[Verify]**
+  Failing tests proven, then devops check passed; compared phone and desktop screenshots with the wireframe.
+  - Proof in validation-proof.md.
+
+- [2026-12-08] **[Read]**
+  Read the wireframe recycle bin screen, the Recycle Bin API entries, and the todos.webapp recycle view.
+
+- [2026-12-08] **[Doc]**
+  Updated CHANGELOG.md, the style guide, the gallery, and bumped the service worker VERSION to 8.
+
+- [2026-12-08] **[Implement]**
+  Authored 13 unit and 17 Playwright tests first; the unit file failed on the missing module and every e2e test failed.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes. Size note: the task passed 8 files because of CSS, docs, gallery, and API changes.
+  - Files touched: 12.
+  - Lines touched: 679.
+  - Reopenings: 0.
+
