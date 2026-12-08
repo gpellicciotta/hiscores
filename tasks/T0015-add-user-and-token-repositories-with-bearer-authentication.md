@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 694.8, input: 82, output: 56334, cache_read: 5061271, cache_write: 153749}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T12:07:06Z"
 ---
 # T0015: Add user and token repositories with Bearer authentication, caller roles, and the me placeholder
 
@@ -65,4 +70,7 @@ Size estimate: 8 files, 480 lines
 
 - [2026-12-08] **[Doc]**
   MariaDB tests unrun: no database here. README PLAN.md link fails lint in worktrees; other stages pass.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
