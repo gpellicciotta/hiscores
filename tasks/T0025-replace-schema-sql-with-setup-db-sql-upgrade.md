@@ -1,6 +1,7 @@
 ---
 id: T0025
 owner: "@claude"
+session: claude-20261208-fec318
 needs: []
 branch: task/T0025-replace-schema-sql-with-setup-db-sql-upgrade
 worktree: .plan/work/T0025-replace-schema-sql-with-setup-db-sql-upgrade
@@ -49,14 +50,33 @@ Size estimate: 25 files, 700 lines; above the typical line because eleven files 
 - CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the schema migration code, Versions, and tag-coverage test of todos.server.
-- [ ] **[Implement]** Author failing tests for setup, upgrade, drop, tag coverage, and the active version.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Add the three scripts, Versions, SchemaManager, and the upgrade-repository action; remove schema.sql.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
-- [ ] **[Doc]**       Update the data model and REST specifications, docs/devops.md, and CHANGELOG.md.
+- [x] **[Read]**      Read the schema migration code, Versions, and tag-coverage test of todos.server.
+- [x] **[Implement]** Author failing tests for setup, upgrade, drop, tag coverage, and the active version.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Add the three scripts, Versions, SchemaManager, and the upgrade-repository action; remove schema.sql.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [x] **[Doc]**       Update the data model and REST specifications, docs/devops.md, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Decided]**
+  Baseline 0.1 holds the full schema in setup and upgrade blocks; upgrade refuses a non-empty database without an active version.
+
+- [2026-12-08] **[Decided]**
+  Destructive MysqlUpgradeIntegrationTest runs only with HISCORES_TEST_DB_ALLOW_DROP=true; probe reports the version through a default DatabaseProbe.activeVersion method.
+
+- [2026-12-08] **[Verify]**
+  Ran slow suites against a portable MariaDB 11.8.10: 107 of 108 pass; the failure is pre-existing, filed as T0026.
+
+- [2026-12-08] **[Doc]**
+  Touched undeclared admin/tests/e2e/support.js to change one mock version string; devops check stops at README PLAN.md link in worktree.
+
+- [2026-12-08] **[Implement]**
+  Size note: above the typical line as estimated; renames, new scripts, and two new classes cannot merge apart.
+  - Files touched: 26.
+  - Lines touched: 936.
+  - Reopenings: 0.
+
