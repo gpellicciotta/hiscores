@@ -532,6 +532,66 @@ class HiscoreRepositoryIntegrationTest {
     assertFalse(exists("scores", id));
   }
 
+  @Test
+  void findScoreReturnsTheRankOfAKeptScoreAndNoneForARecycledOne() throws SQLException {
+    long gameId = insertGame(5);
+    long best = addScoreId(gameId, "best", 90, T0);
+    long second = addScoreId(gameId, "second", 50, T0);
+    assertEquals(2, repository.findScore(gameId, second).orElseThrow().rank());
+    assertEquals("second", repository.findScore(gameId, second).orElseThrow().playerName());
+    assertNull(repository.findScore(gameId, second).orElseThrow().deletionTime());
+    assertTrue(repository.findScore(gameId, second).orElseThrow().gameName().startsWith("game-"));
+    repository.softDeleteScore(best);
+    assertEquals(1, repository.findScore(gameId, second).orElseThrow().rank());
+    HiscoreRepository.ScoreDetail recycled = repository.findScore(gameId, best).orElseThrow();
+    assertNull(recycled.rank());
+    assertNotNull(recycled.deletionTime());
+    assertTrue(repository.findScore(gameId + 1_000_000, best).isEmpty());
+    assertTrue(repository.findScore(gameId, best + 1_000_000).isEmpty());
+  }
+
+  @Test
+  void scoresOfUserListsKeptScoresByGameNameThenRank() throws SQLException {
+    long first = insertGame(5);
+    long second = insertGame(5);
+    repository.addScore(first, null, "other", 500, T0);
+    repository.addScore(first, userId, "mine", 100, T0);
+    repository.addScore(second, userId, "mine", 70, T0);
+    long recycled = addScoreId(second, "mine", 60, T0);
+    repository.softDeleteScore(recycled);
+    List<HiscoreRepository.ScoreDetail> scores = repository.scoresOfUser(userId);
+    assertEquals(2, scores.size());
+    assertEquals(List.of(first, second).stream().sorted(java.util.Comparator.comparing(this::nameOf)).toList(),
+        scores.stream().map(HiscoreRepository.ScoreDetail::gameId).toList());
+    HiscoreRepository.ScoreDetail inFirst =
+        scores.stream().filter(score -> score.gameId() == first).findFirst().orElseThrow();
+    assertEquals(2, inFirst.rank());
+    assertEquals(100, inFirst.score());
+    assertEquals(1, scores.stream().filter(score -> score.gameId() == second).findFirst().orElseThrow().rank());
+  }
+
+  @Test
+  void scoresOfUserSkipsGamesInTheRecycleBin() throws SQLException {
+    long gameId = insertGame(5);
+    repository.addScore(gameId, userId, "mine", 100, T0);
+    repository.softDeleteGame(gameId);
+    assertTrue(repository.scoresOfUser(userId).isEmpty());
+  }
+
+  private String nameOf(long gameId) {
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement("SELECT `name` FROM `games` WHERE `id` = ?")) {
+      statement.setLong(1, gameId);
+      try (ResultSet rows = statement.executeQuery()) {
+        rows.next();
+        return rows.getString(1);
+      }
+    }
+    catch (SQLException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
   private int countRows(long gameId) throws SQLException {
     try (Connection connection = source.open();
         PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM `scores` WHERE `game-id` = ?")) {

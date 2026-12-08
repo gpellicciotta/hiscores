@@ -47,12 +47,12 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
   | Method   | Path                                                 | State   | Does                                      |
   | :------- | :--------------------------------------------------- | :------ | :---------------------------------------- |
-  | `GET`    | `/api/games/{{game-id}}/scores`                      | planned | List the ranked top scores of a game.     |
-  | `POST`   | `/api/games/{{game-id}}/scores`                      | planned | Submit a score to a game.                 |
-  | `GET`    | `/api/games/{{game-id}}/scores/{{score-id}}`         | planned | Get one score.                            |
-  | `DELETE` | `/api/games/{{game-id}}/scores/{{score-id}}`         | planned | Move a score to the recycle bin.          |
-  | `POST`   | `/api/games/{{game-id}}/scores/{{score-id}}/restore` | planned | Restore a score from the recycle bin.     |
-  | `GET`    | `/api/users/{{user-id}}/scores`                      | planned | List the scores of one user across games. |
+  | `GET`    | `/api/games/{{game-id}}/scores`                      | served  | List the ranked top scores of a game.     |
+  | `POST`   | `/api/games/{{game-id}}/scores`                      | served  | Submit a score to a game.                 |
+  | `GET`    | `/api/games/{{game-id}}/scores/{{score-id}}`         | served  | Get one score.                            |
+  | `DELETE` | `/api/games/{{game-id}}/scores/{{score-id}}`         | served  | Move a score to the recycle bin.          |
+  | `POST`   | `/api/games/{{game-id}}/scores/{{score-id}}/restore` | served  | Restore a score from the recycle bin.     |
+  | `GET`    | `/api/users/{{user-id}}/scores`                      | served  | List the scores of one user across games. |
 
 - Recycle bin (`R18`):
 
@@ -588,8 +588,10 @@ Lists the ranked top scores of a game, best first; public.
 - Ranking follows `R6`: highest score first, then earliest `achievement-time`, then earliest `creation-time`.
 - `limit` runs from 1 to 1000 and defaults to the `score-count` of the game.
 - Scores in the recycle bin neither rank nor appear.
+- A game in the recycle bin is unknown here, also to its owner.
 
 **Errors**
+- `400 invalid-parameter` (`limit` is not an integer from 1 to 1000)
 - `404 unknown-game`
 
 **Response**
@@ -637,6 +639,8 @@ Adds a score to the game when it places within the top `score-count`; requires O
 - **[Decided]** A score that does not place returns `202 Accepted` with no stored resource, not an error, since the submit itself is valid.
   Rejected: `200` or `4xx`, which make well-behaved game clients treat a normal outcome as a failure.
 - A signed-in user who is not the owner and has no valid token gets `403 forbidden`; an unknown token gets `401 unauthorized`.
+  A token of another game gets `403 forbidden`.
+- The body holds no other field than `player-name`, `score`, and `achievement-time`.
 
 **Errors**
 - `400 invalid-body` (missing `player-name` without a signed-in user, or `score` out of range)
@@ -662,6 +666,7 @@ Returns one `Score` with its current `rank`; public.
 
 **Notes**
 - A score in the recycle bin answers `404` to everyone but the Owner of the game and Admins, who receive it with `rank` `null` and `deletion-time` set.
+- The same holds for a game in the recycle bin: only its Owner and Admins see it and its scores.
 
 **Errors**
 - `404 unknown-game`
@@ -705,6 +710,7 @@ Takes a score out of the recycle bin and ranks it again; requires Owner or Admin
 - `404 unknown-score`
 - `409 not-deleted`
 - `409 does-not-place` (`score-count` scores rank above it; it stays in the recycle bin)
+- `409 game-deleted` (the game of the score is in the recycle bin; restore the game first)
 
 **Response**
 `200 OK` with the restored `Score` object, `rank` set.
@@ -718,7 +724,8 @@ Lists the registered scores of a user across games; requires Self or Admin, and 
 
 **Notes**
 - Elements are grouped alphabetically by `game-name`, then ordered from highest rank to lowest within a game.
-- Only scores that are still kept appear: not pruned scores and not scores in the recycle bin.
+- Only scores that are still kept appear: not pruned scores, not scores in the recycle bin, and not scores of a game in the recycle bin.
+- A bookmark names the score at the edge of a page; one whose score left the list since returns `400 invalid-parameter`.
 
 **Errors**
 - `404 unknown-user`

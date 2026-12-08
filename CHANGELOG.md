@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Added the score routes: the ranked list with `limit`, submit with `201` or `202 Accepted` for a score that does not place (by owner, admin, an `add-score` token, or a session plus `X-Add-Score-Token`), get, move to the recycle bin, restore with `409 does-not-place`, and the paged scores of a user, with `score-submitted` (merged per game) and `score-removed` notifications.
 - BackEnd: Added the add-score token routes under `/api/games/{{game-id}}/add-score-tokens`: paged list, create with an optional future `expiry-time`, get, revoke one, and revoke all, for the game owner or an admin, with the `bearer-token` secret in every answer and none in logs.
 - BackEnd: Added `GameRepository` and the game routes `GET` and `POST` of `/api/games`, and `GET`, `PUT`, and `DELETE` of `/api/games/{{game-id}}`: the `revision` as a strong `ETag`, `If-Match` with `412 stale-revision` that returns the current game, `409 duplicate-game-name`, `delete` and `undo-delete` for the recycle bin, a lowered `score-count` that prunes scores, a name-ordered list with `q`, `owner-id`, and paging, and a `game-removed` notification when an admin removes the game of another user.
 - BackEnd: Added the user routes `GET /api/users`, `GET`, `PUT`, and `DELETE` of `/api/users/{{user-id}}`: profile updates, `delete` and `undo-delete` that revoke the other sessions, and a permanent delete that keeps scores of other games with their `player-name` and no `player-id`.

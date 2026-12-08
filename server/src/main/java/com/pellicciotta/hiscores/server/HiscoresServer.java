@@ -17,6 +17,8 @@ public final class HiscoresServer {
   private final TokenAdminRoutes.Store tokenStore;
   private final GameRoutes.Store gameStore;
   private final AddScoreTokenRoutes.Store addScoreStore;
+  private final ScoreRoutes.Store scoreStore;
+  private final Notifier notifier;
   private final Clock clock;
   private JdkHttpServerWebServer webServer;
 
@@ -35,13 +37,16 @@ public final class HiscoresServer {
       Clock clock) {
     this(config, probe, gateway, new UserRepository(source), new TokenRepository(source),
         GameRoutes.Store.of(new GameRepository(source), new NotificationRepository(source)),
-        AddScoreTokenRoutes.Store.of(new GameRepository(source), new TokenRepository(source)), clock);
+        AddScoreTokenRoutes.Store.of(new GameRepository(source), new TokenRepository(source)),
+        ScoreRoutes.Store.of(new HiscoreRepository(source), new GameRepository(source), new UserRepository(source)),
+        Notifier.of(new NotificationRepository(source)), clock);
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, UserRepository users,
-      TokenRepository tokens, GameRoutes.Store games, AddScoreTokenRoutes.Store addScoreTokens, Clock clock) {
+      TokenRepository tokens, GameRoutes.Store games, AddScoreTokenRoutes.Store addScoreTokens,
+      ScoreRoutes.Store scores, Notifier notifier, Clock clock) {
     this(config, probe, gateway, AuthTokenRoutes.Store.of(users, tokens), UserRoutes.Store.of(users, tokens),
-        TokenAdminRoutes.Store.of(tokens), games, addScoreTokens, clock);
+        TokenAdminRoutes.Store.of(tokens), games, addScoreTokens, scores, notifier, clock);
   }
 
   /**
@@ -55,12 +60,28 @@ public final class HiscoresServer {
    */
   HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       Clock clock) {
-    this(config, probe, gateway, store, null, null, null, null, clock);
+    this(config, probe, gateway, store, null, null, null, null, null, null, clock);
+  }
+
+  /**
+   * Creates a server that is not started yet, with its own sign-in service and in-memory scores.
+   *
+   * @param config the resolved settings
+   * @param probe the database check that {@code /api/status} reports
+   * @param gateway validates the authorization codes of Auth
+   * @param store the users and tokens that sign-in and authentication use
+   * @param scoreStore the games and scores that the score routes use
+   * @param notifier tells game owners and players about scores
+   * @param clock tells the current time, which sets the expiry of passcodes and sessions
+   */
+  HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
+      ScoreRoutes.Store scoreStore, Notifier notifier, Clock clock) {
+    this(config, probe, gateway, store, null, null, null, null, scoreStore, notifier, clock);
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       UserRoutes.Store userStore, TokenAdminRoutes.Store tokenStore, GameRoutes.Store gameStore,
-      AddScoreTokenRoutes.Store addScoreStore, Clock clock) {
+      AddScoreTokenRoutes.Store addScoreStore, ScoreRoutes.Store scoreStore, Notifier notifier, Clock clock) {
     this.config = config;
     this.probe = probe;
     this.gateway = gateway;
@@ -69,6 +90,8 @@ public final class HiscoresServer {
     this.tokenStore = tokenStore;
     this.gameStore = gameStore;
     this.addScoreStore = addScoreStore;
+    this.scoreStore = scoreStore;
+    this.notifier = notifier;
     this.clock = clock;
   }
 
@@ -98,6 +121,9 @@ public final class HiscoresServer {
     }
     if (addScoreStore != null) {
       routeGroups.add(new AddScoreTokenRoutes(addScoreStore, clock)::register);
+    }
+    if (scoreStore != null) {
+      routeGroups.add(new ScoreRoutes(scoreStore, notifier, clock)::register);
     }
     server.add(new ApiHandler(probe, config, authenticator, routeGroups));
     if (Files.isDirectory(config.adminDir())) {

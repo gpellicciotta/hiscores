@@ -9,6 +9,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.pellicciotta.hiscores.server.AuthGateway.Identity;
+import com.pellicciotta.hiscores.server.TokenRepository.Token;
+import com.pellicciotta.hiscores.server.TokenRepository.Type;
+import com.pellicciotta.hiscores.server.UserRepository.User;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.URI;
@@ -142,9 +145,11 @@ class ServerEndToEndTest {
         "/api/games", "/api/games/{{game-id}}", "/api/games/{{game-id}}", "/api/games/{{game-id}}",
         "/api/games/{{game-id}}/add-score-tokens", "/api/games/{{game-id}}/add-score-tokens",
         "/api/games/{{game-id}}/add-score-tokens", "/api/games/{{game-id}}/add-score-tokens/{{token-id}}",
-        "/api/games/{{game-id}}/add-score-tokens/{{token-id}}", "/api/status",
-        "/api/tokens", "/api/tokens/{{token-id}}", "/api/users", "/api/users/{{user-id}}", "/api/users/{{user-id}}",
-        "/api/users/{{user-id}}", "/api/version"), patterns);
+        "/api/games/{{game-id}}/add-score-tokens/{{token-id}}", "/api/games/{{game-id}}/scores",
+        "/api/games/{{game-id}}/scores", "/api/games/{{game-id}}/scores/{{score-id}}",
+        "/api/games/{{game-id}}/scores/{{score-id}}", "/api/games/{{game-id}}/scores/{{score-id}}/restore",
+        "/api/status", "/api/tokens", "/api/tokens/{{token-id}}", "/api/users", "/api/users/{{user-id}}",
+        "/api/users/{{user-id}}", "/api/users/{{user-id}}", "/api/users/{{user-id}}/scores", "/api/version"), patterns);
     assertEquals("GET", routes.get(0).getAsJsonObject().get("method").getAsString());
   }
 
@@ -250,5 +255,76 @@ class ServerEndToEndTest {
     startSignInServer();
 
     assertEquals(401, send("GET", "/api/version", "Bearer unknown").statusCode());
+  }
+
+  private HttpResponse<String> sendJson(String method, String path, String bearer, String body) throws Exception {
+    HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+        .header("Content-Type", "application/json")
+        .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+    if (bearer != null) {
+      builder.header("Authorization", "Bearer " + bearer);
+    }
+    return http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+  }
+
+  private static JsonObject object(HttpResponse<String> response) {
+    return JsonParser.parseString(response.body()).getAsJsonObject();
+  }
+
+  @Test
+  void submitsListsDeletesAndRestoresAScoreThroughTheRunningServer() throws Exception {
+    server.stop();
+    AuthTokenRoutesTest.MutableClock clock = new AuthTokenRoutesTest.MutableClock(Instant.now());
+    AuthTokenRoutesTest.InMemoryStore auth = new AuthTokenRoutesTest.InMemoryStore(clock);
+    User hilde = auth.createUser(912L, "Hilde Jansen", "hilde@example.com", List.of("owner"), "UTC");
+    String session = auth.createSession(hilde.id(), clock.instant().plus(Duration.ofDays(30))).secret();
+    ScoreRoutesTest.FakeScoreStore scores = new ScoreRoutesTest.FakeScoreStore(auth::users, clock);
+    long gameId = scores.addGame(hilde, "Snake", null, 3).id();
+    auth.tokens().add(new Token(900, Type.ADD_SCORE, null, "share-secret", "{\"game-id\": " + gameId + "}",
+        clock.instant(), clock.instant(), null));
+    ServerConfig config = new ServerConfig(port, "jdbc:mariadb://unused/hiscores", "hiscores", null,
+        tempDir.resolve("webapp"), tempDir.resolve("admin"));
+    server = new HiscoresServer(config, () -> DatabaseStatus.UP, new AuthTokenRoutesTest.FakeGateway(), auth, scores,
+        new ScoreRoutesTest.FakeNotifier(), clock);
+    server.start();
+    String path = "/api/games/" + gameId + "/scores";
+
+    HttpResponse<String> kept = sendJson("POST", path, "share-secret", "{\"score\": 400, \"player-name\": \"Nora\"}");
+    assertEquals(201, kept.statusCode(), kept.body());
+    long scoreId = object(kept).get("id").getAsLong();
+    assertEquals(path + "/" + scoreId, kept.headers().firstValue("Location").orElse(""));
+    assertEquals(201, sendJson("POST", path, session, "{\"score\": 300}").statusCode());
+    assertEquals(201, sendJson("POST", path, "share-secret", "{\"score\": 200, \"player-name\": \"Zed\"}").statusCode());
+    HttpResponse<String> ignored = sendJson("POST", path, "share-secret", "{\"score\": 1, \"player-name\": \"Late\"}");
+    assertEquals(202, ignored.statusCode());
+    assertEquals("ignored", object(ignored).get("status").getAsString());
+    assertEquals(401, sendJson("POST", path, null, "{\"score\": 1, \"player-name\": \"No\"}").statusCode());
+
+    JsonArray ranked = JsonParser.parseString(get(path).body()).getAsJsonArray();
+    assertEquals(3, ranked.size());
+    assertEquals("Nora", ranked.get(0).getAsJsonObject().get("player-name").getAsString());
+    assertEquals("Hilde Jansen", ranked.get(1).getAsJsonObject().get("player-name").getAsString());
+    assertEquals(3, ranked.get(2).getAsJsonObject().get("rank").getAsInt());
+    assertEquals(1, JsonParser.parseString(get(path + "?limit=1").body()).getAsJsonArray().size());
+
+    HttpResponse<String> mine = sendJson("GET", "/api/users/me/scores", session, null);
+    assertEquals(200, mine.statusCode(), mine.body());
+    assertEquals(1, JsonParser.parseString(mine.body()).getAsJsonArray().size());
+
+    assertEquals(401, sendJson("DELETE", path + "/" + scoreId, "share-secret", null).statusCode());
+    HttpResponse<String> deleted = sendJson("DELETE", path + "/" + scoreId, session, null);
+    assertEquals(200, deleted.statusCode(), deleted.body());
+    assertTrue(object(deleted).get("rank").isJsonNull());
+    assertFalse(object(deleted).get("deletion-time").isJsonNull());
+    assertEquals(404, get(path + "/" + scoreId).statusCode());
+    assertEquals(200, sendJson("GET", path + "/" + scoreId, session, null).statusCode());
+    assertEquals(409, sendJson("DELETE", path + "/" + scoreId, session, null).statusCode());
+    assertEquals(2, JsonParser.parseString(get(path).body()).getAsJsonArray().size());
+
+    HttpResponse<String> restored = sendJson("POST", path + "/" + scoreId + "/restore", session, null);
+    assertEquals(200, restored.statusCode(), restored.body());
+    assertEquals(1, object(restored).get("rank").getAsInt());
+    assertEquals(3, JsonParser.parseString(get(path).body()).getAsJsonArray().size());
+    assertEquals(409, sendJson("POST", path + "/" + scoreId + "/restore", session, null).statusCode());
   }
 }

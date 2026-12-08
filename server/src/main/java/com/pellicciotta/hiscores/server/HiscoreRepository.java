@@ -13,6 +13,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Optional;
 import java.util.TimeZone;
 
 /**
@@ -86,6 +87,24 @@ public final class HiscoreRepository {
    * @param pruned the number of lower scores that restoring it deleted for good
    */
   public record RestoreResult(boolean placed, int rank, int pruned) {
+  }
+
+  /**
+   * A stored score with the name of its game and its current rank.
+   *
+   * @param id the score identifier
+   * @param gameId the game the score belongs to
+   * @param gameName the name of the game
+   * @param playerId the authenticated submitter, or {@code null} for an anonymous score
+   * @param playerName the displayed player name
+   * @param score the numeric score value
+   * @param rank the 1-based rank among the scores that rank, or {@code null} while the score is in the recycle bin
+   * @param achievementTime when the score was achieved, with millisecond precision
+   * @param creationTime when the server recorded the score, with millisecond precision
+   * @param deletionTime when the score moved to the recycle bin, or {@code null}
+   */
+  public record ScoreDetail(long id, long gameId, String gameName, Long playerId, String playerName, long score,
+      Integer rank, Instant achievementTime, Instant creationTime, Instant deletionTime) {
   }
 
   /**
@@ -196,6 +215,79 @@ public final class HiscoreRepository {
     catch (SQLException e) {
       throw new RepositoryException(e);
     }
+  }
+
+  /**
+   * Finds one score of a game, whether or not it is in the recycle bin.
+   *
+   * @param gameId the game the score must belong to
+   * @param scoreId the score
+   * @return the score with its current rank, which is {@code null} in the recycle bin; empty when the game has no such
+   *     score
+   * @throws RepositoryException when the database fails
+   */
+  public Optional<ScoreDetail> findScore(long gameId, long scoreId) {
+    String sql = "SELECT s.`id`, s.`game-id`, g.`name`, s.`player-id`, s.`player-name`, s.`score`, "
+        + "s.`achievement-time`, s.`creation-time`, s.`deletion-time` FROM `scores` s "
+        + "JOIN `games` g ON g.`id` = s.`game-id` WHERE s.`id` = ? AND s.`game-id` = ?";
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, scoreId);
+      statement.setLong(2, gameId);
+      try (ResultSet rows = statement.executeQuery()) {
+        if (!rows.next()) {
+          return Optional.empty();
+        }
+        Timestamp deleted = rows.getTimestamp("deletion-time", utc());
+        Integer rank = deleted == null ? rankOfStored(connection, scoreId) : null;
+        return Optional.of(detail(rows, rank, deleted));
+      }
+    }
+    catch (SQLException e) {
+      throw new RepositoryException(e);
+    }
+  }
+
+  /**
+   * Lists the scores that a user submitted and that are still kept: not pruned, not in the recycle bin, and not of a
+   * game in the recycle bin.
+   *
+   * @param userId the submitter
+   * @return the scores ordered by game name, then from the best rank to the worst
+   * @throws RepositoryException when the database fails
+   */
+  public List<ScoreDetail> scoresOfUser(long userId) {
+    String sql = "SELECT r.`id`, r.`game-id`, r.`game-name`, r.`player-id`, r.`player-name`, r.`score`, "
+        + "r.`achievement-time`, r.`creation-time`, r.`deletion-time`, r.`score-rank` FROM ("
+        + "SELECT s.`id`, s.`game-id`, g.`name` AS `game-name`, s.`player-id`, s.`player-name`, s.`score`, "
+        + "s.`achievement-time`, s.`creation-time`, s.`deletion-time`, ROW_NUMBER() OVER (PARTITION BY s.`game-id` "
+        + "ORDER BY s.`score` DESC, s.`achievement-time` ASC, s.`creation-time` ASC, s.`id` ASC) AS `score-rank` "
+        + "FROM `scores` s JOIN `games` g ON g.`id` = s.`game-id` "
+        + "WHERE s.`deletion-time` IS NULL AND g.`deletion-time` IS NULL) r "
+        + "WHERE r.`player-id` = ? ORDER BY r.`game-name` ASC, r.`score-rank` ASC";
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, userId);
+      List<ScoreDetail> scores = new ArrayList<>();
+      try (ResultSet rows = statement.executeQuery()) {
+        while (rows.next()) {
+          scores.add(detail(rows, rows.getInt("score-rank"), null));
+        }
+      }
+      return scores;
+    }
+    catch (SQLException e) {
+      throw new RepositoryException(e);
+    }
+  }
+
+  private static ScoreDetail detail(ResultSet rows, Integer rank, Timestamp deleted) throws SQLException {
+    long playerId = rows.getLong("player-id");
+    Long player = rows.wasNull() ? null : playerId;
+    String gameName = rows.getString(3);
+    return new ScoreDetail(rows.getLong("id"), rows.getLong("game-id"), gameName, player, rows.getString("player-name"),
+        rows.getLong("score"), rank, rows.getTimestamp("achievement-time", utc()).toInstant(),
+        rows.getTimestamp("creation-time", utc()).toInstant(), deleted == null ? null : deleted.toInstant());
   }
 
   /**
