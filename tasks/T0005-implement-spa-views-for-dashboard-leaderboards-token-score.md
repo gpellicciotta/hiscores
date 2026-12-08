@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 870.2, input: 124, output: 57232, cache_read: 8495724, cache_write: 182003}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T14:41:27Z"
 ---
 # T0005: Implement SPA views for dashboard, leaderboards, token score submission, and my games and scores
 
@@ -57,6 +62,9 @@ Implement SPA views for dashboard, leaderboards, token score submission, and my 
   - Files touched: 4.
   - Lines touched: 79.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
 ## Screenshots
 - Before: [dashboard desktop](T0005-implement-spa-views-for-dashboard-leaderboards-token-score/before-dashboard-desktop-light.png), [dashboard mobile](T0005-implement-spa-views-for-dashboard-leaderboards-token-score/before-dashboard-mobile-dark.png)
