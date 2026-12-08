@@ -51,7 +51,7 @@ python scripts/devops.py server start
 - `db start` runs the `mariadb:11` image as `hiscores-mariadb` with `utf8mb4` and the `utf8mb4_bin` collation (`R13`).
 - The container listens on `127.0.0.1:3306` (`--port` changes it) and keeps its data in the `hiscores-mariadb-data` volume.
 - On first use, it generates random passwords into `.env/hiscores-local.env`; Git ignores that file, and no command line shows the passwords.
-- The schema is not created yet; a later task adds it from the [data model](specs/data-model-spec.md).
+- The schema is not installed by `db start`; `SchemaInstaller.install(connection)` creates it from [schema.sql](../server/src/main/resources/schema.sql) following the [data model](specs/data-model-spec.md).
 
 ### Configuration
 The server resolves each setting from the first source that provides it: a command-line option, an environment variable, then the default.
@@ -99,6 +99,7 @@ python scripts/devops.py release --yes
 
 ## Test Environments
 - Local unit tests use stub database probes; the slow `MariaDbIntegrationTest` runs against the local container when `HISCORES_TEST_DB_JDBC_URL` is set, with `HISCORES_TEST_DB_USER` and `HISCORES_TEST_DB_PASSWORD`.
+- The slow `HiscoreRepositoryIntegrationTest` installs the schema and adds rows with unique names, so it is safe on a development database.
 - End-to-end browser tests run with Playwright against the web app and mocked or local [Auth](https://auth.pellicciotta.com) endpoints.
 
 ---

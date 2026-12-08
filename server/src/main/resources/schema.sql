@@ -1,0 +1,76 @@
+-- Hiscores MariaDB schema; see docs/specs/data-model-spec.md. Every statement is idempotent.
+
+CREATE TABLE IF NOT EXISTS `versions` (
+  `version`           VARCHAR(50)  NOT NULL,
+  `major-version`     INT          NOT NULL,
+  `minor-version`     INT          NOT NULL,
+  `patch-version`     INT          NOT NULL,
+  `label`             VARCHAR(50)  NULL,
+  `info`              VARCHAR(1000) NULL,
+  `installation-time` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deletion-time`     TIMESTAMP    NULL,
+  PRIMARY KEY (`version`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `users` (
+  `id`                 BIGINT       NOT NULL AUTO_INCREMENT,
+  `auth-user-id`       BIGINT       NULL,
+  `name`               VARCHAR(250) NOT NULL,
+  `email`              VARCHAR(250) NOT NULL,
+  `realms`             LONGTEXT     NULL,
+  `timezone`           VARCHAR(64)  NOT NULL DEFAULT 'UTC',
+  `creation-time`      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last-activity-time` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deletion-time`      TIMESTAMP    NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `users-auth-user-id` (`auth-user-id`),
+  UNIQUE KEY `users-email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `tokens` (
+  `id`                 BIGINT       NOT NULL AUTO_INCREMENT,
+  `type`               ENUM('session', 'one-time-code', 'add-score') NOT NULL,
+  `user-id`            BIGINT       NULL,
+  `data`               LONGTEXT     NULL,
+  `creation-time`      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last-activity-time` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `expiry-time`        TIMESTAMP    NULL,
+  PRIMARY KEY (`id`),
+  KEY `tokens-user-id` (`user-id`),
+  CONSTRAINT `tokens-user-fk` FOREIGN KEY (`user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `games` (
+  `id`               BIGINT        NOT NULL AUTO_INCREMENT,
+  `owner-user-id`    BIGINT        NOT NULL,
+  `name`             VARCHAR(100)  NOT NULL,
+  `description`      VARCHAR(1000) NULL,
+  `hiscore-count`    INT           NOT NULL DEFAULT 25,
+  `creation-time`    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last-update-time` TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deletion-time`    TIMESTAMP     NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `games-name` (`name`),
+  KEY `games-owner-user-id` (`owner-user-id`),
+  CONSTRAINT `games-hiscore-count-range` CHECK (`hiscore-count` BETWEEN 3 AND 1000),
+  CONSTRAINT `games-owner-fk` FOREIGN KEY (`owner-user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `scores` (
+  `id`               BIGINT       NOT NULL AUTO_INCREMENT,
+  `game-id`          BIGINT       NOT NULL,
+  `player-id`        BIGINT       NULL,
+  `player-name`      VARCHAR(250) NOT NULL,
+  `score`            BIGINT       NOT NULL,
+  `achievement-time` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `creation-time`    TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `deletion-time`    TIMESTAMP    NULL,
+  PRIMARY KEY (`id`),
+  KEY `scores-ranking` (`game-id`, `score`, `achievement-time`, `creation-time`),
+  KEY `scores-player-id` (`player-id`),
+  CONSTRAINT `scores-game-fk` FOREIGN KEY (`game-id`) REFERENCES `games` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `scores-player-fk` FOREIGN KEY (`player-id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+INSERT IGNORE INTO `versions` (`version`, `major-version`, `minor-version`, `patch-version`, `label`, `info`)
+VALUES ('1.0.0', 1, 0, 0, 'initial', 'Users, tokens, games, and scores.');

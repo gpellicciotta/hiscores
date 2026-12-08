@@ -117,3 +117,16 @@ Leaderboard entries per game (`R5`, `R6`, `R7`).
   - Prune any stored scores beyond the top `N` (preserving boundary ties or trimming strictly past `N` deterministically per `R6`).
   - If `N` scores already rank strictly above the new score, do not persist it (`202 Accepted`).
 - Changing a game's `hiscore-count` to a smaller value prunes excess lower-ranked scores on update.
+
+---
+
+## Implementation Notes
+- The schema lives in [schema.sql](../../server/src/main/resources/schema.sql); `SchemaInstaller` runs it, and running it again changes nothing.
+- The schema records its version `1.0.0` in `versions`.
+- `HiscoreRepository` implements the ordering and retention rules above; `ScoreRanking` holds the same ordering in Java.
+- The lowest `id` settles ties that remain after the three ordering keys.
+- A new score takes rank `1 + (stored scores that rank before it)`; it is stored only when that rank is at most `hiscore-count`.
+  An equal score with a later `achievement-time` ranks after the existing one, so it does not displace the `N`-th score.
+- Pruning deletes scores ranked beyond `hiscore-count`; soft-deleted scores neither rank nor count.
+- Each change locks the game row first, so concurrent submissions to one game apply one after another.
+- Sessions use UTC (`SET time_zone = '+00:00'`); `achievement-time` and `creation-time` keep millisecond precision.
