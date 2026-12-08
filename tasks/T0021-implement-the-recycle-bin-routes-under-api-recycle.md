@@ -5,17 +5,22 @@ session: claude-20261208-f56aad
 needs: []
 branch: task/T0021-implement-the-recycle-bin-routes-under-api-recycle
 worktree: .plan/work/T0021-implement-the-recycle-bin-routes-under-api-recycle
-status: active
+status: completed
 started_at: "2026-12-08T14:08:30Z"
-ended_at: —
+ended_at: "2026-12-08T14:18:30Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 526.4, input: 112, output: 49639, cache_read: 7506068, cache_write: 167014}
-review_status: pending
+  review: {turns: 1, duration_s: 49.7, input: 22, output: 3618, cache_read: 513189, cache_write: 41391}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T14:17:33Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-988bfd
+work_duration: 598.8
+completion-commit: 684bdba06c7c8fb106ceac708fa82f2ec387dfa9
 ---
 # T0021: Implement the recycle bin routes under /api/recycle-bin
 
@@ -37,7 +42,7 @@ Size estimate: 4 files, 300 lines
 - [x] **[Implement]** Implement the routes and classes until the new tests pass.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -64,4 +69,11 @@ Size estimate: 4 files, 300 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The four recycle bin routes meet the task goals and match the REST specification entries.
+  - Findings: [review-findings-1.md](T0021-implement-the-recycle-bin-routes-under-api-recycle/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
