@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 797.4, input: 96, output: 31601, cache_read: 5132453, cache_write: 128139}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T21:48:30Z"
 ---
 # T0029: Add the web app sharing token manager at #/games/{game-id}/tokens
 
@@ -66,4 +71,7 @@ Size estimate: 5 files, 360 lines
 
 - [2026-12-08] **[Doc]**
   Added changelog bullet and bumped service worker VERSION to 7 with token-manager.js precached. Correction: lines touched were 659.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
