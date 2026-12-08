@@ -5,17 +5,22 @@ session: claude-20261208-9d2f9b
 needs: []
 branch: task/T0013-add-recycle-bin-repository-operations-soft-delete-restore
 worktree: .plan/work/T0013-add-recycle-bin-repository-operations-soft-delete-restore
-status: active
+status: completed
 started_at: "2026-12-08T10:44:48Z"
-ended_at: —
+ended_at: "2026-12-08T10:52:18Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 353.2, input: 56, output: 30206, cache_read: 2458157, cache_write: 99495}
-review_status: pending
+  review: {turns: 1, duration_s: 72.4, input: 18, output: 6347, cache_read: 442968, cache_write: 56925}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T10:50:58Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-b0379d
+work_duration: 449.4
+completion-commit: e3aa0698a42e9f16fb98345040a932cc55e77c45
 ---
 # T0013: Add recycle bin repository operations: soft delete, restore with re-ranking, purge, and 30-day job.
 
@@ -38,7 +43,7 @@ Size estimate: 4 files, 400 lines
 - [x] **[Implement]** Add the operations to HiscoreRepository and write RecycleBinPurger.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -73,4 +78,11 @@ Size estimate: 4 files, 400 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets the goals.
+  - Findings: [review-findings-1.md](T0013-add-recycle-bin-repository-operations-soft-delete-restore/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
