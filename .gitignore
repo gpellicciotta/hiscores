@@ -2,6 +2,7 @@
 .gradle
 build
 output
+/server/bin/
 
 # Local environment, secrets, and IDE state
 .env
