@@ -9,7 +9,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0030 Add the web app Recycle bin view at #/bin to restore or delete games and scores for good.
 - [x] T0031 Add the web app Inbox view at #/inbox to read, discard, and clear notifications.
 - [x] T0032 Add the web app Help view at #/help with usage help, the version, and the changelog.
-- [ ] T0033 Add the web app user menu with Account, Recycle bin, Admin Console, and Help, and the notification bell.
+- [~] T0033 [owner: @gemini] Add the web app user menu with Account, Recycle bin, Admin Console, and Help, and the notification bell.
 - [ ] T0034 [needs: T0033] Use the support.webapp Hiscores app icons: favicons, logo, install icons, and manifest in the web app and Admin Console.
 
 ## Backlog
