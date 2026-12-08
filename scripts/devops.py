@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import getpass
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -58,6 +59,33 @@ class HiscoresProject(GradleProject):
         super().__init__(root, **kwargs)
         self.webapp = self.root / "webapp"
         self.admin = self.root / "admin"
+
+    def sync_versions(self, version: str) -> list[str]:
+        """Set the version of the web app and Admin Console manifests, so every commit of `main` keeps version parity.
+
+        The release pipeline has already edited `CHANGELOG.md` and `gradle.properties`, and stages the returned paths.
+
+        Raises:
+            RuntimeError: When a manifest holds no version line, which aborts the release.
+        """
+        changed = []
+        for app in (self.webapp, self.admin):
+            path = app / "package.json"
+            text = path.read_text(encoding="utf-8")
+            updated, count = re.subn(r'^(\s*"version"\s*:\s*")[^"]*(")', rf"\g<1>{version}\g<2>", text, count=1, flags=re.MULTILINE)
+            if count != 1:
+                raise RuntimeError(f"{path.relative_to(self.root).as_posix()} has no version line")
+            if updated != text:
+                with path.open("w", encoding="utf-8", newline="") as stream:
+                    stream.write(updated)
+                changed.append(path.relative_to(self.root).as_posix())
+        return changed
+
+    def release_assets(self) -> list[Path]:
+        """Return the server JAR, sources JAR, and Javadoc JAR of the version being released, and no older build output."""
+        version = read_version(self.root)
+        pattern = re.compile(rf".+-{re.escape(version)}(?:-(?:sources|javadoc))?\.jar")
+        return sorted(path for path in (self.root / "server" / "build" / "libs").glob("*.jar") if pattern.fullmatch(path.name))
 
     def lint(self) -> bool:
         """Lint Markdown, Python, Java, and JavaScript, and check design conformance, stopping at the first failure."""

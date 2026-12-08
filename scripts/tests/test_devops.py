@@ -103,3 +103,60 @@ def test_gcp_setup_dry_run_runs_no_command(tmp_path, capsys):
     output = capsys.readouterr().out
     assert "[dry-run]" in output
     assert "secrets create HISCORES_DB_PASSWORD" in output
+
+
+def write_manifests(tmp_path, version):
+    for app in ("webapp", "admin"):
+        (tmp_path / app).mkdir(exist_ok=True)
+        (tmp_path / app / "package.json").write_text(
+            '{\n  "name": "hiscores-' + app + '",\n  "version": "' + version + '",\n  "private": true\n}\n', encoding="utf-8"
+        )
+
+
+def test_sync_versions_sets_the_version_of_the_web_app_and_the_admin_console(tmp_path):
+    write_manifests(tmp_path, "0.1.0-pre")
+
+    changed = project(tmp_path, Runner()).sync_versions("0.1.0")
+
+    assert changed == ["webapp/package.json", "admin/package.json"]
+    for app in ("webapp", "admin"):
+        text = (tmp_path / app / "package.json").read_text(encoding="utf-8")
+        assert '"version": "0.1.0"' in text
+        assert f'"name": "hiscores-{app}"' in text
+
+
+def test_sync_versions_reports_only_the_manifests_that_changed(tmp_path):
+    write_manifests(tmp_path, "0.1.1-pre")
+
+    assert project(tmp_path, Runner()).sync_versions("0.1.1-pre") == []
+
+
+def test_sync_versions_aborts_when_a_manifest_has_no_version_line(tmp_path):
+    write_manifests(tmp_path, "0.1.0-pre")
+    (tmp_path / "admin" / "package.json").write_text('{"name": "hiscores-admin"}\n', encoding="utf-8")
+
+    try:
+        project(tmp_path, Runner()).sync_versions("0.1.0")
+    except RuntimeError as error:
+        assert "admin/package.json" in str(error)
+    else:
+        raise AssertionError("expected RuntimeError")
+
+
+def test_release_assets_hold_only_the_jars_of_the_version_being_released(tmp_path):
+    (tmp_path / "gradle.properties").write_text("version=0.1.0\n", encoding="utf-8")
+    libs = tmp_path / "server" / "build" / "libs"
+    libs.mkdir(parents=True)
+    for name in (
+        "hiscores-server-0.1.0.jar",
+        "hiscores-server-0.1.0-sources.jar",
+        "hiscores-server-0.1.0-javadoc.jar",
+        "hiscores-server-0.1.0-pre.jar",
+        "hiscores-server-0.1.0-pre-sources.jar",
+        "hiscores-server-0.0.9.jar",
+    ):
+        (libs / name).write_text("", encoding="utf-8")
+
+    assets = [path.name for path in project(tmp_path, Runner()).release_assets()]
+
+    assert assets == ["hiscores-server-0.1.0-javadoc.jar", "hiscores-server-0.1.0-sources.jar", "hiscores-server-0.1.0.jar"]
