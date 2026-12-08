@@ -1,27 +1,184 @@
 import { describe, expect, it } from 'vitest';
-import { describeStatus, fetchStatus } from '../../src/js/api.js';
+import { ApiError, CLIENT_VERSION, createApiClient } from '../../src/js/api.js';
 
-const payload = { status: 'ok', version: '0.1.0-pre', 'uptime-seconds': 3, database: { status: 'up' } };
-
-describe('fetchStatus', () => {
-    it('requests /api/status as JSON and returns the payload', async () => {
-        const calls = [];
-        const fetchImpl = async (url, options) => {
-            calls.push({ url, options });
-            return { ok: true, status: 200, json: async () => payload };
+/**
+ * Create a fake fetch that records requests and answers from a queue.
+ * @param {Array<{status?: number, body?: unknown, headers?: Record<string, string>}>} answers the answers, in order
+ * @returns {{fetch: Function, calls: Array<{url: string, options: object}>}} the fetch and its recorded calls
+ */
+function fakeFetch(answers) {
+    const calls = [];
+    const fetch = async (url, options) => {
+        calls.push({ url, options });
+        const answer = answers.shift() ?? {};
+        const status = answer.status ?? 200;
+        return {
+            ok: status >= 200 && status < 300,
+            status,
+            headers: new Map(Object.entries(answer.headers ?? {})),
+            json: async () => {
+                if (answer.body === undefined) {
+                    throw new SyntaxError('no body');
+                }
+                return answer.body;
+            }
         };
-        expect(await fetchStatus(fetchImpl)).toEqual(payload);
-        expect(calls).toEqual([{ url: '/api/status', options: { headers: { Accept: 'application/json' } } }]);
+    };
+    return { fetch, calls };
+}
+
+describe('createApiClient requests', () => {
+    it('sends Accept and Client-Version, and no Authorization without a session', async () => {
+        const { fetch, calls } = fakeFetch([{ body: [] }]);
+        await createApiClient({ fetch }).listGames();
+        expect(calls[0].url).toBe('/api/games');
+        expect(calls[0].options.method).toBe('GET');
+        expect(calls[0].options.headers).toEqual({ Accept: 'application/json', 'Client-Version': `hiscores.webapp/${CLIENT_VERSION}` });
     });
 
-    it('rejects when the server answers an error status', async () => {
-        const fetchImpl = async () => ({ ok: false, status: 503, json: async () => ({}) });
-        await expect(fetchStatus(fetchImpl)).rejects.toThrow('The server answered 503');
+    it('sends the session token as a Bearer credential', async () => {
+        const { fetch, calls } = fakeFetch([{ body: {} }]);
+        await createApiClient({ fetch, getToken: () => 'abc' }).getUser('me');
+        expect(calls[0].url).toBe('/api/users/me');
+        expect(calls[0].options.headers.Authorization).toBe('Bearer abc');
+    });
+
+    it('encodes query parameters and skips empty ones', async () => {
+        const { fetch, calls } = fakeFetch([{ body: [] }]);
+        await createApiClient({ fetch }).listGames({ q: 'a b&c', 'owner-id': 'me', page: undefined, extra: '' });
+        expect(calls[0].url).toBe('/api/games?q=a+b%26c&owner-id=me');
+    });
+
+    it('sends a JSON body with its content type', async () => {
+        const { fetch, calls } = fakeFetch([{ status: 201, body: { id: 1 } }]);
+        const game = await createApiClient({ fetch }).createGame({ name: 'Snake' });
+        expect(game).toEqual({ id: 1 });
+        expect(calls[0].options.method).toBe('POST');
+        expect(calls[0].options.headers['Content-Type']).toBe('application/json; charset=utf-8');
+        expect(calls[0].options.body).toBe('{"name":"Snake"}');
+    });
+
+    it('answers null for 204 No Content', async () => {
+        const { fetch } = fakeFetch([{ status: 204 }]);
+        expect(await createApiClient({ fetch, getToken: () => 't' }).signOut()).toBeNull();
+    });
+
+    it('prefixes a base URL', async () => {
+        const { fetch, calls } = fakeFetch([{ body: {} }]);
+        await createApiClient({ fetch, baseUrl: 'http://x.test' }).getStatus();
+        expect(calls[0].url).toBe('http://x.test/api/status');
+    });
+
+    it('sends the sharing token as Bearer without a session, and in X-Add-Score-Token with one', async () => {
+        const first = fakeFetch([{ status: 201, body: {} }]);
+        await createApiClient({ fetch: first.fetch }).submitScore(2, { score: 5 }, { addScoreToken: 'share' });
+        expect(first.calls[0].url).toBe('/api/games/2/scores');
+        expect(first.calls[0].options.headers.Authorization).toBe('Bearer share');
+        expect(first.calls[0].options.headers['X-Add-Score-Token']).toBeUndefined();
+        const second = fakeFetch([{ status: 201, body: {} }]);
+        await createApiClient({ fetch: second.fetch, getToken: () => 'session' }).submitScore(2, { score: 5 }, { addScoreToken: 'share' });
+        expect(second.calls[0].options.headers.Authorization).toBe('Bearer session');
+        expect(second.calls[0].options.headers['X-Add-Score-Token']).toBe('share');
+    });
+
+    it('sends If-Match with the revision of a game update', async () => {
+        const { fetch, calls } = fakeFetch([{ body: {} }]);
+        await createApiClient({ fetch, getToken: () => 't' }).updateGame(2, { name: 'Snake 2' }, { revision: 4 });
+        expect(calls[0].options.method).toBe('PUT');
+        expect(calls[0].options.headers['If-Match']).toBe('"4"');
     });
 });
 
-describe('describeStatus', () => {
-    it('names the version, the status, and the database', () => {
-        expect(describeStatus(payload)).toBe('Server v0.1.0-pre is ok; database up.');
+describe('createApiClient errors', () => {
+    it('throws an ApiError with status, code, and message from the error body', async () => {
+        const { fetch } = fakeFetch([{ status: 404, body: { status: 'error', code: 'unknown-game', message: 'No such game', details: 'id 9' } }]);
+        const error = await createApiClient({ fetch }).getGame(9).catch(caught => caught);
+        expect(error).toBeInstanceOf(ApiError);
+        expect(error).toMatchObject({ status: 404, code: 'unknown-game', message: 'No such game', details: 'id 9' });
+    });
+
+    it('throws an ApiError with a generic code when the error has no JSON body', async () => {
+        const { fetch } = fakeFetch([{ status: 502 }]);
+        const error = await createApiClient({ fetch }).getGame(9).catch(caught => caught);
+        expect(error).toMatchObject({ status: 502, code: 'http-error', message: 'The server answered 502' });
+    });
+
+    it('throws a network ApiError when the connection fails', async () => {
+        const fetch = async () => {
+            throw new TypeError('Failed to fetch');
+        };
+        const error = await createApiClient({ fetch }).getGame(9).catch(caught => caught);
+        expect(error).toMatchObject({ status: 0, code: 'network' });
+    });
+
+    it('reports an expired session once when a request with a session token gets 401', async () => {
+        const seen = [];
+        const { fetch } = fakeFetch([{ status: 401, body: { code: 'unauthorized', message: 'Expired' } }]);
+        const client = createApiClient({ fetch, getToken: () => 't', onUnauthorized: error => seen.push(error.code) });
+        await expect(client.getUser('me')).rejects.toMatchObject({ status: 401 });
+        expect(seen).toEqual(['unauthorized']);
+    });
+
+    it('does not report an expired session for 401 without a session token', async () => {
+        const seen = [];
+        const { fetch } = fakeFetch([{ status: 401, body: { code: 'invalid-passcode', message: 'No' } }]);
+        const client = createApiClient({ fetch, onUnauthorized: () => seen.push(1) });
+        await expect(client.openSession('a@b.test', 'x')).rejects.toMatchObject({ code: 'invalid-passcode' });
+        expect(seen).toEqual([]);
+    });
+});
+
+describe('createApiClient sign-in routes', () => {
+    it('completes a sign-in with the authorization code', async () => {
+        const { fetch, calls } = fakeFetch([{ body: { email: 'a@b.test', 'one-time-passcode': 'k7' } }]);
+        const answer = await createApiClient({ fetch }).completeSignIn('a b');
+        expect(calls[0].url).toBe('/api/auth-token/callback?authorization-code=a+b');
+        expect(answer).toEqual({ email: 'a@b.test', 'one-time-passcode': 'k7' });
+    });
+
+    it('opens a session with Basic credentials built from the email and the passcode', async () => {
+        const { fetch, calls } = fakeFetch([{ body: { 'bearer-token': 'tok' } }]);
+        await createApiClient({ fetch, getToken: () => 'old' }).openSession('hilde@example.com', 'k7Qp');
+        expect(calls[0].url).toBe('/api/auth-token');
+        expect(calls[0].options.method).toBe('POST');
+        expect(calls[0].options.headers.Authorization).toBe(`Basic ${btoa('hilde@example.com:k7Qp')}`);
+    });
+
+    it('encodes non-ASCII credentials as UTF-8', async () => {
+        const { fetch, calls } = fakeFetch([{ body: {} }]);
+        await createApiClient({ fetch }).openSession('zoë@example.com', 'p');
+        const bytes = Uint8Array.from(atob(calls[0].options.headers.Authorization.slice(6)), char => char.charCodeAt(0));
+        expect(new TextDecoder().decode(bytes)).toBe('zoë@example.com:p');
+    });
+});
+
+describe('createApiClient endpoints', () => {
+    const cases = [
+        ['getApi', [], 'GET', '/api'],
+        ['getVersion', [], 'GET', '/api/version'],
+        ['getChangelog', [], 'GET', '/api/changelog'],
+        ['updateUser', ['me', { timezone: 'UTC' }], 'PUT', '/api/users/me'],
+        ['listUserScores', ['me', { page: 'first' }], 'GET', '/api/users/me/scores?page=first'],
+        ['deleteGame', [3], 'DELETE', '/api/games/3'],
+        ['listAddScoreTokens', [3], 'GET', '/api/games/3/add-score-tokens'],
+        ['createAddScoreToken', [3, {}], 'POST', '/api/games/3/add-score-tokens'],
+        ['revokeAddScoreToken', [3, 8], 'DELETE', '/api/games/3/add-score-tokens/8'],
+        ['revokeAddScoreTokens', [3], 'DELETE', '/api/games/3/add-score-tokens'],
+        ['listScores', [3, { limit: 10 }], 'GET', '/api/games/3/scores?limit=10'],
+        ['deleteScore', [3, 4], 'DELETE', '/api/games/3/scores/4'],
+        ['restoreScore', [3, 4], 'POST', '/api/games/3/scores/4/restore'],
+        ['getRecycleBin', [], 'GET', '/api/recycle-bin'],
+        ['purgeBinGame', [3], 'DELETE', '/api/recycle-bin/games/3'],
+        ['purgeBinScore', [4], 'DELETE', '/api/recycle-bin/scores/4'],
+        ['emptyRecycleBin', [], 'DELETE', '/api/recycle-bin'],
+        ['listNotifications', [], 'GET', '/api/notifications'],
+        ['markNotificationRead', [5], 'POST', '/api/notifications/5/read'],
+        ['discardNotification', [5], 'DELETE', '/api/notifications/5'],
+        ['clearNotifications', [], 'POST', '/api/notifications/clear-all']
+    ];
+    it.each(cases)('%s calls %s %s', async (name, args, method, url) => {
+        const { fetch, calls } = fakeFetch([{ body: {} }]);
+        await createApiClient({ fetch, getToken: () => 't' })[name](...args);
+        expect({ method: calls[0].options.method, url: calls[0].url }).toEqual({ method, url });
     });
 });

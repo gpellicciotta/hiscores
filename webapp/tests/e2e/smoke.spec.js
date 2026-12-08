@@ -23,9 +23,9 @@ function watch(page) {
 }
 
 test.beforeEach(async ({ page }) => {
-    // The static test server has no API, so the status call gets the payload the real server returns.
-    await page.route('**/api/status', route => route.fulfill({
-        json: { status: 'ok', version: '0.1.0-pre', 'uptime-seconds': 1, database: { status: 'up' } }
+    // The static test server has no API, so the games call gets the payload the real server returns.
+    await page.route('**/api/games**', route => route.fulfill({
+        json: [{ id: 2, name: 'Snake', description: 'Classic arcade snake', 'score-count': 25 }]
     }));
 });
 
@@ -35,7 +35,8 @@ test('shows the shell styled by the design system, without errors or horizontal 
     expect(response.status()).toBe(200);
     await expect(page.locator('.app__top-bar')).toBeVisible();
     await expect(page.locator('.app__main')).toBeVisible();
-    await expect(page.locator('#home-title')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
+    await expect(page.getByText('Classic arcade snake')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const ground = await page.evaluate(() => {
         const probe = document.createElement('div');
@@ -61,8 +62,8 @@ test('installs the service worker with every precached file', async ({ page }) =
     expect(problems).toEqual([]);
 });
 
-test('switches the theme from the settings section', async ({ page }) => {
-    await page.goto('/');
+test('switches the theme from the settings view', async ({ page }) => {
+    await page.goto('/#/settings');
     await page.getByLabel('Dark').check();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.getByLabel('System').check();

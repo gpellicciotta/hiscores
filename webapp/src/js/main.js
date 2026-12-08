@@ -1,95 +1,141 @@
-/* App entry point: wires the shared behaviors of the shell; add the app's screens and modules from here. */
+/* App entry point: wires the shell, the router, the API client, and the sign-in flow. */
 
 import { createLiveRegion } from '../vendor/design/js/live-region.js';
-import { attachMenu } from '../vendor/design/js/menu.js';
 import { watchWorkerUpdates } from '../vendor/design/js/sw-update.js';
-import { attachThemeSwitch } from '../vendor/design/js/theme-switch.js';
 import { createToast } from '../vendor/design/js/toast.js';
-import { describeStatus, fetchStatus } from './api.js';
+import { createApiClient } from './api.js';
+import { CALLBACK_ROUTE, createPendingSignIn, createSessionStore, randomState, signIn, signInUrl } from './auth.js';
+import { matchRoute, parseHash } from './router.js';
+import { createShell } from './shell.js';
+import { showAuthCallback } from './views/auth-callback.js';
+import { showDashboard } from './views/dashboard.js';
+import { showNotFound } from './views/not-found.js';
+import { showSettings } from './views/settings.js';
 
 /** Prefix of the app's stored preferences, which keeps them apart from other apps on the same origin. */
 export const APP_NAME = 'hiscores';
 
+/** The screens, in matching order. */
+const ROUTES = [
+    { pattern: '/', show: showDashboard },
+    { pattern: '/settings', show: showSettings },
+    { pattern: '/auth-callback', show: showAuthCallback }
+];
+
 /**
- * Wire the toasts, theme switch, navigation, side panel, and offline banner that the page contains.
+ * Wire the toasts, shell, router, and sign-in flow of the page.
  * @param {Document} doc the page
- * @returns {{toaster: {show: Function}}} the shared toaster, for app modules
+ * @param {{fetch?: typeof fetch}} [options] the fetch function, replaceable in tests
+ * @returns {{toaster: {show: Function}, app: object}} the shared toaster and the app services
  */
-export function initApp(doc) {
-    const view = doc.defaultView;
+export function initApp(doc, { fetch: fetchImpl } = {}) {
+    const win = doc.defaultView;
     const toaster = createToast({
         document: doc,
         region: doc.querySelector('.app__overlays > .toast-region'),
         liveRegion: createLiveRegion({ document: doc })
     });
-    for (const button of doc.querySelectorAll('[data-toast]')) {
-        button.addEventListener('click', () => toaster.show(button.dataset.toast));
-    }
-    const themeSwitch = doc.querySelector('[data-theme-switch]');
-    if (themeSwitch) {
-        attachThemeSwitch(themeSwitch, { appName: APP_NAME });
-    }
-    const menuButton = doc.querySelector('.app__menu-button');
-    if (menuButton) {
-        attachMenu(menuButton, doc.getElementById('app-menu'), {
-            onSelect: item => doc.getElementById(item.dataset.target)?.scrollIntoView()
-        });
-    }
-    // Both navigation bars mark the same current entry, since only one shows at any width.
-    const navItems = [...doc.querySelectorAll('.app__nav-item')];
-    for (const item of navItems) {
-        item.addEventListener('click', () => {
-            for (const other of navItems) {
-                if (other.getAttribute('href') === item.getAttribute('href')) {
-                    other.setAttribute('aria-current', 'page');
-                }
-                else {
-                    other.removeAttribute('aria-current');
-                }
-            }
-        });
-    }
-    const panel = doc.querySelector('.app__side-panel');
-    let opener = null;
-    for (const button of doc.querySelectorAll('[data-panel-open]')) {
-        button.addEventListener('click', () => {
-            opener = button;
-            panel.hidden = false;
-            panel.querySelector('[data-panel-close]').focus();
-        });
-    }
-    panel?.querySelector('[data-panel-close]').addEventListener('click', () => {
-        panel.hidden = true;
-        opener?.focus();
+    const session = createSessionStore(win.localStorage);
+    const pending = createPendingSignIn(win.sessionStorage);
+    let token = session.token();
+    let expired = false;
+    const api = createApiClient({
+        fetch: fetchImpl ? fetchImpl : win.fetch.bind(win),
+        getToken: () => token,
+        onUnauthorized: () => {
+            expireSession();
+        }
     });
+    const root = doc.querySelector('[data-view]');
+    const shell = createShell(doc, {
+        onSignIn: () => app.startSignIn(win.location.hash || '#/'),
+        onSignOut: () => app.signOut()
+    });
+    let leave = null;
+
+    const app = {
+        api,
+        isSignedIn: () => token !== null,
+        /**
+         * Send the browser to Auth; it returns to the callback route, which resumes at `returnTo`.
+         * @param {string} returnTo the route to show after the sign-in
+         */
+        startSignIn(returnTo) {
+            const state = randomState();
+            pending.save({ state, returnTo: returnTo.startsWith(CALLBACK_ROUTE) ? '#/' : returnTo });
+            win.location.assign(signInUrl(`${win.location.origin}${win.location.pathname}${CALLBACK_ROUTE}`, { state }));
+        },
+        /**
+         * Finish a sign-in that Auth returned, keep the session, and move to the route the user came from.
+         * @param {{code: string, state: string | null} | {error: string, state: string | null}} returned what Auth sent back
+         * @returns {Promise<void>} resolves once the user is signed in
+         * @throws {import('./auth.js').AuthError} when the sign-in fails
+         */
+        async finishSignIn(returned) {
+            const result = await signIn(api, returned, pending.take(), value => {
+                token = value;
+            }).catch(error => {
+                token = session.token();
+                throw error;
+            });
+            session.save(result.session);
+            expired = false;
+            renderShell();
+            win.location.replace(result.returnTo.startsWith('#/') ? result.returnTo : '#/');
+        },
+        /** End the session on the server, forget it here, and show the dashboard. */
+        async signOut() {
+            const revoke = api.signOut().catch(() => {});
+            token = null;
+            session.clear();
+            expired = false;
+            renderShell();
+            win.location.hash = '#/';
+            await revoke;
+            toaster.show('You are signed out.');
+        }
+    };
+
+    /** Forget a session the server no longer accepts and tell the user. */
+    function expireSession() {
+        token = null;
+        session.clear();
+        expired = true;
+        renderShell();
+        if (parseHash(win.location.hash).path !== '/auth-callback') {
+            route();
+        }
+    }
+
+    /** Show the shell for the current session. */
+    function renderShell() {
+        shell.render({ user: token ? session.load()?.user ?? null : null, expired });
+    }
+
+    /** Show the screen of the current route. */
+    function route() {
+        leave?.();
+        leave = null;
+        const { path, query } = parseHash(win.location.hash);
+        const match = matchRoute(ROUTES, path);
+        const show = match?.route.show ?? showNotFound;
+        const result = show({ root, params: match?.params ?? {}, query, api, app, win, appName: APP_NAME });
+        leave = typeof result === 'function' ? result : null;
+    }
+
     const offline = doc.querySelector('[data-offline-banner]');
     if (offline) {
         const update = () => {
-            offline.hidden = view.navigator.onLine;
+            offline.hidden = win.navigator.onLine;
         };
-        view.addEventListener('online', update);
-        view.addEventListener('offline', update);
+        win.addEventListener('online', update);
+        win.addEventListener('offline', update);
         update();
     }
-    showServerStatus(doc.getElementById('server-status'));
-    return { toaster };
-}
-
-/**
- * Show the server status in an element, or a failure notice when the server cannot be reached.
- * @param {Element | null} element the element that receives the text
- * @returns {Promise<void>} resolves once the text is set
- */
-export async function showServerStatus(element) {
-    if (!element) {
-        return;
-    }
-    try {
-        element.textContent = describeStatus(await fetchStatus());
-    }
-    catch {
-        element.textContent = 'The server cannot be reached.';
-    }
+    win.addEventListener('hashchange', route);
+    renderShell();
+    route();
+    return { toaster, app };
 }
 
 if (typeof document !== 'undefined') {

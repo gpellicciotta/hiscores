@@ -24,6 +24,8 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
   Use it at the top of every side panel; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#side-panel-header).
 - `app-footer`: muted footer text in the action bar of pages with breadcrumb navigation.
   Use it only for the footer; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#app-footer).
+- `row-meta`: a muted, one-line secondary text under the main text of a list row, such as a game description.
+  Use it inside `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#row-meta).
 
 ---
 

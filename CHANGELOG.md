@@ -9,6 +9,10 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- FrontEnd: Added the SPA shell with a hash router, a top bar with Sign in or an account menu, a Games dashboard with search, and Settings with the theme switch.
+- FrontEnd: Added the Auth sign-in flow with a random `state` check, a 30-day session kept in `localStorage`, sign-out, and a session-expired banner.
+- FrontEnd: Added the API client with one method per REST route, `Client-Version`, Bearer and sharing-token credentials, `If-Match`, and `ApiError`.
+- Docs: Added the web app sign-in flow to [devops.md](docs/devops.md) and the `row-meta` component to the [visual style guide](docs/specs/visual-style-guide.md).
 - BackEnd: Added the REST routing core: `ApiRouter` with `{{placeholder}}` patterns, JSON error bodies with codes, `ApiRequest` helpers, and `GET /api` listing every route; unknown paths answer a JSON 404 and wrong methods a JSON 405.
 - BackEnd: Added the `notifications` table and `NotificationRepository` with create, list, read, discard, and clear-all, merging of unread `score-submitted` notifications per game, and the 100-per-user cap.
 - BackEnd: Added recycle bin operations to `HiscoreRepository` (soft delete, restore with re-ranking and not-placing report, purge) and the hourly `RecycleBinPurger` job for the 30-day retention.

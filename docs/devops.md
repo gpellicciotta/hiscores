@@ -102,6 +102,20 @@ python scripts/devops.py release --yes
 - The slow `HiscoreRepositoryIntegrationTest` installs the schema and adds rows with unique names, so it is safe on a development database.
 - End-to-end browser tests run with Playwright against the web app and mocked or local [Auth](https://auth.pellicciotta.com) endpoints.
 
+
+---
+
+## Web App Sign-In
+The SPA signs users in through [Auth](https://auth.pellicciotta.com) with the relying-party name `hiscore`:
+1. **Start:** the Sign in button saves a random `state` and the current route in `sessionStorage` and sends the browser to `https://auth.pellicciotta.com/sign-in` with `app-name`, `app-redirect-url`, and `app-state`.
+2. **Return:** Auth redirects to `{{app-origin}}/#/auth-callback?authorization-code={{code}}&state={{state}}`.
+   The SPA removes the code from the address at once and refuses a `state` that differs from the saved one.
+3. **Session:** `GET /api/auth-token/callback` trades the code for a one-time passcode, `POST /api/auth-token` trades that for a 30-day Bearer token, and `GET /api/users/me` loads the user.
+4. **Storage:** the session lives in `localStorage` under `hiscores.session` until it expires, the user signs out, or the server answers `401`, which shows a session-expired banner.
+5. **Sign out:** `DELETE /api/auth-token` revokes the token, then the SPA forgets it.
+
+The Playwright tests in [auth.spec.js](../webapp/tests/e2e/auth.spec.js) replace Auth and the server routes with mocks.
+
 ---
 
 ## Production Environments

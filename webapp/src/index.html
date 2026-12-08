@@ -12,51 +12,20 @@
     <link rel="stylesheet" href="css/style.css">
     <script type="module" src="js/main.js"></script>
 </head>
-<body class="app app--scroll-main">
+<body class="app app--scroll-main app--width-content">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="app__top-bar">
-        <h1 class="app__title">Hiscores</h1>
+        <a class="app__brand" href="#/">Hiscores</a>
+        <div class="app__top-actions" data-top-actions></div>
     </header>
-    <nav class="app__sidebar" aria-label="Main">
-        <ul class="app__nav-list">
-            <li><a class="app__nav-item" href="#home" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-lists"/></svg>Games</a></li>
-            <li><a class="app__nav-item" href="#settings"><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-settings"/></svg>Settings</a></li>
-        </ul>
-    </nav>
-    <div class="app__banners">
+    <div class="app__banners" data-banners>
         <div class="banner banner--warning" role="status" data-offline-banner hidden>
             <svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-alert"/></svg>
             <p class="banner__text">You are offline.</p>
         </div>
     </div>
-    <main class="app__main" id="main" tabindex="-1">
-        <section id="home" aria-labelledby="home-title">
-            <div class="empty-state">
-                <svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-note"/></svg>
-                <h2 class="empty-state__title" id="home-title">No games yet</h2>
-                <p class="empty-state__text">Games and their leaderboards will appear here.</p>
-                <p class="empty-state__text" id="server-status" role="status">Checking the server&hellip;</p>
-            </div>
-        </section>
-        <section id="settings" aria-labelledby="settings-title">
-            <h2 id="settings-title">Settings</h2>
-            <fieldset class="segmented" data-theme-switch>
-                <legend class="segmented__legend">Theme</legend>
-                <div class="segmented__options">
-                    <label class="segmented__option"><input type="radio" name="theme" value="system" checked>System</label>
-                    <label class="segmented__option"><input type="radio" name="theme" value="light">Light</label>
-                    <label class="segmented__option"><input type="radio" name="theme" value="dark">Dark</label>
-                </div>
-            </fieldset>
-        </section>
-    </main>
-    <nav class="app__bottom-nav" aria-label="Main">
-        <ul class="app__nav-list">
-            <li><a class="app__nav-item" href="#home" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-lists"/></svg>Games</a></li>
-            <li><a class="app__nav-item" href="#settings"><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-settings"/></svg>Settings</a></li>
-        </ul>
-    </nav>
+    <main class="app__main" id="main" tabindex="-1" data-view></main>
     <div class="app__overlays"><div class="toast-region" role="region" aria-label="Notifications"></div></div>
-    <noscript><p>Hiscores needs JavaScript for its updates and notifications.</p></noscript>
+    <noscript><p>Hiscores needs JavaScript for its screens and sign-in.</p></noscript>
 </body>
 </html>
