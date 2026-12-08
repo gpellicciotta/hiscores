@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 376.2, input: 68, output: 22430, cache_read: 2707364, cache_write: 83672}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T10:59:04Z"
 ---
 # T0012: Add the notifications table and repository with merging and the 100-per-user cap.
 
@@ -63,4 +68,7 @@ Size estimate: 4 files, 300 lines
 
 - [2026-12-08] **[Doc]**
   Added CHANGELOG bullet and validation-proof.md.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
