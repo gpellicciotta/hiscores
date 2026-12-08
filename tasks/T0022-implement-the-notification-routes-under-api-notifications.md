@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 373.1, input: 86, output: 27856, cache_read: 4479842, cache_write: 117570}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T14:25:24Z"
 ---
 # T0022: Implement the notification routes under /api/notifications
 
@@ -63,4 +68,7 @@ Size estimate: 3 files, 250 lines
   - Files touched: 3.
   - Lines touched: 48.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
