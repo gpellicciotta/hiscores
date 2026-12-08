@@ -37,11 +37,11 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
   | Method   | Path                                                   | State   | Does                                    |
   | :------- | :----------------------------------------------------- | :------ | :-------------------------------------- |
-  | `GET`    | `/api/games/{{game-id}}/add-score-tokens`              | planned | List the add-score tokens of a game.    |
-  | `POST`   | `/api/games/{{game-id}}/add-score-tokens`              | planned | Create an add-score token.              |
-  | `GET`    | `/api/games/{{game-id}}/add-score-tokens/{{token-id}}` | planned | Get one add-score token.                |
-  | `DELETE` | `/api/games/{{game-id}}/add-score-tokens/{{token-id}}` | planned | Revoke one add-score token.             |
-  | `DELETE` | `/api/games/{{game-id}}/add-score-tokens`              | planned | Revoke every add-score token of a game. |
+  | `GET`    | `/api/games/{{game-id}}/add-score-tokens`              | served  | List the add-score tokens of a game.    |
+  | `POST`   | `/api/games/{{game-id}}/add-score-tokens`              | served  | Create an add-score token.              |
+  | `GET`    | `/api/games/{{game-id}}/add-score-tokens/{{token-id}}` | served  | Get one add-score token.                |
+  | `DELETE` | `/api/games/{{game-id}}/add-score-tokens/{{token-id}}` | served  | Revoke one add-score token.             |
+  | `DELETE` | `/api/games/{{game-id}}/add-score-tokens`              | served  | Revoke every add-score token of a game. |
 
 - Scores (`R3`, `R5`, `R6`, `R7`):
 
@@ -491,6 +491,7 @@ Lists the tokens of a game, oldest first; requires Owner or Admin.
 - **[Decided]** Responses always include the `bearer-token` secret, since owners need to copy their sharing link again.
   Rejected: showing the secret once at creation, which forces a revoke and recreate whenever the link is lost.
 - The secret never appears in logs.
+- Expired tokens are not listed, since an expired token counts as missing; `page`, `page-bookmark`, and `page-size` work as in [Paging](#conventions).
 
 **Response**
 `200 OK`

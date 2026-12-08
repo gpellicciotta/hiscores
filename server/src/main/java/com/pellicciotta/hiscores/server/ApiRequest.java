@@ -11,6 +11,8 @@ import com.pellicciotta.support.http.Request;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -161,7 +163,32 @@ public final class ApiRequest {
    * @throws ApiException {@code 400 invalid-body} when the body is missing, malformed, or not a single JSON object
    */
   public JsonObject jsonBody() {
-    try (JsonReader reader = new JsonReader(new InputStreamReader(request.getInputStream(), StandardCharsets.UTF_8))) {
+    try {
+      return parseObject(new InputStreamReader(request.getInputStream(), StandardCharsets.UTF_8));
+    }
+    catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  /**
+   * Parses the request body as a JSON object, where a missing or blank body stands for an empty object.
+   *
+   * @return the object
+   * @throws ApiException {@code 400 invalid-body} when the body is malformed or not a single JSON object
+   */
+  public JsonObject optionalJsonBody() {
+    try {
+      String text = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+      return text.isBlank() ? new JsonObject() : parseObject(new StringReader(text));
+    }
+    catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  private static JsonObject parseObject(Reader source) throws IOException {
+    try (JsonReader reader = new JsonReader(source)) {
       JsonElement element = GSON.getAdapter(JsonElement.class).read(reader);
       if (reader.peek() != JsonToken.END_DOCUMENT) {
         throw invalidBody("The body must hold a single JSON object");
@@ -173,9 +200,6 @@ public final class ApiRequest {
     }
     catch (JsonParseException | IllegalStateException | EOFException | MalformedJsonException e) {
       throw invalidBody("The body is not valid JSON");
-    }
-    catch (IOException e) {
-      throw new UncheckedIOException(e);
     }
   }
 

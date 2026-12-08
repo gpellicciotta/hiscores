@@ -88,8 +88,13 @@ final class RouteFixture implements UserRoutes.Store, TokenAdminRoutes.Store {
   }
 
   Token addAddScore(long gameId, String gameName) {
+    return addAddScore(gameId, gameName, null);
+  }
+
+  Token addAddScore(long gameId, String gameName, Instant expiryTime) {
     gameNames.put(gameId, gameName);
-    return addToken(Type.ADD_SCORE, null, "add-score-secret-" + secretCounter++, "{\"game-id\": " + gameId + "}", null);
+    return addToken(Type.ADD_SCORE, null, "add-score-secret-" + secretCounter++, "{\"game-id\": " + gameId + "}",
+        expiryTime);
   }
 
   private Token addToken(Type type, Long userId, String secret, String data, Instant expiryTime) {

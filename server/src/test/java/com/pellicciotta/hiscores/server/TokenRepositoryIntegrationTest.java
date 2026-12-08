@@ -137,6 +137,22 @@ class TokenRepositoryIntegrationTest {
   }
 
   @Test
+  void pageAddScoreReadsOneGameInPagesWithoutExpiredTokens() {
+    Token first = repository.createAddScore(gameId, null);
+    repository.createAddScore(gameId, anHourAgo());
+    Token second = repository.createAddScore(gameId, inOneHour());
+    Token third = repository.createAddScore(gameId, null);
+    repository.createAddScore(gameId + 1, null);
+
+    assertEquals(List.of(first, second, third),
+        repository.pageAddScore(gameId, new Paging.Fetch(null, null, false, 10)));
+    assertEquals(List.of(first, second), repository.pageAddScore(gameId, new Paging.Fetch(null, null, false, 2)));
+    assertEquals(List.of(third), repository.pageAddScore(gameId, new Paging.Fetch(second.id(), null, false, 10)));
+    assertEquals(List.of(second, first),
+        repository.pageAddScore(gameId, new Paging.Fetch(null, third.id(), true, 10)));
+  }
+
+  @Test
   void findAddScoreChecksTheGameOfTheToken() {
     Token token = repository.createAddScore(gameId, null);
 

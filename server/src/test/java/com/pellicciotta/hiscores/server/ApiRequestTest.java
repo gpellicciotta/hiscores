@@ -3,6 +3,7 @@ package com.pellicciotta.hiscores.server;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import java.util.Map;
@@ -93,6 +94,23 @@ class ApiRequestTest {
 
       assertEquals(400, error.status(), String.valueOf(body));
       assertEquals("invalid-body", error.code(), String.valueOf(body));
+    }
+  }
+
+  @Test
+  void anOptionalBodyMayBeMissingOrBlank() {
+    for (String body : new String[] {null, "", "  \n"}) {
+      assertTrue(apiRequest(null, body, Map.of()).optionalJsonBody().isEmpty(), String.valueOf(body));
+    }
+    assertEquals(1, apiRequest(null, "{\"a\": 1}", Map.of()).optionalJsonBody().get("a").getAsInt());
+  }
+
+  @Test
+  void anOptionalBodyThatIsPresentMustBeAJsonObject() {
+    for (String body : new String[] {"{", "[1]", "42", "{} {}"}) {
+      ApiException error = failure(apiRequest(null, body, Map.of())::optionalJsonBody);
+
+      assertEquals("invalid-body", error.code(), body);
     }
   }
 

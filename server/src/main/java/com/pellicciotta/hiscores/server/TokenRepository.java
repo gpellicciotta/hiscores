@@ -248,6 +248,35 @@ public final class TokenRepository {
   }
 
   /**
+   * Reads one page of the unexpired {@code add-score} tokens of a game, with their secrets.
+   *
+   * @param gameId the game
+   * @param fetch the key range, order, and limit of the page
+   * @return the tokens in the order of the fetch
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public List<Token> pageAddScore(long gameId, Paging.Fetch fetch) {
+    String sql = "SELECT " + COLUMNS + " FROM `tokens`"
+        + fetch.where("`id`", GAME_FILTER + " AND (`expiry-time` IS NULL OR `expiry-time` > ?)")
+        + fetch.orderAndLimit("`id`");
+    try (Connection connection = source.open(); PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setString(1, Long.toString(gameId));
+      statement.setTimestamp(2, now(), utc());
+      fetch.bind(statement, 3);
+      try (ResultSet rows = statement.executeQuery()) {
+        List<Token> tokens = new ArrayList<>();
+        while (rows.next()) {
+          tokens.add(map(rows));
+        }
+        return tokens;
+      }
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  /**
    * Finds one unexpired {@code add-score} token of a game.
    *
    * @param gameId the game
