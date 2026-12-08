@@ -16,6 +16,7 @@ import { showLeaderboard } from './views/leaderboard.js';
 import { showMyGames } from './views/my-games.js';
 import { showMyScores } from './views/my-scores.js';
 import { showNotFound } from './views/not-found.js';
+import { showTokenManager } from './views/token-manager.js';
 
 /** Prefix of the app's stored preferences, which keeps them apart from other apps on the same origin. */
 export const APP_NAME = 'hiscores';
@@ -27,6 +28,7 @@ const ROUTES = [
     { pattern: '/games/new', show: showNewGame },
     { pattern: '/games/{{game-id}}/edit', show: showEditGame },
     { pattern: '/games/{{game-id}}/add-score', show: showSignedInScore },
+    { pattern: '/games/{{game-id}}/tokens', show: showTokenManager },
     // A sharing link opens the score form; without a token the same address shows the leaderboard.
     { pattern: '/games/{{game-id}}', show: context => (context.query.get('token') ? showTokenScore(context) : showLeaderboard(context)) },
     { pattern: '/my-games', show: showMyGames },

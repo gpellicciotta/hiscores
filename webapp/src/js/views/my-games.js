@@ -48,7 +48,8 @@ export function showMyGames(context) {
                     h('a', { href: `#/games/${encodeURIComponent(game.id)}` }, h('strong', {}, game.name)),
                     h('span', { class: 'row-meta' }, [game.description, `Top ${game['score-count']}`].filter(Boolean).join(' · '))),
                 h('span', { class: 'row__actions' },
-                    h('a', { class: 'button button--secondary button--small', href: `#/games/${encodeURIComponent(game.id)}/edit` }, 'Edit'))));
+                    h('a', { class: 'button button--secondary button--small', href: `#/games/${encodeURIComponent(game.id)}/edit` }, 'Edit'),
+                    h('a', { class: 'button button--secondary button--small', href: `#/games/${encodeURIComponent(game.id)}/tokens` }, 'Tokens'))));
             show(root, viewHeader('My games', `${games.length} ${games.length === 1 ? 'game' : 'games'}`),
                 create,
                 h('ul', { class: 'list row__list', role: 'list', 'aria-label': 'My games' }, rows));

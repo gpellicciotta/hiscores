@@ -1,5 +1,6 @@
 /* Parts shared by the views: the view header, banners, and the notices for sign-in, loading, and failures. */
 
+import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { button, emptyState, errorBanner, h } from '../../vendor/design/js/dom-builders.js';
 import { createField } from '../../vendor/design/js/field.js';
 import { createIcon } from '../../vendor/design/js/icon.js';
@@ -104,4 +105,28 @@ export function gameNotFound() {
  */
 export function isUnknownGame(error) {
     return error.status === 404 || error.status === 400;
+}
+
+/**
+ * Ask for a confirmation in a modal dialog.
+ * @param {Document} doc the page
+ * @param {{title: string, text: string, keep: string, confirm: string, opener?: HTMLElement, onOpen?: (dialog: HTMLDialogElement) => void}} options the texts of the dialog, and a callback that receives the dialog
+ * @returns {Promise<boolean>} true when the user confirms; false for the other button and for Escape
+ */
+export async function ask(doc, { title, text, keep, confirm, opener, onOpen }) {
+    const id = `dialog-title-${Math.random().toString(36).slice(2)}`;
+    const dialog = h('dialog', { class: 'dialog', 'aria-labelledby': id },
+        h('div', { class: 'dialog__header' }, h('h2', { class: 'dialog__title', id }, title)),
+        h('div', { class: 'dialog__body' }, h('p', {}, text)),
+        h('div', { class: 'dialog__actions' },
+            h('button', { class: 'button button--secondary', type: 'button', 'data-dialog-close': 'cancel' }, keep),
+            h('button', { class: 'button button--danger', type: 'button', 'data-dialog-close': 'confirm' }, confirm)));
+    doc.body.append(dialog);
+    onOpen?.(dialog);
+    try {
+        return await confirmDialog(dialog, opener ? { opener } : {});
+    }
+    finally {
+        dialog.remove();
+    }
 }

@@ -1,10 +1,9 @@
 /* Game editor: create a game at `#/games/new` and change or delete one at `#/games/{{game-id}}/edit`. */
 
-import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { attachForm } from '../../vendor/design/js/form.js';
 import { button, emptyState, h } from '../../vendor/design/js/dom-builders.js';
 import { canManageGame } from '../format.js';
-import { banner, fieldMarkup, gameNotFound, isUnknownGame, loadFailure, loading, show, signInNotice, viewHeader } from './common.js';
+import { ask, banner, fieldMarkup, gameNotFound, isUnknownGame, loadFailure, loading, show, signInNotice, viewHeader } from './common.js';
 
 const NAME_MAX = 100;
 const DESCRIPTION_MAX = 1000;
@@ -118,30 +117,6 @@ export function showEditGame(context) {
         return undefined;
     }
     return showEditor(context, context.params['game-id']);
-}
-
-/**
- * Ask for a confirmation in a modal dialog.
- * @param {Document} doc the page
- * @param {{title: string, text: string, keep: string, confirm: string, opener?: HTMLElement, onOpen?: (dialog: HTMLDialogElement) => void}} options the texts of the dialog, and a callback that receives the dialog
- * @returns {Promise<boolean>} true when the user confirms; false for the other button and for Escape
- */
-async function ask(doc, { title, text, keep, confirm, opener, onOpen }) {
-    const id = `dialog-title-${Math.random().toString(36).slice(2)}`;
-    const dialog = h('dialog', { class: 'dialog', 'aria-labelledby': id },
-        h('div', { class: 'dialog__header' }, h('h2', { class: 'dialog__title', id }, title)),
-        h('div', { class: 'dialog__body' }, h('p', {}, text)),
-        h('div', { class: 'dialog__actions' },
-            h('button', { class: 'button button--secondary', type: 'button', 'data-dialog-close': 'cancel' }, keep),
-            h('button', { class: 'button button--danger', type: 'button', 'data-dialog-close': 'confirm' }, confirm)));
-    doc.body.append(dialog);
-    onOpen?.(dialog);
-    try {
-        return await confirmDialog(dialog, opener ? { opener } : {});
-    }
-    finally {
-        dialog.remove();
-    }
 }
 
 /**
@@ -339,6 +314,7 @@ function showEditor({ root, api, app, win, toaster }, id) {
             viewHeader(title, saved?.name ?? ''),
             inBin ? banner(doc, 'info', `${saved.name} is in the recycle bin. Its sharing links work again once it is restored.`) : null,
             notice,
+            saved ? h('div', { class: 'form__actions' }, h('a', { class: 'button button--secondary', href: `#/games/${encodeURIComponent(saved.id)}/tokens` }, 'Sharing tokens')) : null,
             form,
             saved && !inBin ? dangerZone(saved.name, remove) : null);
         controller = attachForm(form, {

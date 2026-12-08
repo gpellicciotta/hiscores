@@ -35,6 +35,19 @@
     white-space: nowrap;
 }
 
+/* The sharing link of a token wraps at any character, so a long token never widens the phone screen. */
+.token-link {
+    display: block;
+    min-inline-size: 0;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+}
+
+/* The dates of a token may wrap, since they are the only place that shows when it expires. */
+.token-meta {
+    white-space: normal;
+}
+
 /* Cards of the Account view: stacked with a gap, never touching. */
 .account-cards {
     display: grid;
