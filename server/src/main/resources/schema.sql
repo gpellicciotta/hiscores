@@ -31,11 +31,13 @@ CREATE TABLE IF NOT EXISTS `tokens` (
   `id`                 BIGINT       NOT NULL AUTO_INCREMENT,
   `type`               ENUM('session', 'one-time-code', 'add-score') NOT NULL,
   `user-id`            BIGINT       NULL,
+  `secret`             VARCHAR(100) NULL,
   `data`               LONGTEXT     NULL,
   `creation-time`      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `last-activity-time` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `expiry-time`        TIMESTAMP    NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `tokens-secret` (`secret`),
   KEY `tokens-user-id` (`user-id`),
   CONSTRAINT `tokens-user-fk` FOREIGN KEY (`user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

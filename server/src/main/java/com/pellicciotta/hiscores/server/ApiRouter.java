@@ -25,7 +25,8 @@ import java.util.regex.Pattern;
  * <p>A pattern is a path under {@code /api}; a segment written {@code {{name}}} matches any one non-empty segment and
  * is read with {@link ApiRequest#pathParameter(String)}. A path without a route answers {@code 404 not-found}, and a
  * path whose routes use other methods answers {@code 405 method-not-allowed} with an {@code Allow} header, both as
- * JSON error bodies. Every failure of a handler is written as an error body too.
+ * JSON error bodies. Every failure of a handler is written as an error body too. With an {@link Authenticator}, each
+ * matched request is authenticated first, and its route reads the caller with {@link ApiRequest#caller()}.
  */
 public final class ApiRouter {
   private static final System.Logger LOG = System.getLogger(ApiRouter.class.getName());
@@ -50,6 +51,22 @@ public final class ApiRouter {
   }
 
   private final List<Entry> entries = new ArrayList<>();
+  private final Authenticator authenticator;
+
+  /** Creates a router that treats every caller as anonymous. */
+  public ApiRouter() {
+    this(null);
+  }
+
+  /**
+   * Creates a router that identifies the caller of each request that matches a route.
+   *
+   * @param authenticator turns the credentials of a request into a {@link Caller}; a request with invalid
+   *     credentials answers {@code 401 unauthorized} without calling the route
+   */
+  public ApiRouter(Authenticator authenticator) {
+    this.authenticator = authenticator;
+  }
 
   /**
    * Registers a route.
@@ -144,7 +161,8 @@ public final class ApiRouter {
       }
     }
     if (best != null) {
-      best.route.handle(new ApiRequest(request, bestParameters), response);
+      Caller caller = authenticator == null ? Caller.ANONYMOUS : authenticator.authenticate(request);
+      best.route.handle(new ApiRequest(request, bestParameters, caller), response);
     }
     else if (allowed.isEmpty()) {
       throw new ApiException(404, "not-found", "No such API route");

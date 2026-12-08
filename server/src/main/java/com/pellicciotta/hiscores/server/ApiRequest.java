@@ -23,6 +23,7 @@ public final class ApiRequest {
 
   private final Request request;
   private final Map<String, String> pathParameters;
+  private final Caller caller;
   private Map<String, String> queryParameters;
 
   /**
@@ -32,8 +33,25 @@ public final class ApiRequest {
    * @param pathParameters the values of the {@code {{placeholder}}} segments of the matched route, by name
    */
   public ApiRequest(Request request, Map<String, String> pathParameters) {
+    this(request, pathParameters, Caller.ANONYMOUS);
+  }
+
+  /**
+   * Wraps a request of an identified caller.
+   *
+   * @param request the underlying HTTP request
+   * @param pathParameters the values of the {@code {{placeholder}}} segments of the matched route, by name
+   * @param caller who sends the request
+   */
+  public ApiRequest(Request request, Map<String, String> pathParameters, Caller caller) {
     this.request = request;
     this.pathParameters = Map.copyOf(pathParameters);
+    this.caller = caller;
+  }
+
+  /** Returns who sends the request; {@link Caller#ANONYMOUS} when it carries no credentials. */
+  public Caller caller() {
+    return caller;
   }
 
   /** Returns the HTTP method as sent, such as {@code GET}. */
@@ -72,6 +90,22 @@ public final class ApiRequest {
       }
     }
     throw new ApiException(400, "invalid-identifier", "'" + name + "' must be a positive integer");
+  }
+
+  /**
+   * Returns a user placeholder segment as a user identifier; {@code me} stands for the signed-in caller.
+   *
+   * @param name the placeholder name, such as {@code user-id}
+   * @return the user identifier
+   * @throws ApiException {@code 401 unauthorized} when the segment is {@code me} and the caller has no session, or
+   *     {@code 400 invalid-identifier} when it is neither {@code me} nor a positive integer
+   */
+  public long userId(String name) {
+    if ("me".equals(pathParameters.get(name))) {
+      Authenticator.requireRegistered(caller);
+      return caller.userId();
+    }
+    return identifier(name);
   }
 
   /**

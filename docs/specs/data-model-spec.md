@@ -35,6 +35,7 @@ MariaDB relational schema, entity definitions, and leaderboard retention rules f
 | id (PK)             |
 | type                |
 | user-id (FK, null)  |
+| secret (UK, null)   |
 | data                |
 | creation-time       |
 | last-activity-time  |
@@ -82,15 +83,21 @@ New Auth accounts are inserted automatically on their first sign-in callback.
 ### `tokens`
 Stores session tokens, sign-in one-time passcodes, and game-scoped `add-score` sharing tokens (`R1`, `R4`).
 
-| Column               | Type      | Constraints                                                    | Description                                        |
-| :------------------- | :-------- | :------------------------------------------------------------- | :------------------------------------------------- |
-| `id`                 | BIGINT    | PRIMARY KEY, AUTO_INCREMENT                                    | Token identifier.                                  |
-| `type`               | ENUM(...) | NOT NULL                                                       | One of `session`, `one-time-code`, `add-score`.    |
-| `user-id`            | BIGINT    | NULL, FK `users(id)` ON DELETE CASCADE                         | Owning user (`NULL` for `add-score` tokens).       |
-| `data`               | LONGTEXT  | NULL                                                           | Payload (JSON `{"game-id": {{game-id}}}` or code). |
-| `creation-time`      | TIMESTAMP | NOT NULL DEFAULT CURRENT_TIMESTAMP                             | Creation timestamp.                                |
-| `last-activity-time` | TIMESTAMP | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | Last usage timestamp.                              |
-| `expiry-time`        | TIMESTAMP | NULL                                                           | Optional expiration timestamp.                     |
+| Column               | Type         | Constraints                                                    | Description                                                                           |
+| :------------------- | :----------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
+| `id`                 | BIGINT       | PRIMARY KEY, AUTO_INCREMENT                                    | Token identifier.                                                                     |
+| `type`               | ENUM(...)    | NOT NULL                                                       | One of `session`, `one-time-code`, `add-score`.                                       |
+| `user-id`            | BIGINT       | NULL, FK `users(id)` ON DELETE CASCADE                         | Owning user (`NULL` for `add-score` tokens).                                          |
+| `secret`             | VARCHAR(100) | UNIQUE, NULL                                                   | The Bearer value of a `session` or `add-score` token; `NULL` for a one-time passcode. |
+| `data`               | LONGTEXT     | NULL                                                           | Payload (JSON `{"game-id": {{game-id}}}` or code).                                    |
+| `creation-time`      | TIMESTAMP    | NOT NULL DEFAULT CURRENT_TIMESTAMP                             | Creation timestamp.                                                                   |
+| `last-activity-time` | TIMESTAMP    | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | Last usage timestamp.                                                                 |
+| `expiry-time`        | TIMESTAMP    | NULL                                                           | Optional expiration timestamp.                                                        |
+
+**[Decided]** The `tokens` table holds the Bearer value in a unique `secret` column.
+The table had no place for it, and an `add-score` secret must be shown again, so it is stored as issued rather than hashed.
+Rejected: a hash of the secret, which cannot be shown again; and `data` for the secret, which has no unique index.
+A token whose `expiry-time` has passed counts as missing and is deleted by `purgeExpired`.
 
 ### `games`
 Registered games (`R2`).
@@ -179,4 +186,12 @@ Unread `score-submitted` notifications of the same game merge into one whose `me
 - `restoreScore` ranks the score again by the ordering rules, with the lowest `id` settling remaining ties; it returns `placed = false` and the rank when that rank exceeds `score-count`, and the score stays deleted. A score of a deleted game cannot be restored until the game is.
 - Purging a game also deletes its scores and its `add-score` tokens (those whose `data` holds its `game-id`); other token types are untouched.
 - `RecycleBinPurger` runs `purgeExpired` hourly, deleting games and scores whose `deletion-time` is 30 days old. Purging deleted user accounts is not implemented yet.
+- `UserRepository` creates, finds (by `id`, `email`, or `auth-user-id`), and lists users, changes name and email, and adds a realm once; a taken email or Auth identity raises `DuplicateUserException`.
+- `TokenRepository` creates session tokens and `add-score` tokens with a random 256-bit `secret` (URL-safe Base64) and one-time passcodes of 8 letters and digits in `data`.
+  `findActiveBySecret` finds only `session` and `add-score` tokens that have not expired; `consumeOneTimeCode` deletes a valid passcode in one statement, so it works once.
+  It also lists, finds, and revokes the `add-score` tokens of a game, revokes the sessions of a user, and runs `purgeExpired`.
+- `Authenticator` reads `Authorization: Bearer` and `X-Add-Score-Token` into a `Caller`; a missing credential makes the caller public, and an unknown, expired, or wrong-type one answers `401 unauthorized`.
+  Its `require` methods apply the roles of the REST API: `401` without the needed credentials and `403` without the role.
+  `ApiRouter` authenticates each matched request when it has an `Authenticator`, and `ApiRequest.userId` resolves `me` to the caller.
+- A database created before `tokens.secret` existed must be dropped and recreated, like the other `1.0.0` changes above.
 - Sessions use UTC (`SET time_zone = '+00:00'`); `achievement-time` and `creation-time` keep millisecond precision.

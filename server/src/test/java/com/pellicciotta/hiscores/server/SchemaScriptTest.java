@@ -83,4 +83,12 @@ class SchemaScriptTest {
     assertTrue(table.contains(
         "CONSTRAINT `notifications-user-fk` FOREIGN KEY (`user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE"));
   }
+
+  @Test
+  void tokensHoldTheBearerSecretInAUniqueColumn() {
+    String tokens = script().split("CREATE TABLE IF NOT EXISTS `tokens`")[1].split("ENGINE=InnoDB")[0];
+
+    assertTrue(tokens.contains("`secret`"), tokens);
+    assertTrue(tokens.contains("UNIQUE KEY `tokens-secret` (`secret`)"), tokens);
+  }
 }

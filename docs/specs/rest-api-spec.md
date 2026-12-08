@@ -102,7 +102,7 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
   **[Decided]** Keep integer identifiers.
   Rejected: client-generated UUIDv7, which suits offline creation, but Hiscores has no offline use and the schema already uses `BIGINT`.
   A malformed identifier returns `400 invalid-identifier`.
-- **Placeholders:** `{{user-id}}` accepts `me` for the authenticated user wherever it appears.
+- **Placeholders:** `{{user-id}}` accepts `me` for the authenticated user wherever it appears; `me` without a session returns `401 unauthorized`.
   `{{game-id}}`, `{{score-id}}`, `{{token-id}}`, and `{{notification-id}}` are integers; `{{token}}` is a secret string.
 - **Roles:** each entry names the role it needs.
   - Public: no credentials.
@@ -115,6 +115,9 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
   The realm `owner` is the ToDo's server name for a registered user; it does not mean the owner of a game.
 - **Authentication:** `Authorization: Bearer {{token}}`, with a session token or an `add-score` token.
   A signed-in user who submits a score through a sharing link sends the session token in `Authorization` and the game's token in `X-Add-Score-Token`.
+  A request without credentials is public; credentials that are unknown, expired, or of the wrong type return `401 unauthorized`, even on a public route.
+  An expired token counts as missing.
+  A route that needs a role returns `401 unauthorized` without the needed credentials and `403 forbidden` with them but without the role.
 - **Errors:** every error has a body `{"status": "error", "code": "{{error-code}}", "message": "...", "details": "..."}`.
   `details` is optional; `message` names the failing field or resource and never holds a stack trace.
   **[Decided]** Add a stable `code` next to `message`.
