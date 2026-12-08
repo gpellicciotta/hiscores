@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1083.7, input: 416046, output: 53086, cache_read: 18032847}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T23:27:54Z"
 ---
 # T0033: Add the web app user menu with Account, Recycle bin, Admin Console, and Help, and the notification bell
 
@@ -69,4 +74,7 @@ Size estimate: 6 files, 360 lines
 
 - [2026-12-09] **[Doc]**
   Updated CHANGELOG.md, visual-style-guide.md, and bumped service-worker.js VERSION to 11.
+
+- [2026-12-09] **[Review]**
+  Round 1 requested (mode: agent).
 
