@@ -5,17 +5,22 @@ session: claude-20261208-79658a
 needs: []
 branch: task/T0017-implement-the-users-routes-and-the-admin-token
 worktree: .plan/work/T0017-implement-the-users-routes-and-the-admin-token
-status: active
+status: completed
 started_at: "2026-12-08T12:19:04Z"
-ended_at: —
+ended_at: "2026-12-08T12:31:27Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 632.6, input: 108, output: 73526, cache_read: 8287766, cache_write: 189116}
-review_status: pending
+  review: {turns: 1, duration_s: 92.2, input: 34, output: 6928, cache_read: 999386, cache_write: 64441}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T12:29:48Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-0225f2
+work_duration: 742.9
+completion-commit: b0a9291ef02284d92307cb5825f4d0996b1e8817
 ---
 # T0017: Implement the users routes and the admin token routes under /api/users and /api/tokens
 
@@ -44,7 +49,7 @@ Size estimate: 6 files, 420 lines
 - [x] **[Implement]** Implement the routes and classes until the new tests pass.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -79,4 +84,11 @@ Size estimate: 6 files, 420 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets every goal.
+  - Findings: [review-findings-1.md](T0017-implement-the-users-routes-and-the-admin-token/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
