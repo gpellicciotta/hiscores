@@ -1,11 +1,11 @@
 ---
 id: T0020
-owner: ~
-needs: [T0019, T0012, T0013]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0020-implement-the-score-routes-list-submit-get-recycle
+worktree: .plan/work/T0020-implement-the-score-routes-list-submit-get-recycle
+status: active
+started_at: "2026-12-08T13:56:29Z"
 ended_at: —
 review: agent
 preview: none
