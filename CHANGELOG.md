@@ -9,6 +9,8 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.2-pre
+- FrontEnd: Fixed the Admin Console tables, where a name link sat below the text line of its row and indented from its column header because the shared link button reserves a 44 px touch target; links in table cells now take no extra padding or height.
+- Docs: Added the Admin Console entry at the bottom of the web app sidebar for administrators to the wireframes.
 - DevOps: Fixed `devops.py deploy` on Windows, where `gcloud.cmd` read the `|` of the `^|^` environment delimiter as a pipe: `--set-env-vars` is now a plain comma-separated list, and a value with a comma or shell metacharacter is refused.
 
 ## v0.1.1 [released: 2026-12-08]

@@ -434,6 +434,7 @@ function sidebar(o) {
     + items.map(([name, glyph, go]) => `<li><a class="app__nav-item" href="#${go}"${current(o.current === name)}>${icon(glyph)}${name}</a></li>`).join('')
     + '</ul>'
     + (o.admin ? `<ul class="app__nav-list app__nav-list--end"><li><a class="app__nav-item" href="#dashboard">${icon('back')}Back to Hiscores</a></li></ul>` : '')
+    + (!o.admin && o.isAdmin ? `<ul class="app__nav-list app__nav-list--end"><li><a class="app__nav-item" href="#admin-overview">${icon('settings')}Admin Console</a></li></ul>` : '')
     + '</nav>';
 }
 
@@ -1019,7 +1020,7 @@ const SCREENS = [
   },
   {
     id: 'user-menu', group: 'spa', title: 'User menu', route: '#/ (any view)', api: 'GET /api/users/me · DELETE /api/auth-token',
-    caption: 'The round account button opens the menu: Account, Recycle bin, Admin Console (admins only), and Help last. Sign out lives in the Account view only. The inbox bell sits before the button. Signed-out visitors see a Sign in button instead.',
+    caption: 'The round account button opens the menu: Account, Recycle bin, Admin Console (admins only, also last in the sidebar, as in Auth), and Help last. Sign out lives in the Account view only. The inbox bell sits before the button. Signed-out visitors see a Sign in button instead.',
     states: [state('admin', 'Admin'), state('user', 'Plain user')],
     render: userMenu,
   },

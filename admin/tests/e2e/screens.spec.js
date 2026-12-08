@@ -88,6 +88,37 @@ test.describe('Users', () => {
         expect(seen.problems).toEqual([]);
     });
 
+    test('sets the name on the text line of the other cells and starts it at the header', async ({ page }) => {
+        await open(page, '#/users');
+        const rows = page.locator('[data-admin-users-row]');
+        await expect(rows).toHaveCount(3);
+        const { tops, left } = await page.evaluate(() => {
+            // The box of the first text of a cell, not of the cell: a padded link button moves its text, not its box.
+            const textRange = cell => {
+                const range = document.createRange();
+                range.selectNodeContents(cell);
+                const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT, { acceptNode: node => (node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+                range.selectNodeContents(walker.nextNode());
+                return range;
+            };
+            const top = cell => textRange(cell).getBoundingClientRect().top;
+            const left = cell => textRange(cell).getBoundingClientRect().left;
+            const header = [...document.querySelectorAll('[role="columnheader"], th')].find(cell => cell.textContent.trim() === 'Name');
+            return {
+                tops: [...document.querySelectorAll('[data-admin-users-row]')].map(row => [...row.children].map(top)),
+                left: [left(header), ...[...document.querySelectorAll('[data-admin-users-row]')].map(row => left(row.children[1]))]
+            };
+        });
+        for (const row of tops) {
+            // The name (second cell) shares the text line of the ID and the email.
+            expect(Math.abs(row[1] - row[0])).toBeLessThanOrEqual(3);
+            expect(Math.abs(row[1] - row[2])).toBeLessThanOrEqual(3);
+        }
+        for (const edge of left.slice(1)) {
+            expect(Math.abs(edge - left[0])).toBeLessThanOrEqual(1);
+        }
+    });
+
     test('filters the loaded rows in the browser by text and state', async ({ page }) => {
         const { requests } = await open(page, '#/users');
         const rows = page.locator('[data-admin-users-row]');

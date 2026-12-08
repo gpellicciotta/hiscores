@@ -31,3 +31,14 @@ h1 {
 h2 {
     font-size: var(--text-lg);
 }
+
+/*
+ * Table cells: a link in a cell sits on the text line of its row and starts at its column header.
+ * The shared link button reserves a 44 px touch target, which centers a name below its row and indents it by its padding;
+ * the Admin Console is desktop only, so the target gives way here.
+ */
+.table :is(td, th) .link-button {
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+}
