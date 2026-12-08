@@ -1,11 +1,11 @@
 ---
 id: T0018
-owner: ~
-needs: [T0015, T0011, T0013, T0012]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0018-implement-the-games-repository-and-the-games-routes
+worktree: .plan/work/T0018-implement-the-games-repository-and-the-games-routes
+status: active
+started_at: "2026-12-08T12:31:47Z"
 ended_at: —
 review: agent
 preview: none
