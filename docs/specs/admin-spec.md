@@ -49,8 +49,9 @@ The layout, controls, and wording follow the Admin Consoles of [Auth](https://au
 
 ### Logs (`#/logs`)
 [Wireframe](../design/ui-wireframes.html#admin-logs).
-- Calls `GET /api/logs` and displays recent in-memory server log entries (time, severity chip, logger name, message).
-- The level selector sends `level` and the text box sends `q`, so filtering happens on the server over the whole buffer.
+- Calls `GET /api/logs` once, without paging, and displays recent in-memory server log entries (time, severity chip, logger name, message).
+- The level selector and the text box filter the loaded entries in the browser, which hold the whole buffer of at most 1000 entries.
+  The level keeps entries of exactly that severity; the route's `level` and `q` parameters stay available to other clients.
 
 ### Changelog (`#/changelog`)
 [Wireframe](../design/ui-wireframes.html#admin-changelog).

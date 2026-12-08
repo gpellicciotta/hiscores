@@ -1,73 +1,18 @@
 import { expect, test } from '@playwright/test';
+import { ADMIN, OWNER, mockApi as mockApiWithData, signedInAs, watch } from './support.js';
 
 const AUTH_SIGN_IN = 'https://auth.pellicciotta.com/sign-in**';
-const ADMIN = { id: 1, name: 'Alex North', email: 'alex@example.com', realms: ['admin', 'owner'] };
-const OWNER = { id: 3, name: 'Hilde Jansen', email: 'hilde@example.com', realms: ['owner'] };
 const NAV = ['Overview', 'Users', 'Games', 'Tokens', 'Logs', 'Changelog'];
+const SCREEN_HOOKS = { overview: '[data-admin-overview]', users: '[data-admin-users]', games: '[data-admin-games]', tokens: '[data-admin-sessions]', logs: '[data-admin-logs]', changelog: '[data-admin-changelog]' };
 
 /**
- * Collect console errors, page errors, failed requests, and error responses of a page.
- * @param {import('@playwright/test').Page} page the page to watch
- * @returns {{problems: string[], urls: string[]}} the problems and every requested URL, filled while the page runs
- */
-function watch(page) {
-    const seen = { problems: [], urls: [] };
-    page.on('console', message => {
-        if (message.type() === 'error') {
-            seen.problems.push(message.text());
-        }
-    });
-    page.on('pageerror', error => seen.problems.push(error.message));
-    page.on('requestfailed', request => seen.problems.push(`failed ${request.url()}`));
-    page.on('request', request => seen.urls.push(request.url()));
-    page.on('response', response => {
-        if (response.status() >= 400) {
-            seen.problems.push(`${response.status()} ${response.url()}`);
-        }
-    });
-    return seen;
-}
-
-/**
- * Store a signed-in session before the page loads.
- * @param {import('@playwright/test').Page} page the page
- * @param {object} user the signed-in user
- * @returns {Promise<void>} resolves once the script is registered
- */
-function signedInAs(page, user) {
-    return page.addInitScript(session => {
-        if (!localStorage.getItem('hiscores.session')) {
-            localStorage.setItem('hiscores.session', JSON.stringify(session));
-        }
-    }, { token: 'session-token', expiry: '2099-01-01T00:00:00Z', user });
-}
-
-/**
- * Answer the API: record each request and fulfill the sign-in routes.
+ * Answer the API from the default data.
  * @param {import('@playwright/test').Page} page the page
  * @param {object} [user] the user the server reports for `GET /api/users/me`
  * @returns {Promise<Array<{line: string, headers: Record<string, string>}>>} the requests the page made
  */
 async function mockApi(page, user = ADMIN) {
-    const requests = [];
-    await page.route('**/api/**', route => {
-        const request = route.request();
-        const { pathname } = new URL(request.url());
-        const line = `${request.method()} ${pathname}`;
-        requests.push({ line, headers: request.headers() });
-        const answers = {
-            'GET /api/auth-token/callback': { email: user.email, 'one-time-passcode': 'k7Qp2xYw' },
-            'POST /api/auth-token': { id: 91, 'user-id': user.id, email: user.email, 'bearer-token': 'fresh-token', 'expiration-time': '2099-01-01T00:00:00Z' },
-            'GET /api/users/me': user
-        };
-        if (request.method() === 'DELETE') {
-            return route.fulfill({ status: 204 });
-        }
-        return answers[line] === undefined
-            ? route.fulfill({ status: 404, json: { status: 'error', code: 'not-found', message: 'No route' } })
-            : route.fulfill({ json: answers[line] });
-    });
-    return requests;
+    return (await mockApiWithData(page, { user })).requests;
 }
 
 test('asks a signed-out visitor to sign in and offers Sign in', async ({ page }) => {
@@ -90,7 +35,7 @@ test('shows the shell with the neutral look, the six screens, and no errors for 
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav.getByRole('link')).toHaveText([...NAV, 'Back to Hiscores']);
     await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('[data-admin-placeholder="overview"]')).toBeVisible();
+    await expect(page.locator(SCREEN_HOOKS.overview)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Alex North' })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const ground = await page.evaluate(() => {
@@ -119,11 +64,11 @@ test('routes each screen, a user id, and an unknown route', async ({ page }) => 
         await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name, exact: true }).click();
         await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
         await expect(page).toHaveURL(new RegExp(`#/${name.toLowerCase()}$`, 'u'));
-        await expect(page.locator(`[data-admin-placeholder="${name.toLowerCase()}"]`)).toBeVisible();
+        await expect(page.locator(SCREEN_HOOKS[name.toLowerCase()])).toBeVisible();
     }
     await page.goto('/admin/#/users/42');
     await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible();
-    await expect(page.getByText('Selected user: 42.')).toBeVisible();
+    await expect(page.locator(SCREEN_HOOKS.users)).toBeVisible();
     await page.goto('/admin/#/nowhere');
     await expect(page.getByRole('heading', { name: 'Overview', level: 1 })).toBeVisible();
     await page.goto('/admin/users');
@@ -169,12 +114,14 @@ test('signs in through Auth, identifies as hiscores.admin, and returns to the ro
     await expect(page.getByRole('heading', { name: 'Logs', level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Alex North' })).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/#\/logs$/u);
-    expect(requests.map(request => request.line)).toEqual(['GET /api/auth-token/callback', 'POST /api/auth-token', 'GET /api/users/me']);
+    expect(requests.map(request => request.line)).toEqual(['GET /api/auth-token/callback', 'POST /api/auth-token', 'GET /api/users/me', 'GET /api/logs']);
     expect(requests.every(request => request.headers['client-version'] === 'hiscores.admin/0.1.0')).toBe(true);
     expect(requests[2].headers.authorization).toBe('Bearer fresh-token');
     expect(seen.urls.some(url => url.includes('authorization-code') && !url.includes('auth.pellicciotta.com') && !url.includes('/api/'))).toBe(false);
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('hiscores.session')));
     expect(stored).toMatchObject({ token: 'fresh-token', user: { id: 1 } });
+    // A reload aborts requests still under way, such as the icon sprite, which the watcher would report as failures.
+    await page.waitForLoadState('networkidle');
     await page.reload();
     await expect(page.getByRole('button', { name: 'Alex North' })).toBeVisible();
     expect(seen.problems).toEqual([]);

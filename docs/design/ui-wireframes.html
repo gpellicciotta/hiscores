@@ -1072,8 +1072,8 @@ const SCREENS = [
     render: adminTokens,
   },
   {
-    id: 'admin-logs', group: 'admin', title: 'Logs', route: '/admin#/logs', api: 'GET /api/logs?level={level}&q={text}',
-    caption: 'Recent in-memory server log entries with a severity chip, filtered on the server by level and text.',
+    id: 'admin-logs', group: 'admin', title: 'Logs', route: '/admin#/logs', api: 'GET /api/logs',
+    caption: 'Recent in-memory server log entries with a severity chip. The browser filters the whole buffer by level and text.',
     states: [state('entries', 'Entries'), state('errors', 'Errors only'), state('empty', 'No match')],
     render: adminLogs,
   },

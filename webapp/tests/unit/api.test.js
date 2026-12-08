@@ -180,7 +180,11 @@ describe('createApiClient endpoints', () => {
         ['listNotifications', [], 'GET', '/api/notifications'],
         ['markNotificationRead', [5], 'POST', '/api/notifications/5/read'],
         ['discardNotification', [5], 'DELETE', '/api/notifications/5'],
-        ['clearNotifications', [], 'POST', '/api/notifications/clear-all']
+        ['clearNotifications', [], 'POST', '/api/notifications/clear-all'],
+        ['listTokens', [{ page: 'first', 'page-size': 20 }], 'GET', '/api/tokens?page=first&page-size=20'],
+        ['revokeToken', [91], 'DELETE', '/api/tokens/91'],
+        ['listLogs', [], 'GET', '/api/logs'],
+        ['listLogs', [{ level: 'warning', q: 'rank' }], 'GET', '/api/logs?level=warning&q=rank']
     ];
     it.each(cases)('%s calls %s %s', async (name, args, method, url) => {
         const { fetch, calls } = fakeFetch([{ body: {} }]);

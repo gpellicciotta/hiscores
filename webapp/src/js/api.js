@@ -121,6 +121,11 @@ export function createApiClient({ fetch: fetchImpl, baseUrl = '', clientName = C
         getVersion: () => get('/version'),
         getStatus: () => get('/status'),
         getChangelog: () => get('/changelog'),
+        /** List the in-memory log entries, newest first; the Admin Console reads the whole buffer. */
+        listLogs: query => get('/logs', query),
+        // Tokens of all users and games (Admin)
+        listTokens: query => get('/tokens', query),
+        revokeToken: id => del(`/tokens/${encodeURIComponent(id)}`),
         // Authentication and sessions
         completeSignIn: code => get('/auth-token/callback', { 'authorization-code': code }),
         openSession: (email, passcode) => request('POST', '/auth-token', { headers: { Authorization: basic(email, passcode) } }),

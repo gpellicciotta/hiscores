@@ -87,7 +87,7 @@ export function initAdmin(doc, { fetch: fetchImpl, root = doc.getElementById('ad
         window: win,
         title: TITLE,
         defaultScreen: 'overview',
-        screens: createScreens(),
+        screens: createScreens({ api }),
         backLink: { href: '/', label: 'Back to Hiscores' },
         accountMenu: { manageHref: '/', manageLabel: 'Hiscores', manageIcon: 'back' },
         requiredRealm: 'admin',
