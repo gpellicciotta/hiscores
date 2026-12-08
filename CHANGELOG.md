@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Added the `notifications` table and `NotificationRepository` with create, list, read, discard, and clear-all, merging of unread `score-submitted` notifications per game, and the 100-per-user cap.
 - BackEnd: Added recycle bin operations to `HiscoreRepository` (soft delete, restore with re-ranking and not-placing report, purge) and the hourly `RecycleBinPurger` job for the 30-day retention.
 - BackEnd: Renamed the `games.hiscore-count` column and its Java names to `score-count`, and added the `games.revision` column, default 1, for `ETag` and `If-Match`.
 - BackEnd: Added the MariaDB schema (`schema.sql`, `SchemaInstaller`) and `HiscoreRepository` with score ranking, cutoff pruning, and `score-count` shrinking.

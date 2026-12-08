@@ -25,7 +25,7 @@ class SchemaScriptTest {
     while (matcher.find()) {
       tables.add(matcher.group(1));
     }
-    assertEquals(Set.of("versions", "users", "tokens", "games", "scores"), tables);
+    assertEquals(Set.of("versions", "users", "tokens", "games", "scores", "notifications"), tables);
   }
 
   @Test
@@ -68,5 +68,19 @@ class SchemaScriptTest {
   @Test
   void gamesHaveARevisionColumnDefaultingToOne() {
     assertTrue(script().contains("`revision`         INT           NOT NULL DEFAULT 1"));
+  }
+
+  @Test
+  void notificationsCascadeFromUsersAndTypeTheirEnums() {
+    String table = script().substring(script().indexOf("CREATE TABLE IF NOT EXISTS `notifications`"));
+    assertTrue(table.contains("`type`          ENUM('info', 'warning') NOT NULL"));
+    assertTrue(table.contains(
+        "`source`        ENUM('score-submitted', 'score-removed', 'game-removed', 'account-deletion-reminder') NOT NULL"));
+    assertTrue(table.contains("`title`         VARCHAR(250)  NOT NULL"));
+    assertTrue(table.contains("`message`       VARCHAR(1000) NOT NULL"));
+    assertTrue(table.contains("`action-url`    VARCHAR(250)  NULL"));
+    assertTrue(table.contains("`read-time`     TIMESTAMP     NULL"));
+    assertTrue(table.contains(
+        "CONSTRAINT `notifications-user-fk` FOREIGN KEY (`user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE"));
   }
 }

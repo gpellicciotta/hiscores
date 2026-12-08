@@ -73,5 +73,20 @@ CREATE TABLE IF NOT EXISTS `scores` (
   CONSTRAINT `scores-player-fk` FOREIGN KEY (`player-id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
+CREATE TABLE IF NOT EXISTS `notifications` (
+  `id`            BIGINT        NOT NULL AUTO_INCREMENT,
+  `user-id`       BIGINT        NOT NULL,
+  `type`          ENUM('info', 'warning') NOT NULL,
+  `source`        ENUM('score-submitted', 'score-removed', 'game-removed', 'account-deletion-reminder') NOT NULL,
+  `title`         VARCHAR(250)  NOT NULL,
+  `message`       VARCHAR(1000) NOT NULL,
+  `action-url`    VARCHAR(250)  NULL,
+  `creation-time` TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `read-time`     TIMESTAMP     NULL,
+  PRIMARY KEY (`id`),
+  KEY `notifications-user-id` (`user-id`, `creation-time`, `id`),
+  CONSTRAINT `notifications-user-fk` FOREIGN KEY (`user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
 INSERT IGNORE INTO `versions` (`version`, `major-version`, `minor-version`, `patch-version`, `label`, `info`)
-VALUES ('1.0.0', 1, 0, 0, 'initial', 'Users, tokens, games, and scores.');
+VALUES ('1.0.0', 1, 0, 0, 'initial', 'Users, tokens, games, scores, and notifications.');
