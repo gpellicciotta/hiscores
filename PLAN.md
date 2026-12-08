@@ -3,7 +3,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [x] T0013 Add recycle bin repository operations: soft delete, restore with re-ranking, purge, and 30-day job.
-- [ ] T0012 Add the notifications table and repository with merging and the 100-per-user cap.
+- [~] T0012 [owner: @claude] Add the notifications table and repository with merging and the 100-per-user cap.
 - [x] T0011 Rename hiscore-count to score-count and add a revision column to games.
 - [x] T0001 Bootstrap server Gradle project, MariaDB devops scripts, and support.webapp SPA skeleton.
 - [x] T0002 Implement MariaDB schema and HiscoreRepository with score ranking and cutoff pruning.
