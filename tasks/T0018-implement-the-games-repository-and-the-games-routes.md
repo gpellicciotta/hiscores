@@ -1,6 +1,7 @@
 ---
 id: T0018
 owner: "@claude"
+session: claude-20261208-8e2607
 needs: []
 branch: task/T0018-implement-the-games-repository-and-the-games-routes
 worktree: .plan/work/T0018-implement-the-games-repository-and-the-games-routes
