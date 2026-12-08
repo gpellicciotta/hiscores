@@ -4,10 +4,13 @@ round: 1
 verdict: approved
 blocking: 0
 reviewer: "@claude"
-reviewed_at: 2026-12-08T16:03:08Z
+reviewed_at: 2026-12-08T16:04:26Z
 reviewed_commit: "142efa2"
 base_commit: "c39b78a"
 branch: task/T0026-fix-tokenrepositoryintegrationtest-countactivesessions-which-fails-on-a-fresh
+session: claude-20261208-dcc489
+session_agent: claude-code
+session_created_at: 2026-12-08T16:03:08Z
 ---
 # Review Findings: Task T0026 (Round 1)
 
