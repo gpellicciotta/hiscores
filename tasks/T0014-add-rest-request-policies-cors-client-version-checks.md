@@ -5,17 +5,22 @@ session: claude-20261208-af7396
 needs: []
 branch: task/T0014-add-rest-request-policies-cors-client-version-checks
 worktree: .plan/work/T0014-add-rest-request-policies-cors-client-version-checks
-status: active
+status: completed
 started_at: "2026-12-08T11:47:22Z"
-ended_at: —
+ended_at: "2026-12-08T11:54:57Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 387.3, input: 84, output: 33637, cache_read: 3906991, cache_write: 108720}
-review_status: pending
+  review: {turns: 1, duration_s: 47.0, input: 18, output: 3297, cache_read: 386007, cache_write: 38128}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T11:54:02Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-ff86d1
+work_duration: 453.8
+completion-commit: 8bcf99f1213d76cb581c967b848b1ad3a1111771
 ---
 # T0014: Add REST request policies: CORS, Client-Version checks with 426, and the per-IP throttle with 429
 
@@ -44,7 +49,7 @@ Size estimate: 7 files, 420 lines
 - [x] **[Implement]** Implement the routes and classes until the new tests pass.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -74,4 +79,11 @@ Size estimate: 7 files, 420 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets all four goals.
+  - Findings: [review-findings-1.md](T0014-add-rest-request-policies-cors-client-version-checks/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
