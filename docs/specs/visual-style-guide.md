@@ -45,7 +45,7 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
 ## Deviations
 - None: the app overrides no shared token.
 - The Account view follows the Account views of Auth and todos.webapp, with these differences:
-  - Sign out sits only in the Session card, and the account menu offers Account only.
+  - Sign out sits only in the Session card, not in the user menu.
   - The time zone is a select of the zones the browser knows, and name and email are read-only because Auth manages them.
   - The Danger zone marks the account for deletion with an inline confirmation and shows the recovery notice with Undo deletion; it is a bordered card like the others and not a ruled section.
   - The view needs a session, so a visitor sees a sign-in notice and the theme has no separate view.

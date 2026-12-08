@@ -1,10 +1,12 @@
 /* App entry point: wires the shell, the router, the API client, and the sign-in flow. */
 
+import { attachAutoRefresh } from '../vendor/design/js/auto-refresh.js';
 import { createLiveRegion } from '../vendor/design/js/live-region.js';
 import { watchWorkerUpdates } from '../vendor/design/js/sw-update.js';
 import { createToast } from '../vendor/design/js/toast.js';
 import { createApiClient } from './api.js';
 import { CALLBACK_ROUTE, createPendingSignIn, createSessionStore, randomState, signIn, signInUrl } from './auth.js';
+import { fetchUnreadCount } from './notifications.js';
 import { matchRoute, parseHash } from './router.js';
 import { createShell } from './shell.js';
 import { showAccount } from './views/account.js';
@@ -23,6 +25,9 @@ import { showTokenManager } from './views/token-manager.js';
 
 /** Prefix of the app's stored preferences, which keeps them apart from other apps on the same origin. */
 export const APP_NAME = 'hiscores';
+
+/** How often the inbox bell checks for unread notifications while the page is visible. */
+const NOTIFICATION_POLL_MS = 60_000;
 
 /** The screens, in matching order. */
 const ROUTES = [
@@ -72,6 +77,50 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
         onSignIn: () => app.startSignIn(win.location.hash || '#/')
     });
     let leave = null;
+    let notificationPoller = null;
+    let notificationSequence = 0;
+
+    /** Ask the server for the unread notification count and update the bell badge. */
+    async function refreshUnreadCount() {
+        if (!token) {
+            return;
+        }
+        const mine = ++notificationSequence;
+        try {
+            const unread = await fetchUnreadCount(api);
+            if (mine === notificationSequence && token) {
+                shell.setUnreadCount(unread);
+            }
+        }
+        catch {
+            // Keep the last known unread count until the next poll or visit.
+        }
+    }
+
+    /** Poll the unread count every minute while signed in and visible; stop when signed out. */
+    function syncNotificationPolling() {
+        if (token) {
+            if (!notificationPoller) {
+                notificationPoller = attachAutoRefresh({
+                    document: doc,
+                    interval: NOTIFICATION_POLL_MS,
+                    longAbsence: NOTIFICATION_POLL_MS,
+                    onPoll: refreshUnreadCount,
+                    onReturn: ({ long }) => {
+                        if (long) {
+                            refreshUnreadCount();
+                        }
+                    }
+                });
+            }
+        }
+        else {
+            notificationSequence += 1;
+            notificationPoller?.destroy();
+            notificationPoller = null;
+            shell.setUnreadCount(0);
+        }
+    }
 
     const app = {
         api,
@@ -103,6 +152,8 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
             session.save(result.session);
             expired = false;
             renderShell();
+            syncNotificationPolling();
+            refreshUnreadCount();
             win.location.replace(result.returnTo.startsWith('#/') ? result.returnTo : '#/');
         },
         /**
@@ -116,12 +167,23 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
                 renderShell();
             }
         },
+        /**
+         * Update the unread badge on the bell directly, such as after reading or discarding in the inbox.
+         * @param {number} count the unread count
+         */
+        setUnreadCount(count) {
+            notificationSequence += 1;
+            shell.setUnreadCount(count);
+        },
+        /** Refresh the unread badge from the server. */
+        refreshUnreadCount,
         /** End the session on the server, forget it here, and show the dashboard. */
         async signOut() {
             const revoke = api.signOut().catch(() => {});
             token = null;
             session.clear();
             expired = false;
+            syncNotificationPolling();
             renderShell();
             win.location.hash = '#/';
             await revoke;
@@ -134,6 +196,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
         token = null;
         session.clear();
         expired = true;
+        syncNotificationPolling();
         renderShell();
         if (parseHash(win.location.hash).path !== '/auth-callback') {
             route();
@@ -168,6 +231,8 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
     }
     win.addEventListener('hashchange', route);
     renderShell();
+    syncNotificationPolling();
+    refreshUnreadCount();
     route();
     return { toaster, app };
 }

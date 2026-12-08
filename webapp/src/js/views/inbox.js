@@ -2,7 +2,7 @@
 
 import { createInbox } from '../../vendor/design/js/inbox.js';
 import { button, h } from '../../vendor/design/js/dom-builders.js';
-import { actionHash, clearedText, formatFullTime, formatRelativeTime } from '../notifications.js';
+import { actionHash, clearedText, countUnread, formatFullTime, formatRelativeTime } from '../notifications.js';
 import { ask, loadFailure, signInNotice, viewHeader } from './common.js';
 
 const OFFLINE_TEXT = 'The server cannot be reached. Check your connection and try again.';
@@ -49,7 +49,7 @@ export function showInbox(context) {
  * @param {{root: HTMLElement, api: Record<string, Function>, win: Window, toaster: {show: Function}}} context the view context
  * @returns {() => void} drops the answers that are still pending when the view is left
  */
-function showNotifications({ root, api, win, toaster }) {
+function showNotifications({ root, api, app, win, toaster }) {
     const doc = root.ownerDocument;
     let live = true;
     let confirmation = null;
@@ -64,6 +64,7 @@ function showNotifications({ root, api, win, toaster }) {
 
     /** Show the notifications on screen, with the Danger zone only while there are some. */
     function render() {
+        app.setUnreadCount?.(countUnread(notes));
         inbox.setNotifications(notes.map(note => ({ ...note, source: '' })));
         if (notes.length === 0) {
             danger.remove();
@@ -116,6 +117,7 @@ function showNotifications({ root, api, win, toaster }) {
     function open(note, href) {
         if (note['read-time'] == null) {
             api.markNotificationRead(note.id).catch(() => {});
+            app.setUnreadCount?.(Math.max(0, countUnread(notes) - 1));
         }
         const hash = actionHash(href);
         if (hash) {

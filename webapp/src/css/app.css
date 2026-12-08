@@ -3,6 +3,17 @@
  * List every component added here in docs/specs/visual-style-guide.md and show it in the gallery.
  */
 
+/* Top bar: keep the right-hand actions at the window edge even when app--width-content centers the main column. */
+.app__top-bar {
+    padding-inline-end: max(var(--gutter), env(safe-area-inset-right));
+}
+
+/* Round account button: primary ground so the initials stand out from the top bar. */
+.account-menu__button > .avatar {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
 /* Main area: sections stacked; the shell places and pads the area, centering it at the width option. */
 .app__main {
     display: grid;

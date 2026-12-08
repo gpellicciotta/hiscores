@@ -163,7 +163,8 @@ test.describe('help', () => {
         await signIn(page);
         await mockApi(page, {
             'GET /api/status': STATUS,
-            'GET /api/changelog': CHANGELOG
+            'GET /api/changelog': CHANGELOG,
+            'GET /api/notifications': []
         });
         await page.goto('/#/help');
         await expect(page.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
