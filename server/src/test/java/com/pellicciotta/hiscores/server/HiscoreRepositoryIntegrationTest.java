@@ -2,6 +2,7 @@ package com.pellicciotta.hiscores.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -268,6 +269,267 @@ class HiscoreRepositoryIntegrationTest {
     }
     assertEquals(List.of(12L, 11L, 10L, 9L, 8L), scoresOf(gameId));
     assertEquals(5, countRows(gameId));
+  }
+
+  private Instant deletionTime(String table, long id) throws SQLException {
+    try (Connection connection = source.open();
+        PreparedStatement statement =
+            connection.prepareStatement("SELECT `deletion-time` FROM `" + table + "` WHERE `id` = ?")) {
+      statement.setLong(1, id);
+      try (ResultSet rows = statement.executeQuery()) {
+        assertTrue(rows.next(), table + " row " + id + " does not exist");
+        java.sql.Timestamp time = rows.getTimestamp(1, java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")));
+        return time == null ? null : time.toInstant();
+      }
+    }
+  }
+
+  private boolean exists(String table, long id) throws SQLException {
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement("SELECT 1 FROM `" + table + "` WHERE `id` = ?")) {
+      statement.setLong(1, id);
+      try (ResultSet rows = statement.executeQuery()) {
+        return rows.next();
+      }
+    }
+  }
+
+  private int revisionOf(long gameId) throws SQLException {
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement("SELECT `revision` FROM `games` WHERE `id` = ?")) {
+      statement.setLong(1, gameId);
+      try (ResultSet rows = statement.executeQuery()) {
+        rows.next();
+        return rows.getInt(1);
+      }
+    }
+  }
+
+  private void ageDeletion(String table, long id, int days) throws SQLException {
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement(
+            "UPDATE `" + table + "` SET `deletion-time` = TIMESTAMPADD(DAY, ?, UTC_TIMESTAMP()) WHERE `id` = ?")) {
+      statement.setInt(1, -days);
+      statement.setLong(2, id);
+      statement.executeUpdate();
+    }
+  }
+
+  private long insertAddScoreToken(long gameId) throws SQLException {
+    return insert("INSERT INTO `tokens` (`type`, `user-id`, `data`) VALUES ('add-score', ?, ?)", userId,
+        "{\"game-id\": " + gameId + "}");
+  }
+
+  private long addScoreId(long gameId, String name, long score, Instant achieved) {
+    return repository.addScore(gameId, null, name, score, achieved).scoreId();
+  }
+
+  @Test
+  void softDeletingAScoreHidesItAndFreesItsPlace() throws SQLException {
+    long gameId = insertGame(3);
+    long first = addScoreId(gameId, "a", 30, T0);
+    addScoreId(gameId, "b", 20, T0);
+    addScoreId(gameId, "c", 10, T0);
+    repository.softDeleteScore(first);
+    assertEquals(List.of(20L, 10L), scoresOf(gameId));
+    assertNotNull(deletionTime("scores", first));
+    assertEquals(3, repository.addScore(gameId, null, "d", 5, T0).rank());
+    assertEquals(List.of(20L, 10L, 5L), scoresOf(gameId));
+    assertEquals(4, countRows(gameId));
+  }
+
+  @Test
+  void softDeletingAScoreTwiceOrAnUnknownScoreFails() throws SQLException {
+    long gameId = insertGame(3);
+    long id = addScoreId(gameId, "a", 30, T0);
+    repository.softDeleteScore(id);
+    assertThrows(HiscoreRepository.ScoreNotFoundException.class, () -> repository.softDeleteScore(id));
+    assertThrows(HiscoreRepository.ScoreNotFoundException.class, () -> repository.softDeleteScore(-1));
+  }
+
+  @Test
+  void restoringAScoreRanksItAgain() throws SQLException {
+    long gameId = insertGame(5);
+    addScoreId(gameId, "a", 50, T0);
+    long middle = addScoreId(gameId, "b", 40, T0);
+    addScoreId(gameId, "c", 30, T0);
+    repository.softDeleteScore(middle);
+    addScoreId(gameId, "d", 45, T0);
+    HiscoreRepository.RestoreResult result = repository.restoreScore(middle);
+    assertTrue(result.placed());
+    assertEquals(3, result.rank());
+    assertEquals(0, result.pruned());
+    assertNull(deletionTime("scores", middle));
+    assertEquals(List.of(50L, 45L, 40L, 30L), scoresOf(gameId));
+  }
+
+  @Test
+  void restoringAScorePrunesTheLowestBeyondTheCutoff() throws SQLException {
+    long gameId = insertGame(3);
+    long best = addScoreId(gameId, "a", 40, T0);
+    addScoreId(gameId, "b", 30, T0);
+    addScoreId(gameId, "c", 20, T0);
+    repository.softDeleteScore(best);
+    addScoreId(gameId, "d", 10, T0);
+    HiscoreRepository.RestoreResult result = repository.restoreScore(best);
+    assertTrue(result.placed());
+    assertEquals(1, result.rank());
+    assertEquals(1, result.pruned());
+    assertEquals(List.of(40L, 30L, 20L), scoresOf(gameId));
+    assertEquals(3, countRows(gameId));
+  }
+
+  @Test
+  void restoringAScoreThatNoLongerPlacesLeavesItDeleted() throws SQLException {
+    long gameId = insertGame(3);
+    long low = addScoreId(gameId, "low", 10, T0);
+    repository.softDeleteScore(low);
+    for (int i = 1; i <= 3; i++) {
+      addScoreId(gameId, "p" + i, i * 100L, T0);
+    }
+    HiscoreRepository.RestoreResult result = repository.restoreScore(low);
+    assertFalse(result.placed());
+    assertEquals(4, result.rank());
+    assertEquals(0, result.pruned());
+    assertNotNull(deletionTime("scores", low));
+    assertEquals(List.of(300L, 200L, 100L), scoresOf(gameId));
+  }
+
+  @Test
+  void restoredScoreTiedWithTheLastKeepsItsOriginalOrder() throws SQLException {
+    long gameId = insertGame(3);
+    long early = addScoreId(gameId, "early", 10, T0);
+    repository.softDeleteScore(early);
+    addScoreId(gameId, "p3", 30, T0);
+    addScoreId(gameId, "p2", 20, T0);
+    addScoreId(gameId, "late", 10, T0.plusSeconds(60));
+    HiscoreRepository.RestoreResult result = repository.restoreScore(early);
+    assertTrue(result.placed());
+    assertEquals(3, result.rank());
+    assertEquals(1, result.pruned());
+    assertEquals(List.of("p3", "p2", "early"),
+        repository.topScores(gameId, 10).stream().map(ScoreEntry::playerName).toList());
+  }
+
+  @Test
+  void restoringAScoreThatIsNotDeletedOrUnknownFails() throws SQLException {
+    long gameId = insertGame(3);
+    long id = addScoreId(gameId, "a", 30, T0);
+    assertThrows(HiscoreRepository.ScoreNotFoundException.class, () -> repository.restoreScore(id));
+    assertThrows(HiscoreRepository.ScoreNotFoundException.class, () -> repository.restoreScore(-1));
+  }
+
+  @Test
+  void restoringAScoreOfADeletedGameFails() throws SQLException {
+    long gameId = insertGame(3);
+    long id = addScoreId(gameId, "a", 30, T0);
+    repository.softDeleteScore(id);
+    repository.softDeleteGame(gameId);
+    assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.restoreScore(id));
+  }
+
+  @Test
+  void softDeletingAGameHidesItAndKeepsItsScoresAndTokens() throws SQLException {
+    long gameId = insertGame(3);
+    long scoreId = addScoreId(gameId, "a", 30, T0);
+    long tokenId = insertAddScoreToken(gameId);
+    int revision = revisionOf(gameId);
+    repository.softDeleteGame(gameId);
+    assertNotNull(deletionTime("games", gameId));
+    assertEquals(revision + 1, revisionOf(gameId));
+    assertNull(deletionTime("scores", scoreId));
+    assertTrue(exists("tokens", tokenId));
+    assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.addScore(gameId, null, "x", 1, T0));
+    assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.softDeleteGame(gameId));
+  }
+
+  @Test
+  void restoringAGameBringsItBackWithItsScores() throws SQLException {
+    long gameId = insertGame(3);
+    addScoreId(gameId, "a", 30, T0);
+    repository.softDeleteGame(gameId);
+    int revision = revisionOf(gameId);
+    repository.restoreGame(gameId);
+    assertNull(deletionTime("games", gameId));
+    assertEquals(revision + 1, revisionOf(gameId));
+    assertEquals(List.of(30L), scoresOf(gameId));
+    assertTrue(repository.addScore(gameId, null, "b", 5, T0).stored());
+    assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.restoreGame(gameId));
+    assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.restoreGame(-1));
+  }
+
+  @Test
+  void purgingAScoreDeletesOnlyARecycledScore() throws SQLException {
+    long gameId = insertGame(3);
+    long id = addScoreId(gameId, "a", 30, T0);
+    assertThrows(HiscoreRepository.ScoreNotFoundException.class, () -> repository.purgeScore(id));
+    repository.softDeleteScore(id);
+    repository.purgeScore(id);
+    assertFalse(exists("scores", id));
+    assertThrows(HiscoreRepository.ScoreNotFoundException.class, () -> repository.purgeScore(id));
+  }
+
+  @Test
+  void purgingAGameDeletesItsScoresAndAddScoreTokensOnly() throws SQLException {
+    long gameId = insertGame(3);
+    long otherGameId = insertGame(3);
+    long scoreId = addScoreId(gameId, "a", 30, T0);
+    long otherScoreId = addScoreId(otherGameId, "b", 30, T0);
+    long tokenId = insertAddScoreToken(gameId);
+    long otherTokenId = insertAddScoreToken(otherGameId);
+    long sessionId = insert("INSERT INTO `tokens` (`type`, `user-id`, `data`) VALUES ('session', ?, ?)", userId,
+        "{\"game-id\": " + gameId + "}");
+    assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.purgeGame(gameId));
+    repository.softDeleteGame(gameId);
+    repository.purgeGame(gameId);
+    assertFalse(exists("games", gameId));
+    assertFalse(exists("scores", scoreId));
+    assertFalse(exists("tokens", tokenId));
+    assertTrue(exists("scores", otherScoreId));
+    assertTrue(exists("tokens", otherTokenId));
+    assertTrue(exists("tokens", sessionId));
+  }
+
+  @Test
+  void purgeExpiredDeletesOnlyItemsDeletedThirtyDaysAgo() throws SQLException {
+    long gameId = insertGame(5);
+    long oldScore = addScoreId(gameId, "old", 50, T0);
+    long recentScore = addScoreId(gameId, "recent", 40, T0);
+    long liveScore = addScoreId(gameId, "live", 30, T0);
+    repository.softDeleteScore(oldScore);
+    repository.softDeleteScore(recentScore);
+    ageDeletion("scores", oldScore, 31);
+    ageDeletion("scores", recentScore, 29);
+    long oldGame = insertGame(3);
+    long oldGameScore = addScoreId(oldGame, "x", 1, T0);
+    long oldGameToken = insertAddScoreToken(oldGame);
+    long recentGame = insertGame(3);
+    repository.softDeleteGame(oldGame);
+    repository.softDeleteGame(recentGame);
+    ageDeletion("games", oldGame, 40);
+    ageDeletion("games", recentGame, 1);
+    HiscoreRepository.PurgeResult result = repository.purgeExpired(Instant.now());
+    assertTrue(result.games() >= 1);
+    assertTrue(result.scores() >= 2);
+    assertFalse(exists("scores", oldScore));
+    assertTrue(exists("scores", recentScore));
+    assertTrue(exists("scores", liveScore));
+    assertFalse(exists("games", oldGame));
+    assertFalse(exists("scores", oldGameScore));
+    assertFalse(exists("tokens", oldGameToken));
+    assertTrue(exists("games", recentGame));
+    assertTrue(exists("games", gameId));
+  }
+
+  @Test
+  void purgeExpiredUsesTheGivenTimeAsNow() throws SQLException {
+    long gameId = insertGame(3);
+    long id = addScoreId(gameId, "a", 30, T0);
+    repository.softDeleteScore(id);
+    repository.purgeExpired(Instant.now().plus(HiscoreRepository.RETENTION).minusSeconds(3600));
+    assertTrue(exists("scores", id));
+    repository.purgeExpired(Instant.now().plus(HiscoreRepository.RETENTION).plusSeconds(3600));
+    assertFalse(exists("scores", id));
   }
 
   private int countRows(long gameId) throws SQLException {

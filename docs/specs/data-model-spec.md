@@ -175,4 +175,8 @@ Unread `score-submitted` notifications of the same game merge into one whose `me
   An equal score with a later `achievement-time` ranks after the existing one, so it does not displace the `N`-th score.
 - Pruning deletes scores ranked beyond `score-count`; soft-deleted scores neither rank nor count.
 - Each change locks the game row first, so concurrent submissions to one game apply one after another.
+- `HiscoreRepository` moves games and scores to the recycle bin (`softDeleteGame`, `softDeleteScore`), restores them (`restoreGame`, `restoreScore`), and deletes them for good (`purgeGame`, `purgeScore`, `purgeExpired`). Soft-deleting and restoring a game increment its `revision`.
+- `restoreScore` ranks the score again by the ordering rules, with the lowest `id` settling remaining ties; it returns `placed = false` and the rank when that rank exceeds `score-count`, and the score stays deleted. A score of a deleted game cannot be restored until the game is.
+- Purging a game also deletes its scores and its `add-score` tokens (those whose `data` holds its `game-id`); other token types are untouched.
+- `RecycleBinPurger` runs `purgeExpired` hourly, deleting games and scores whose `deletion-time` is 30 days old. Purging deleted user accounts is not implemented yet.
 - Sessions use UTC (`SET time_zone = '+00:00'`); `achievement-time` and `creation-time` keep millisecond precision.

@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -20,6 +21,10 @@ import java.util.TimeZone;
  * <p>Ordering and retention follow {@link ScoreRanking}. Every change runs in a transaction that first locks the
  * game row, so concurrent submissions to one game apply one after another and never leave more than
  * {@code score-count} scores. Soft-deleted scores neither rank nor count against the cutoff.</p>
+ *
+ * <p>Deleting a game or a score moves it to the recycle bin by setting its {@code deletion-time}. Restoring takes it
+ * out again, and purging deletes it for good, which {@link #purgeExpired} does once an item has been in the bin for
+ * {@link #RETENTION}.</p>
  */
 public final class HiscoreRepository {
   /** The smallest cutoff a game may have. */
@@ -27,6 +32,9 @@ public final class HiscoreRepository {
 
   /** The largest cutoff a game may have. */
   public static final int MAX_SCORE_COUNT = 1000;
+
+  /** How long an item stays in the recycle bin before it is deleted for good. */
+  public static final Duration RETENTION = Duration.ofDays(30);
 
   private static final String ORDER_BY =
       "ORDER BY `score` DESC, `achievement-time` ASC, `creation-time` ASC, `id` ASC";
@@ -54,6 +62,39 @@ public final class HiscoreRepository {
     public GameNotFoundException(long gameId) {
       super("no game with id " + gameId);
     }
+  }
+
+  /** Signals that a score does not exist, or is not in the state the operation needs. */
+  public static final class ScoreNotFoundException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * Creates the exception.
+     *
+     * @param scoreId the missing score
+     */
+    public ScoreNotFoundException(long scoreId) {
+      super("no matching score with id " + scoreId);
+    }
+  }
+
+  /**
+   * The outcome of restoring a score.
+   *
+   * @param placed {@code true} when the score ranks within the game's cutoff and was restored
+   * @param rank the 1-based rank the score takes, or would take when it was not restored
+   * @param pruned the number of lower scores that restoring it deleted for good
+   */
+  public record RestoreResult(boolean placed, int rank, int pruned) {
+  }
+
+  /**
+   * The outcome of purging expired recycle bin items.
+   *
+   * @param games the number of games deleted for good
+   * @param scores the number of scores deleted for good, including those of purged games
+   */
+  public record PurgeResult(int games, int scores) {
   }
 
   /** Signals that a database operation failed. */
@@ -157,6 +198,184 @@ public final class HiscoreRepository {
     }
   }
 
+  /**
+   * Moves a score to the recycle bin. The score stops ranking and counting, so a lower score may take its place.
+   *
+   * @param scoreId the score
+   * @throws ScoreNotFoundException when the score does not exist or is already in the recycle bin
+   * @throws RepositoryException when the database fails
+   */
+  public void softDeleteScore(long scoreId) {
+    inTransaction(connection -> {
+      Long gameId = gameOfScore(connection, scoreId, false);
+      if (gameId == null) {
+        throw new ScoreNotFoundException(scoreId);
+      }
+      lockAnyGame(connection, gameId);
+      try (PreparedStatement statement = connection.prepareStatement(
+          "UPDATE `scores` SET `deletion-time` = ? WHERE `id` = ? AND `deletion-time` IS NULL")) {
+        statement.setTimestamp(1, Timestamp.from(now()), utc());
+        statement.setLong(2, scoreId);
+        if (statement.executeUpdate() == 0) {
+          throw new ScoreNotFoundException(scoreId);
+        }
+      }
+      return null;
+    });
+  }
+
+  /**
+   * Restores a score from the recycle bin. The score ranks again by the ordering rules; when that rank lies within the
+   * game's cutoff it is restored and the scores beyond the cutoff are deleted for good. Otherwise it stays in the
+   * recycle bin.
+   *
+   * @param scoreId the score
+   * @return whether the score was restored, its rank, and how many scores restoring it pruned
+   * @throws ScoreNotFoundException when the score does not exist or is not in the recycle bin
+   * @throws GameNotFoundException when the score's game is in the recycle bin
+   * @throws RepositoryException when the database fails
+   */
+  public RestoreResult restoreScore(long scoreId) {
+    return inTransaction(connection -> {
+      Long gameId = gameOfScore(connection, scoreId, true);
+      if (gameId == null) {
+        throw new ScoreNotFoundException(scoreId);
+      }
+      int scoreCount = lockGame(connection, gameId);
+      if (gameOfScore(connection, scoreId, true) == null) {
+        throw new ScoreNotFoundException(scoreId);
+      }
+      int rank = rankOfStored(connection, scoreId);
+      if (!ScoreRanking.qualifies(rank, scoreCount)) {
+        return new RestoreResult(false, rank, 0);
+      }
+      try (PreparedStatement statement =
+          connection.prepareStatement("UPDATE `scores` SET `deletion-time` = NULL WHERE `id` = ?")) {
+        statement.setLong(1, scoreId);
+        statement.executeUpdate();
+      }
+      return new RestoreResult(true, rank, prune(connection, gameId, scoreCount));
+    });
+  }
+
+  /**
+   * Moves a game to the recycle bin. Its scores and tokens stay untouched. Increments the game's revision.
+   *
+   * @param gameId the game
+   * @throws GameNotFoundException when the game does not exist or is already in the recycle bin
+   * @throws RepositoryException when the database fails
+   */
+  public void softDeleteGame(long gameId) {
+    inTransaction(connection -> {
+      lockGame(connection, gameId);
+      try (PreparedStatement statement = connection.prepareStatement(
+          "UPDATE `games` SET `deletion-time` = ?, `revision` = `revision` + 1 WHERE `id` = ?")) {
+        statement.setTimestamp(1, Timestamp.from(now()), utc());
+        statement.setLong(2, gameId);
+        statement.executeUpdate();
+      }
+      return null;
+    });
+  }
+
+  /**
+   * Restores a game from the recycle bin together with its scores. Increments the game's revision.
+   *
+   * @param gameId the game
+   * @throws GameNotFoundException when the game does not exist or is not in the recycle bin
+   * @throws RepositoryException when the database fails
+   */
+  public void restoreGame(long gameId) {
+    inTransaction(connection -> {
+      if (lockDeletedGame(connection, gameId, null) == null) {
+        throw new GameNotFoundException(gameId);
+      }
+      try (PreparedStatement statement = connection.prepareStatement(
+          "UPDATE `games` SET `deletion-time` = NULL, `revision` = `revision` + 1 WHERE `id` = ?")) {
+        statement.setLong(1, gameId);
+        statement.executeUpdate();
+      }
+      return null;
+    });
+  }
+
+  /**
+   * Deletes a score in the recycle bin for good.
+   *
+   * @param scoreId the score
+   * @throws ScoreNotFoundException when the score does not exist or is not in the recycle bin
+   * @throws RepositoryException when the database fails
+   */
+  public void purgeScore(long scoreId) {
+    inTransaction(connection -> {
+      if (!purgeScoreRow(connection, scoreId, null)) {
+        throw new ScoreNotFoundException(scoreId);
+      }
+      return null;
+    });
+  }
+
+  /**
+   * Deletes a game in the recycle bin for good, with its scores and add-score tokens.
+   *
+   * @param gameId the game
+   * @throws GameNotFoundException when the game does not exist or is not in the recycle bin
+   * @throws RepositoryException when the database fails
+   */
+  public void purgeGame(long gameId) {
+    inTransaction(connection -> {
+      if (purgeGameRow(connection, gameId, null) < 0) {
+        throw new GameNotFoundException(gameId);
+      }
+      return null;
+    });
+  }
+
+  /**
+   * Deletes for good every game and score whose {@code deletion-time} is at least {@link #RETENTION} before
+   * {@code now}. Each item is purged in its own transaction, so a restore that wins the race keeps its item.
+   *
+   * @param now the time to measure the retention against
+   * @return how many games and scores were deleted
+   * @throws RepositoryException when the database fails
+   */
+  public PurgeResult purgeExpired(Instant now) {
+    Instant cutoff = now.minus(RETENTION).truncatedTo(ChronoUnit.SECONDS);
+    int scores = 0;
+    for (long scoreId : expiredIds("scores", cutoff)) {
+      if (inTransaction(connection -> purgeScoreRow(connection, scoreId, cutoff))) {
+        scores++;
+      }
+    }
+    int games = 0;
+    for (long gameId : expiredIds("games", cutoff)) {
+      int removed = inTransaction(connection -> purgeGameRow(connection, gameId, cutoff));
+      if (removed >= 0) {
+        games++;
+        scores += removed;
+      }
+    }
+    return new PurgeResult(games, scores);
+  }
+
+  private List<Long> expiredIds(String table, Instant cutoff) {
+    String sql = "SELECT `id` FROM `" + table + "` WHERE `deletion-time` IS NOT NULL AND `deletion-time` <= ?";
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setTimestamp(1, Timestamp.from(cutoff), utc());
+      List<Long> ids = new ArrayList<>();
+      try (ResultSet rows = statement.executeQuery()) {
+        while (rows.next()) {
+          ids.add(rows.getLong(1));
+        }
+      }
+      return ids;
+    }
+    catch (SQLException e) {
+      throw new RepositoryException(e);
+    }
+  }
+
   @FunctionalInterface
   private interface Work<T> {
     T run(Connection connection) throws SQLException;
@@ -182,6 +401,132 @@ public final class HiscoreRepository {
 
   private static Calendar utc() {
     return Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+  }
+
+  private static Instant now() {
+    return Instant.now().truncatedTo(ChronoUnit.SECONDS);
+  }
+
+  /** Returns the game of a score that is, or is not, in the recycle bin; {@code null} when there is no such score. */
+  private static Long gameOfScore(Connection connection, long scoreId, boolean deleted) throws SQLException {
+    String sql = "SELECT `game-id` FROM `scores` WHERE `id` = ? AND `deletion-time` IS "
+        + (deleted ? "NOT NULL" : "NULL");
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, scoreId);
+      try (ResultSet rows = statement.executeQuery()) {
+        return rows.next() ? rows.getLong(1) : null;
+      }
+    }
+  }
+
+  /**
+   * Locks a game row regardless of whether it is in the recycle bin.
+   *
+   * @throws GameNotFoundException when the game does not exist
+   */
+  private static void lockAnyGame(Connection connection, long gameId) throws SQLException {
+    try (PreparedStatement statement =
+        connection.prepareStatement("SELECT `id` FROM `games` WHERE `id` = ? FOR UPDATE")) {
+      statement.setLong(1, gameId);
+      try (ResultSet rows = statement.executeQuery()) {
+        if (!rows.next()) {
+          throw new GameNotFoundException(gameId);
+        }
+      }
+    }
+  }
+
+  /**
+   * Locks a game that is in the recycle bin and, when {@code cutoff} is given, was deleted at or before it.
+   *
+   * @return the game's {@code score-count}, or {@code null} when no such game exists
+   */
+  private static Integer lockDeletedGame(Connection connection, long gameId, Instant cutoff) throws SQLException {
+    try (PreparedStatement statement = connection.prepareStatement("SELECT `score-count` FROM `games` WHERE `id` = ? "
+        + "AND `deletion-time` IS NOT NULL AND `deletion-time` <= COALESCE(?, `deletion-time`) FOR UPDATE")) {
+      statement.setLong(1, gameId);
+      if (cutoff == null) {
+        statement.setNull(2, Types.TIMESTAMP);
+      }
+      else {
+        statement.setTimestamp(2, Timestamp.from(cutoff), utc());
+      }
+      try (ResultSet rows = statement.executeQuery()) {
+        return rows.next() ? rows.getInt(1) : null;
+      }
+    }
+  }
+
+  /** Deletes a recycled score, limited to those deleted at or before {@code cutoff} when given. */
+  private static boolean purgeScoreRow(Connection connection, long scoreId, Instant cutoff) throws SQLException {
+    String select = "SELECT `game-id` FROM `scores` WHERE `id` = ? AND `deletion-time` IS NOT NULL";
+    Long gameId;
+    try (PreparedStatement statement = connection.prepareStatement(select)) {
+      statement.setLong(1, scoreId);
+      try (ResultSet rows = statement.executeQuery()) {
+        gameId = rows.next() ? rows.getLong(1) : null;
+      }
+    }
+    if (gameId == null) {
+      return false;
+    }
+    lockAnyGame(connection, gameId);
+    try (PreparedStatement statement = connection.prepareStatement("DELETE FROM `scores` WHERE `id` = ? "
+        + "AND `deletion-time` IS NOT NULL AND `deletion-time` <= COALESCE(?, `deletion-time`)")) {
+      statement.setLong(1, scoreId);
+      if (cutoff == null) {
+        statement.setNull(2, Types.TIMESTAMP);
+      }
+      else {
+        statement.setTimestamp(2, Timestamp.from(cutoff), utc());
+      }
+      return statement.executeUpdate() > 0;
+    }
+  }
+
+  /**
+   * Deletes a recycled game with its scores and add-score tokens, limited to those deleted at or before {@code cutoff}
+   * when given.
+   *
+   * @return the number of scores deleted with it, or -1 when no such game exists
+   */
+  private static int purgeGameRow(Connection connection, long gameId, Instant cutoff) throws SQLException {
+    if (lockDeletedGame(connection, gameId, cutoff) == null) {
+      return -1;
+    }
+    int scores;
+    try (PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM `scores` WHERE `game-id` = ?")) {
+      statement.setLong(1, gameId);
+      try (ResultSet rows = statement.executeQuery()) {
+        rows.next();
+        scores = rows.getInt(1);
+      }
+    }
+    try (PreparedStatement statement = connection.prepareStatement(
+        "DELETE FROM `tokens` WHERE `type` = 'add-score' AND JSON_VALUE(`data`, '$.\"game-id\"') = ?")) {
+      statement.setString(1, Long.toString(gameId));
+      statement.executeUpdate();
+    }
+    try (PreparedStatement statement = connection.prepareStatement("DELETE FROM `games` WHERE `id` = ?")) {
+      statement.setLong(1, gameId);
+      statement.executeUpdate();
+    }
+    return scores;
+  }
+
+  /** Returns the rank a stored score takes among the scores that rank, ignoring its own deletion state. */
+  private static int rankOfStored(Connection connection, long scoreId) throws SQLException {
+    String sql = "SELECT COUNT(*) FROM `scores` o JOIN `scores` s ON s.`id` = ? AND o.`game-id` = s.`game-id` "
+        + "WHERE o.`deletion-time` IS NULL AND (o.`score` > s.`score` OR (o.`score` = s.`score` AND "
+        + "(o.`achievement-time` < s.`achievement-time` OR (o.`achievement-time` = s.`achievement-time` AND "
+        + "(o.`creation-time` < s.`creation-time` OR (o.`creation-time` = s.`creation-time` AND o.`id` < s.`id`))))))";
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setLong(1, scoreId);
+      try (ResultSet rows = statement.executeQuery()) {
+        rows.next();
+        return rows.getInt(1) + 1;
+      }
+    }
   }
 
   private static int lockGame(Connection connection, long gameId) throws SQLException {
