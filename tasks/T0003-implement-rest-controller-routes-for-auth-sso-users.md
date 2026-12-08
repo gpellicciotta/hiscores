@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 454.4, input: 82, output: 34908, cache_read: 3773660, cache_write: 105527}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T11:10:12Z"
 ---
 # T0003: Add the REST routing core: router, JSON error bodies with codes, and the GET /api route index.
 
@@ -69,4 +74,7 @@ Size estimate: 8 files, 450 lines
 
 - [2026-12-08] **[Implement]**
   Size note: new files count 933 lines; one cohesive routing subsystem, so not split.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
