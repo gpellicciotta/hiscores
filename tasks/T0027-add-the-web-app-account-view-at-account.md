@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1026.1, input: 110, output: 31065, cache_read: 6020615, cache_write: 130367}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T20:53:27Z"
 ---
 # T0027: Add the web app Account view at #/account with profile, appearance, session, and danger zone cards
 
@@ -71,4 +76,7 @@ Size estimate: 5 files, 380 lines
 
 - [2026-12-08] **[Doc]**
   Updated CHANGELOG.md, the style guide, the gallery, and bumped the service worker VERSION to 5.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
