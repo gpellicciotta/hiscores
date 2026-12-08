@@ -11,6 +11,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 506.9, input: 76, output: 57372, cache_read: 4660924, cache_write: 170994}
+work_duration: 521.4
 ---
 # T0018: Implement the games repository and the games routes with ETag, If-Match, and soft deletion
 
@@ -30,14 +33,30 @@ Size estimate: 6 files, 450 lines
 - server/src/test/java/com/pellicciotta/hiscores/server/GameRoutesTest.java
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Games entries and the Revisions and Deletion conventions of docs/specs/rest-api-spec.md.
-- [ ] **[Implement]** Author failing tests for the behavior listed in the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the routes and classes until the new tests pass.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
-- [ ] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
+- [x] **[Read]**      Read the Games entries and the Revisions and Deletion conventions of docs/specs/rest-api-spec.md.
+- [x] **[Implement]** Author failing tests for the behavior listed in the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the routes and classes until the new tests pass.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Implement]**
+  Decided: list orders by name with id bookmarks via a name subquery; 412 body is the error body plus a game field; admins removing another user's game, soft or permanent, notify the owner.
+
+- [2026-12-08] **[Verify]**
+  Verified with a private temporary MariaDB on port 33018 because Docker is absent: all slow suites passed, then python scripts/devops.py check exited 0. Evidence is in validation-proof.md.
+
+- [2026-12-08] **[Read]**
+  Read the Games routes, Revisions, Deletion, Paging, and Notifications conventions of the REST specification, plus the repositories and routes of users and tokens as patterns.
+
+- [2026-12-08] **[Verify]**
+  Red phase: GameRoutesTest and GameRepositoryIntegrationTest failed to compile before the implementation existed; output is in validation-proof.md.
+
+- [2026-12-08] **[Doc]**
+  Updated CHANGELOG.md, the REST specification notes for If-Match, name order, and notifications, and the data model specification; slow Java suite checked on the local MariaDB.
+
