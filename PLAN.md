@@ -10,7 +10,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0003 Add the REST routing core: router, JSON error bodies with codes, and the GET /api route index.
 - [x] T0004 Implement SPA shell, Auth sign-in flow, and API client in webapp.
 - [x] T0005 Implement SPA views for dashboard, leaderboards, token score submission, and my games and scores.
-- [ ] T0006 [needs: T0023] Implement desktop Admin Console UI at /admin for overview, users, games, tokens, and logs.
+- [ ] T0006 Implement desktop Admin Console UI at /admin for overview, users, games, tokens, and logs.
 - [ ] T0007 [needs: T0006] Configure Cloud Run, Cloud SQL, Secret Manager, and CI/CD deployment pipeline.
 - [ ] T0008 [needs: T0006, T0007, T0024] Cut the v0.1.0 release and deploy Hiscores to production on GCP.
 - [x] T0010 Add the Admin Console skeleton at admin/ on support.webapp with the neutral look.
@@ -23,7 +23,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0020 Implement the score routes: list, submit, get, recycle, restore, and the scores of a user.
 - [x] T0021 Implement the recycle bin routes under /api/recycle-bin.
 - [x] T0022 Implement the notification routes under /api/notifications.
-- [~] T0023 [owner: @claude] Implement the operations routes: full status, changelog, shutdown, and in-memory log entries.
+- [x] T0023 Implement the operations routes: full status, changelog, shutdown, and in-memory log entries.
 - [ ] T0024 Add the 30-day account purge and the two account-deletion reminder notifications.
 
 ## Backlog
