@@ -1,11 +1,11 @@
 ---
 id: T0014
-owner: ~
-needs: [T0003]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0014-add-rest-request-policies-cors-client-version-checks
+worktree: .plan/work/T0014-add-rest-request-policies-cors-client-version-checks
+status: active
+started_at: "2026-12-08T11:47:22Z"
 ended_at: —
 review: agent
 preview: none
