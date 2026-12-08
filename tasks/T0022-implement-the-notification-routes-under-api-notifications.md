@@ -5,17 +5,22 @@ session: claude-20261208-1570bf
 needs: []
 branch: task/T0022-implement-the-notification-routes-under-api-notifications
 worktree: .plan/work/T0022-implement-the-notification-routes-under-api-notifications
-status: active
+status: completed
 started_at: "2026-12-08T14:18:51Z"
-ended_at: —
+ended_at: "2026-12-08T14:26:22Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 373.1, input: 86, output: 27856, cache_read: 4479842, cache_write: 117570}
-review_status: pending
+  review: {turns: 1, duration_s: 50.8, input: 22, output: 2964, cache_read: 457189, cache_write: 32271}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T14:25:24Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-2ee589
+work_duration: 450.0
+completion-commit: 66427be627bbf687df7bb64e6119ce5fe5716922
 ---
 # T0022: Implement the notification routes under /api/notifications
 
@@ -37,7 +42,7 @@ Size estimate: 3 files, 250 lines
 - [x] **[Implement]** Implement the routes and classes until the new tests pass.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -71,4 +76,11 @@ Size estimate: 3 files, 250 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The four routes (list, mark as read, discard, clear-all) match the REST spec and the task goals.
+  - Findings: [review-findings-1.md](T0022-implement-the-notification-routes-under-api-notifications/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
