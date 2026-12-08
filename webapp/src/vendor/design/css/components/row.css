@@ -1,0 +1,67 @@
+/* Row base: the containing list owns sizing; no task-specific behavior. */
+.row__list {
+  container: row-list / inline-size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--control-height);
+  padding: var(--space-1);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.row__main {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.row__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  max-inline-size: 100%;
+}
+
+/*
+ * Actions end at the row's end edge and top-align.
+ * The text pads its first line to the middle of the 44 px action target.
+ * Button labels then share the first baseline of the row text, also when that text wraps.
+ */
+.row:has(> .row__actions) {
+  align-items: flex-start;
+  padding-inline-end: 0;
+}
+
+.row:has(> .row__actions) > .row__main {
+  padding-block: max(0px, (var(--target-min) - 1lh) / 2);
+}
+
+/* Keep every action available in narrow columns, including on desktop. */
+@container row-list (width < 36rem) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .row__main {
+    flex-basis: 100%;
+  }
+
+  /* Wrapped actions sit on their own line, so the text needs no alignment padding. */
+  .row:has(> .row__actions) > .row__main {
+    padding-block: 0;
+  }
+
+  .row__actions {
+    margin-inline-start: auto;
+  }
+}

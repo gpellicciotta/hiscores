@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+# Copyright (c) Giovanni Pellicciotta
+"""Development operations runner for Hiscores, built on support_python.devops.
+
+Run `python scripts/devops.py help --verbose` for every action. A `.venv` created by
+`scripts/bootstrap-dev-environment.py` holds support-python; this script re-runs itself there when present.
+
+Usage:
+  python scripts/devops.py lint | format | test [--slow] | build | check | clean | versions | release
+  python scripts/devops.py db start | stop | status | reset --yes
+  python scripts/devops.py server start [--background] | stop | status
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+VENV_DIR = REPO_ROOT / ".venv"
+VENV_PYTHON = VENV_DIR / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+
+if __name__ == "__main__" and VENV_PYTHON.is_file() and Path(sys.prefix).resolve() != VENV_DIR.resolve():
+    sys.exit(subprocess.run([str(VENV_PYTHON), str(Path(__file__).resolve()), *sys.argv[1:]], check=False).returncode)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    from support_python.devops import DevopsCli, GradleProject
+    from support_python.devops.steps import resolve_executable
+    from support_python.processes import terminate_process_tree
+except ImportError as exc:
+    sys.exit(f"**[ERROR]** support-python is missing ({exc}); run `python scripts/bootstrap-dev-environment.py` first.")
+
+from local_services import (  # noqa: E402
+    DEFAULT_DB_PORT,
+    DEFAULT_SERVER_PORT,
+    LocalServices,
+    ServiceError,
+    fetch_status,
+    pid_file,
+    server_script,
+)
+
+
+class HiscoresProject(GradleProject):
+    """Gradle server project whose actions also cover the web app, the Markdown files, and the Python scripts."""
+
+    def __init__(self, root: Path, **kwargs) -> None:
+        """Bind the project to its root; Gradle runs from the root and npm from `webapp/`."""
+        super().__init__(root, **kwargs)
+        self.webapp = self.root / "webapp"
+
+    def lint(self) -> bool:
+        """Lint Markdown, Python, Java, and JavaScript, and check design conformance, stopping at the first failure."""
+        return (
+            self.run_command([resolve_executable("lint-markdown") or "lint-markdown", "check", "--offline"])
+            and self.run_command([sys.executable, "-m", "ruff", "check", "scripts"])
+            and self.run_command([sys.executable, "-m", "ruff", "format", "--check", "scripts"])
+            and super().lint()
+            and self._npm("run", "lint")
+            and self._npm("run", "check:design")
+        )
+
+    def format(self) -> bool:
+        """Repair Markdown, Python, Java, and JavaScript formatting."""
+        return (
+            self.run_command([resolve_executable("lint-markdown") or "lint-markdown", "fix", "--offline"])
+            and self.run_command([sys.executable, "-m", "ruff", "check", "--fix", "scripts"])
+            and self.run_command([sys.executable, "-m", "ruff", "format", "scripts"])
+            and super().format()
+            and self._npm("run", "format")
+        )
+
+    def test(self, selection=()) -> bool:
+        """Run the Java, web app, and script unit tests; a selection narrows the Java tests only."""
+        return super().test(selection) and (
+            bool(selection) or (self._npm("run", "test") and self.run_command([sys.executable, "-m", "pytest", "scripts/tests"]))
+        )
+
+    def test_slow(self, selection=()) -> bool:
+        """Run the slow Java tests and the browser tests of the web app."""
+        return super().test_slow(selection) and (bool(selection) or self._npm("run", "test:slow"))
+
+    def check(self) -> bool:
+        """Lint, run every unit and browser suite, then run the full Gradle build, stopping at the first failure."""
+        return (
+            self.lint()
+            and self._npm("run", "test")
+            and self.run_command([sys.executable, "-m", "pytest", "scripts/tests"])
+            and self._npm("run", "test:slow")
+            and super().check()
+        )
+
+    def action_summaries(self) -> dict[str, str]:
+        """Describe each action across Gradle, npm, ruff, and lint-markdown."""
+        summaries = super().action_summaries()
+        summaries.update(
+            {
+                "lint": "check Markdown, Python, Java, and JavaScript formatting and design conformance",
+                "format": "repair Markdown, Python, Java, and JavaScript formatting",
+                "test": "run Java, web app, and script unit tests; add --slow for slow Java and browser tests",
+                "check": "lint, run all unit and browser tests, then run the full Gradle build",
+            }
+        )
+        return summaries
+
+    def _npm(self, *args: str) -> bool:
+        """Run npm in the web app directory."""
+        npm = resolve_executable("npm")
+        if npm is None:
+            self.logger.error("npm not found on PATH; install Node.js with npm first.")
+            return False
+        return self.runner([npm, *args], self.webapp, self.logger) == 0
+
+
+def build_cli(root: Path = REPO_ROOT) -> DevopsCli:
+    """Return the devops command line with the `db` and `server` action groups."""
+    project = HiscoresProject(root)
+    cli = DevopsCli(project, description="Run the checks, tests, local MariaDB, and local server of Hiscores.")
+    services = LocalServices(root)
+
+    def db(args, logger) -> int:
+        try:
+            if args.command == "start":
+                return services.db_start(port=args.port)
+            if args.command == "stop":
+                return services.db_stop()
+            if args.command == "status":
+                logger.info(f"MariaDB container: {services.db_status()}")
+                return 0
+            code = services.db_reset(confirmed=args.yes)
+            if code == 2:
+                logger.error("Reset deletes the local database volume; pass --yes to confirm.")
+            return code
+        except ServiceError as exc:
+            logger.error(str(exc))
+            return 1
+
+    def configure_db(parser) -> None:
+        parser.add_argument("command", choices=["start", "stop", "status", "reset"])
+        parser.add_argument("--port", type=int, default=DEFAULT_DB_PORT, help="host port of the container")
+        parser.add_argument("--yes", action="store_true", help="confirm a destructive reset")
+
+    cli.add_action(
+        "db",
+        "start, stop, inspect, or reset the local MariaDB container",
+        db,
+        usage_suffix="start|stop|status|reset [options]",
+        configure_parser=configure_db,
+    )
+
+    def server(args, logger) -> int:
+        if args.command == "status":
+            status = fetch_status(args.port)
+            logger.info(f"Server status: {status}" if status else f"Server is not answering on port {args.port}")
+            return 0 if status else 1
+        if args.command == "stop":
+            return stop_server(root, logger)
+        try:
+            if not args.no_db and services.db_start(port=args.db_port) != 0:
+                logger.error("The local MariaDB container did not start.")
+                return 1
+            environment = services.server_environment(db_port=args.db_port, port=args.port)
+        except ServiceError as exc:
+            logger.error(str(exc))
+            return 1
+        if not project.run_command([str(project.wrapper), "--console=plain", ":server:installDist"]):
+            return 1
+        return launch_server(root, environment, background=args.background, logger=logger)
+
+    def configure_server(parser) -> None:
+        parser.add_argument("command", choices=["start", "stop", "status"])
+        parser.add_argument("--port", type=int, default=DEFAULT_SERVER_PORT, help="port of the server")
+        parser.add_argument("--db-port", type=int, default=DEFAULT_DB_PORT, help="host port of the MariaDB container")
+        parser.add_argument("--no-db", action="store_true", help="do not start the MariaDB container first")
+        parser.add_argument("--background", action="store_true", help="detach the server and log to output/server.log")
+
+    cli.add_action(
+        "server",
+        "start, stop, or inspect the local server with its MariaDB",
+        server,
+        usage_suffix="start|stop|status [options]",
+        configure_parser=configure_server,
+    )
+    cli.harness.set_examples(
+        ["devops check", "devops db start", "devops server start", "devops server start --background", "devops versions"]
+    )
+    return cli
+
+
+def launch_server(root: Path, environment: dict[str, str], *, background: bool, logger) -> int:
+    """Run the installed server with the given environment, in the foreground or detached."""
+    import os
+
+    script = server_script(root)
+    if not script.is_file():
+        logger.error(f"Server start script not found: {script}")
+        return 1
+    env = {**os.environ, **environment}
+    command = [str(script), "start"]
+    if not background:
+        logger.info(f"Starting {script.name} on http://localhost:{environment['HISCORES_PORT']}/ (Ctrl+C stops it)")
+        try:
+            return subprocess.run(command, env=env, check=False).returncode
+        except KeyboardInterrupt:
+            return 0
+    log_path = Path(root) / "output" / "server.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("ab") as log:
+        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+        process = subprocess.Popen(
+            command, env=env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=flags
+        )  # noqa: S603
+    pid_file(root).write_text(str(process.pid), encoding="utf-8")
+    logger.info(f"Server started in the background: PID {process.pid}, log {log_path}")
+    return 0
+
+
+def stop_server(root: Path, logger) -> int:
+    """Stop the background server that `server start --background` recorded."""
+    path = pid_file(root)
+    if not path.is_file():
+        logger.error("No background server is recorded (output/server.pid is missing).")
+        return 1
+    pid = int(path.read_text(encoding="utf-8").strip())
+    logger.info(f"Stopping server PID {pid}")
+    stopped = terminate_process_tree(pid)
+    path.unlink(missing_ok=True)
+    return 0 if stopped else 1
+
+
+if __name__ == "__main__":
+    sys.exit(build_cli().run())

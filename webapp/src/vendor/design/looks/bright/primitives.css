@@ -1,0 +1,40 @@
+/* Private bright palette and font stacks, with documented AA adjustments. */
+:root {
+  --white: #ffffff;
+  --slate-50: #f8fafc;
+  --slate-75: #f4f7f9;
+  --slate-200: #dfe9ee;
+  --slate-400: #8ba6b3;
+  --slate-500: #728791;
+  --slate-600: #53646c;
+  --slate-800: #294350;
+  --slate-900: #132c37;
+  --slate-925: #05222e;
+  --slate-950: #011a26;
+  --blue-200: #b2dffd;
+  --blue-300: #7bc9fc;
+  --blue-400: #00adf6;
+  --blue-600: #006796;
+  --blue-800: #004c6f;
+  --red-900: #7e1b33;
+  --red-800: #98183b;
+  --red-700: #b71747;
+  --red-400: #f77086;
+  --red-300: #fba4af;
+  --red-200: #fdcace;
+  --green-700: #15803d;
+  --green-400: #4ade80;
+  --shadow-tint-light: rgb(17 18 22 / 14%);
+  --shadow-tint-dark: rgb(0 0 0 / 55%);
+  --scrim-light: rgb(17 18 22 / 40%);
+  --scrim-dark: rgb(0 0 0 / 65%);
+  --font-family-body: "Lexend Variable", "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --yellow-700: #b88000;
+  --yellow-600: #d97706;
+  --ink-950: #111827;
+  --red-600: #db2157;
+}

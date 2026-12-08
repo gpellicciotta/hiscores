@@ -1,0 +1,13 @@
+{
+  "name": "Hiscores",
+  "short_name": "Hiscores",
+  "description": "Hiscores, built on the support.webapp design system.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "en-US",
+  "icons": [
+    { "src": "img/app-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

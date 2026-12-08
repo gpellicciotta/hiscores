@@ -10,8 +10,10 @@ Development environment, versioning, testing, and deployment operations for Hisc
 - Java 25 or later.
 - Python 3.11 or later.
 - Node.js 22.13 or later with `npm`.
-- Docker Engine (for local MariaDB 11 container and container builds).
+- Docker Engine (for the local MariaDB 11 container and container builds).
 - The [plan](https://github.com/gpellicciotta/plan) CLI for task tracking.
+- A GitHub token with `read:packages`, so Gradle resolves [support.java](https://github.com/gpellicciotta/support.java).
+  Set `github.username` and `github.token` in `~/.gradle/gradle.properties`, or `GITHUB_USERNAME` and `GITHUB_TOKEN`.
 
 ### Setup
 Bootstrap a fresh checkout once:
@@ -20,14 +22,62 @@ Bootstrap a fresh checkout once:
 python scripts/bootstrap-dev-environment.py
 ```
 
-Run checks, fast tests, or the local server via `scripts/devops.py` (built on [support.python](https://github.com/gpellicciotta/support.python)):
+It checks the prerequisites, creates `.venv` from [requirements.txt](../scripts/requirements.txt), runs `npm install` in `webapp/`, installs the Playwright browser, and runs `gradlew build`.
+Pass `--skip-build` or `--skip-browser` to omit those steps.
+
+Run checks, tests, the local database, or the local server via [devops.py](../scripts/devops.py), built on [support.python](https://github.com/gpellicciotta/support.python):
 
 ```bash
-python scripts/devops.py check
+python scripts/devops.py lint
 python scripts/devops.py test
+python scripts/devops.py test --slow
+python scripts/devops.py check
 python scripts/devops.py db start
 python scripts/devops.py server start
 ```
+
+| Action                       | Runs                                                                                       |
+| :--------------------------- | :----------------------------------------------------------------------------------------- |
+| `lint`                       | `lint-markdown`, Ruff, Spotless, Checkstyle, ESLint, and the design conformance check.     |
+| `test`                       | Java unit tests, web app unit tests, and script tests.                                     |
+| `test --slow`                | Slow Java tests and Playwright browser tests.                                              |
+| `check`                      | `lint`, every test suite, and the full Gradle build.                                       |
+| `db start`, `stop`, `status` | Create or start, stop, or inspect the `hiscores-mariadb` container.                        |
+| `db reset --yes`             | Remove the container and its data volume.                                                  |
+| `server start`               | Start the database, build the server, and run it on port 8080; `--background` detaches it. |
+| `server stop`, `status`      | Stop a background server, or query `GET /api/status`.                                      |
+
+### Local Database
+- `db start` runs the `mariadb:11` image as `hiscores-mariadb` with `utf8mb4` and the `utf8mb4_bin` collation (`R13`).
+- The container listens on `127.0.0.1:3306` (`--port` changes it) and keeps its data in the `hiscores-mariadb-data` volume.
+- On first use, it generates random passwords into `.env/hiscores-local.env`; Git ignores that file, and no command line shows the passwords.
+- The schema is not created yet; a later task adds it from the [data model](specs/data-model-spec.md).
+
+### Configuration
+The server resolves each setting from the first source that provides it: a command-line option, an environment variable, then the default.
+Empty environment variables count as unset.
+Configuration files are not supported yet.
+
+| Option          | Environment variable   | Default                                  | Description                                                 |
+| :-------------- | :--------------------- | :--------------------------------------- | :---------------------------------------------------------- |
+| `--port`        | `HISCORES_PORT`        | `8080`                                   | TCP port to listen on.                                      |
+| `--db-jdbc-url` | `HISCORES_DB_JDBC_URL` | `jdbc:mariadb://localhost:3306/hiscores` | JDBC URL of the MariaDB database.                           |
+| `--db-user`     | `HISCORES_DB_USER`     | `hiscores`                               | Database user.                                              |
+| `--db-password` | `HISCORES_DB_PASSWORD` | none                                     | Database password; a secret, shown as `***` when listed.    |
+| `--webapp-dir`  | `HISCORES_WEBAPP_DIR`  | `webapp/src`                             | Directory served at `/`, with `index.html` as SPA fallback. |
+| `--admin-dir`   | `HISCORES_ADMIN_DIR`   | `admin`                                  | Directory served at `/admin` when it exists.                |
+
+Local development secrets come from `.env/hiscores-local.env`, which `server start` passes to the server as `HISCORES_*` variables.
+Production secrets belong in GCP Secret Manager and reach the container as environment variables.
+
+Server actions: `start`, `test-db-connectivity`, `version`, and `help`; run `server/build/install/hiscores/bin/hiscores help` after `gradlew :server:installDist`.
+Exit codes: `0` success, `1` operational error, `2` invalid arguments.
+
+### Layout
+- `server/`: Java 25 Gradle module; `gradle.properties` holds the version for all manifests.
+- `webapp/`: vanilla ES module SPA generated from support.webapp v0.6.0 with the `bright` look; `src/` is the web root and `src/vendor/design/` the vendored design system.
+- `admin/`: Admin Console web root; created by a later task.
+- `scripts/`: Python devops and bootstrap scripts with their tests in `scripts/tests/`.
 
 ---
 
@@ -38,7 +88,7 @@ python scripts/devops.py server start
 - Let `plan tasks stop {{task-id}} --status completed` increment the patch version automatically; never edit patch numbers by hand.
 
 ### Making a Release
-Preview and cut a release using `scripts/devops.py`:
+Preview and cut a release using [devops.py](../scripts/devops.py):
 
 ```bash
 python scripts/devops.py release --dry-run
@@ -48,8 +98,8 @@ python scripts/devops.py release --yes
 ---
 
 ## Test Environments
-- Local unit and contract tests run against an in-memory repository and an ephemeral `mariadb:11` container.
-- End-to-end browser tests run with Playwright against the running server and mocked or local [Auth](https://auth.pellicciotta.com) endpoints.
+- Local unit tests use stub database probes; the slow `MariaDbIntegrationTest` runs against the local container when `HISCORES_TEST_DB_JDBC_URL` is set, with `HISCORES_TEST_DB_USER` and `HISCORES_TEST_DB_PASSWORD`.
+- End-to-end browser tests run with Playwright against the web app and mocked or local [Auth](https://auth.pellicciotta.com) endpoints.
 
 ---
 

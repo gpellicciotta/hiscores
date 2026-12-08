@@ -1,0 +1,84 @@
+/* Native collections and term/value pairs; action rows compose the row base. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text);
+}
+
+.list__item {
+  min-block-size: var(--control-height);
+  padding: var(--space-1);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+/* Ordered collections retain visible sequence markers. */
+ol.list {
+  padding-inline-start: var(--space-6);
+  list-style: decimal;
+}
+
+.list--definitions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-1);
+  background-color: var(--color-surface);
+}
+
+.list__term {
+  padding-block-start: var(--space-2);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.list__value {
+  margin: 0;
+  padding-block-end: var(--space-2);
+  border-block-end: var(--border-width) solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 36rem) {
+  .list--definitions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--space-4);
+  }
+
+  .list__term,
+  .list__value {
+    padding-block: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+}
+
+/* Bordered facts grid: muted terms and values in one continuous frame, with a narrower compact term column. */
+.list--facts {
+  --_list-term-width: var(--width-menu);
+  display: grid;
+  grid-template-columns: min(45%, calc(var(--_list-term-width) + var(--space-3))) minmax(0, 1fr);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.list--compact {
+  --_list-term-width: calc(2 * var(--space-10));
+}
+
+.list--facts > .list__term {
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}
+
+.list--facts > .list__value {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.list--facts > :is(.list__term, .list__value):last-of-type {
+  border-block-end: 0;
+}

@@ -2,8 +2,6 @@
 .gradle
 build
 output
-bin
-obj
 
 # Local environment, secrets, and IDE state
 .env
@@ -17,8 +15,10 @@ hs_err_pid*.log
 .tmp*
 work/
 
-# Node.js
+# Node.js and Playwright
 **/node_modules/
+**/test-results/
+**/playwright-report/
 **/package-lock.json
 **/package-log.json
 

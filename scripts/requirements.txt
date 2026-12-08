@@ -1,0 +1,7 @@
+# Packages for scripts/devops.py and the script test suite.
+# scripts/bootstrap-dev-environment.py installs them into the project-local .venv; never install them globally.
+support-python @ git+https://github.com/gpellicciotta/support.python.git@v4.0.0
+pytest==8.4.2
+pytest-timeout==2.4.0
+pytest-xdist==3.8.0
+ruff==0.17.4

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <script src="vendor/design/js/theme-boot.js" data-theme-switch-app="hiscores"></script>
+    <title>Hiscores</title>
+    <meta name="description" content="Top scores across games, built on the support.webapp design system.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="img/app-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/main.js"></script>
+</head>
+<body class="app app--scroll-main">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="app__top-bar">
+        <h1 class="app__title">Hiscores</h1>
+    </header>
+    <nav class="app__sidebar" aria-label="Main">
+        <ul class="app__nav-list">
+            <li><a class="app__nav-item" href="#home" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-lists"/></svg>Games</a></li>
+            <li><a class="app__nav-item" href="#settings"><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-settings"/></svg>Settings</a></li>
+        </ul>
+    </nav>
+    <div class="app__banners">
+        <div class="banner banner--warning" role="status" data-offline-banner hidden>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-alert"/></svg>
+            <p class="banner__text">You are offline.</p>
+        </div>
+    </div>
+    <main class="app__main" id="main" tabindex="-1">
+        <section id="home" aria-labelledby="home-title">
+            <div class="empty-state">
+                <svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-note"/></svg>
+                <h2 class="empty-state__title" id="home-title">No games yet</h2>
+                <p class="empty-state__text">Games and their leaderboards will appear here.</p>
+                <p class="empty-state__text" id="server-status" role="status">Checking the server&hellip;</p>
+            </div>
+        </section>
+        <section id="settings" aria-labelledby="settings-title">
+            <h2 id="settings-title">Settings</h2>
+            <fieldset class="segmented" data-theme-switch>
+                <legend class="segmented__legend">Theme</legend>
+                <div class="segmented__options">
+                    <label class="segmented__option"><input type="radio" name="theme" value="system" checked>System</label>
+                    <label class="segmented__option"><input type="radio" name="theme" value="light">Light</label>
+                    <label class="segmented__option"><input type="radio" name="theme" value="dark">Dark</label>
+                </div>
+            </fieldset>
+        </section>
+    </main>
+    <nav class="app__bottom-nav" aria-label="Main">
+        <ul class="app__nav-list">
+            <li><a class="app__nav-item" href="#home" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-lists"/></svg>Games</a></li>
+            <li><a class="app__nav-item" href="#settings"><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-settings"/></svg>Settings</a></li>
+        </ul>
+    </nav>
+    <div class="app__overlays"><div class="toast-region" role="region" aria-label="Notifications"></div></div>
+    <noscript><p>Hiscores needs JavaScript for its updates and notifications.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,136 @@
+plugins {
+  id 'application'
+  id 'checkstyle'
+  alias(libs.plugins.spotless)
+}
+
+ext.vendor = author
+base.archivesName = 'hiscores-server'
+
+repositories {
+  mavenCentral()
+  // support.java is published to GitHub Packages. Credentials come from {user.home}/.gradle/gradle.properties
+  // or the GITHUB_USERNAME and GITHUB_TOKEN environment variables; a token needs read:packages.
+  maven {
+    url = 'https://maven.pkg.github.com/gpellicciotta/support.java'
+    credentials {
+      username = project.findProperty("github.username") ?: System.getenv("GITHUB_USERNAME")
+      password = project.findProperty("github.token") ?: System.getenv("GITHUB_TOKEN")
+    }
+  }
+}
+
+dependencies {
+  implementation     libs.support.java
+  implementation     libs.gson
+  runtimeOnly        libs.mariadb.client
+  testImplementation libs.junit.jupiter.api
+  testRuntimeOnly    libs.junit.jupiter.engine
+  // Gradle 9 no longer bundles the JUnit Platform launcher - must be declared explicitly.
+  testRuntimeOnly    libs.junit.platform.launcher
+}
+
+java {
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(25)
+  }
+  withJavadocJar()
+  withSourcesJar()
+}
+
+javadoc {
+  options.addBooleanOption('html5', true)
+  options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+application {
+  applicationName = 'hiscores'
+  mainClass = 'com.pellicciotta.hiscores.server.App'
+}
+
+checkstyle {
+  toolVersion = libs.versions.checkstyle.get()
+  configDirectory = rootProject.layout.projectDirectory.dir('config/checkstyle')
+  maxWarnings = 0
+}
+
+spotless {
+  java {
+    target 'src/**/*.java'
+    trimTrailingWhitespace()
+    endWithNewline()
+    leadingTabsToSpaces(2)
+  }
+  groovyGradle {
+    target '*.gradle'
+    trimTrailingWhitespace()
+    endWithNewline()
+    leadingTabsToSpaces(2)
+  }
+}
+
+tasks.withType(Test).configureEach {
+  testLogging {
+    events 'passed', 'skipped', 'failed'
+    showStandardStreams = true
+  }
+  // Tests that need the checked-out web app or admin app read them through this property.
+  systemProperty 'hiscores.repo.root', rootProject.projectDir.absolutePath
+}
+
+tasks.named('test') {
+  timeout = java.time.Duration.ofMinutes(5)
+  useJUnitPlatform { excludeTags 'slow' }
+  systemProperty 'junit.jupiter.execution.timeout.default', '30 s'
+}
+
+// Slow tests, such as those that need a running MariaDB, select it with HISCORES_TEST_DB_JDBC_URL.
+tasks.register('slowTest', Test) {
+  description = 'Runs the slow test suite.'
+  group = 'verification'
+  timeout = java.time.Duration.ofMinutes(10)
+  testClassesDirs = sourceSets.test.output.classesDirs
+  classpath = sourceSets.test.runtimeClasspath
+  useJUnitPlatform { includeTags 'slow' }
+  systemProperty 'junit.jupiter.execution.timeout.default', '120 s'
+}
+
+tasks.named('check') { dependsOn 'slowTest' }
+
+// Short commit hash of HEAD, or null outside a Git checkout, so pre-release builds stay traceable.
+def gitCommitHash = {
+  try {
+    def process = ['git', 'rev-parse', '--short', 'HEAD'].execute(null, projectDir)
+    process.waitFor()
+    return process.exitValue() == 0 ? process.text.trim() : null
+  } catch (IOException ignored) {
+    return null
+  }
+}()
+def implementationVersion = gitCommitHash ? "${project.version}+${gitCommitHash}" : project.version.toString()
+
+// The jar manifest is the single runtime source of the version, vendor, and copyright (see Info.java).
+jar {
+  manifest {
+    attributes(
+      'Main-Class':             application.mainClass.get(),
+      'Implementation-Title':   'hiscores-server',
+      'Implementation-Version': implementationVersion,
+      'Implementation-Vendor':  project.ext.vendor
+    )
+  }
+}
+
+// The runnable distribution: the server jar and its runtime dependencies, the web apps, and the changelog.
+distributions {
+  main {
+    contents {
+      from('../webapp/src') {
+        into 'webapp'
+        exclude 'demo/**'
+      }
+      from('../admin') { into 'admin' }
+      from('../CHANGELOG.md')
+    }
+  }
+}

@@ -1,0 +1,2 @@
+rootProject.name = 'hiscores'
+include 'server'

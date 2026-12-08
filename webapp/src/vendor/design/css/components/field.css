@@ -1,0 +1,336 @@
+/*
+ * Field: a label, one control, and optional hint, help toggle, help text, counter, status, and error parts.
+ * Controls: text, search, date, and time inputs, textarea, and select.
+ * The label and the help toggle share the first row; the hint and the counter share the row below the control.
+ * Invalid: the control sets aria-invalid="true", and the error line pairs the alert icon with its text.
+ * Pending: the field sets aria-busy="true", and the status line shows the check in progress.
+ * Valid: the status line shows the check icon and a success message.
+ * Read-only controls drop their border; the message lines inset their text to match the text inside the control.
+ * A single-line select replaces the native arrow with a chevron inset like the collapsible's.
+ */
+.field {
+  --_field-text-inset: calc(var(--space-3) + var(--border-width));
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-inline-size: 0;
+}
+
+.field > * {
+  grid-column: 1 / -1;
+}
+
+.field > :is(.button, .link-button) {
+  justify-self: start;
+}
+
+.field > .field__label {
+  grid-column: 1;
+  font-weight: var(--weight-medium);
+}
+
+/* Visually hidden: the label still names the control for assistive technology. */
+.field__label--hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.field > .field__help-toggle {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.field__help-toggle:is(:hover, .is-hover),
+.field__help-toggle[aria-expanded='true'] {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.field__help {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.field__control {
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  line-height: var(--leading-normal);
+  transition-property: border-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+.field__control::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.field__control:is(:hover, .is-hover) {
+  border-color: var(--color-text-muted);
+}
+
+/* Field controls glow on any focus, including the picker buttons inside date and time inputs. */
+.field__control:is(:focus-within, .is-focus) {
+  border-color: var(--color-focus);
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--focus-glow);
+}
+
+textarea.field__control {
+  min-block-size: calc(var(--target-min) * 2);
+  resize: vertical;
+}
+
+.field__control:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.field__control:read-only:not(:disabled, select) {
+  background-color: var(--color-surface-sunken);
+}
+
+/* A read-only control keeps the border width, so its text stays in place, and shows the border only on focus. */
+.field__control:read-only:not(:disabled, select, :focus-within, .is-focus) {
+  border-color: transparent;
+}
+
+/*
+ * The chevron: two diagonal strokes drawn as gradients in a token color, so it follows the theme without a raw color.
+ * Its geometry follows the icon sprite's chevron: a 6 by 6 unit V on the 24 unit grid of an md icon.
+ * Like the collapsible's chevron, an md icon box sits one small step inside the border edge, one small step after the text.
+ */
+select.field__control:not([multiple], [size]:not([size='1'])) {
+  --_field-chevron-color: var(--color-text-muted);
+  --_field-chevron-arm: calc(var(--icon-md) * 7 / 24);
+  --_field-chevron-stroke: calc(var(--icon-md) * var(--icon-stroke) / 24);
+  --_field-chevron-center: calc(var(--space-2) + var(--icon-md) / 2);
+  --_field-chevron-line: transparent calc(50% - var(--_field-chevron-stroke) / 2),
+    var(--_field-chevron-color) 0 calc(50% + var(--_field-chevron-stroke) / 2), transparent 0;
+
+  padding-inline-end: calc(var(--space-2) * 2 + var(--icon-md));
+  background-image:
+    linear-gradient(45deg, var(--_field-chevron-line)),
+    linear-gradient(135deg, var(--_field-chevron-line));
+  background-position:
+    right var(--_field-chevron-center) center,
+    right calc(var(--_field-chevron-center) - var(--_field-chevron-arm)) center;
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: var(--_field-chevron-arm) var(--_field-chevron-arm);
+  appearance: none;
+}
+
+select.field__control:not([multiple], [size]:not([size='1'])):dir(rtl) {
+  background-position:
+    left calc(var(--_field-chevron-center) - var(--_field-chevron-arm)) center,
+    left var(--_field-chevron-center) center;
+}
+
+select.field__control:not([multiple], [size]:not([size='1'])):disabled {
+  --_field-chevron-color: var(--color-text-disabled);
+}
+
+.field__control[aria-invalid='true'] {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-danger);
+}
+
+/* Danger focus: an invalid control glows in the danger color and keeps its inset danger border. */
+.field__control[aria-invalid='true']:is(:focus-within, .is-focus) {
+  box-shadow: var(--focus-glow-danger), inset 0 0 0 var(--border-width) var(--color-danger);
+}
+
+.field:not([aria-busy='true']):has(> .field__status:not([hidden])) > .field__control:not([aria-invalid='true']) {
+  border-color: var(--color-success);
+}
+
+.field__hint,
+.field__counter,
+.field__status,
+.field__error {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* Message lines start and end where the text inside the control does, as the help toggle's icon does. */
+.field > :is(.field__hint, .field__counter, .field__status, .field__error) {
+  padding-inline: var(--_field-text-inset);
+}
+
+/* Pertaining messages directly after standalone controls align their start with the control's text. */
+:is(.button, .link-button, .checkbox, .radio, .switch) + :is(.field__hint, .field__status, .field__error),
+:is(.button, .link-button, .checkbox, .radio, .switch) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  padding-inline-start: var(--_field-text-inset);
+}
+
+.field:has(> :is(.checkbox, .radio)),
+:is(.checkbox, .radio) + :is(.field__hint, .field__status, .field__error),
+:is(.checkbox, .radio) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-1) + var(--icon-md) + var(--space-3));
+}
+
+.field:has(> .switch),
+.switch + :is(.field__hint, .field__status, .field__error),
+.switch + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-1) + var(--space-8) + var(--space-3));
+}
+
+.field:has(> .button),
+.button + :is(.field__hint, .field__status, .field__error),
+.button + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-4) + var(--border-width));
+}
+
+.field:has(> .button:is(.button--quiet, .button--small)),
+.button:is(.button--quiet, .button--small) + :is(.field__hint, .field__status, .field__error),
+.button:is(.button--quiet, .button--small) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-3) + var(--border-width));
+}
+
+.field:has(> .button > .icon:first-child),
+.button:has(> .icon:first-child) + :is(.field__hint, .field__status, .field__error),
+.button:has(> .icon:first-child) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-4) + var(--border-width) + var(--icon-md) + var(--space-2));
+}
+
+.field:has(> .button > .icon--sm:first-child),
+.button:has(> .icon--sm:first-child) + :is(.field__hint, .field__status, .field__error),
+.button:has(> .icon--sm:first-child) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-4) + var(--border-width) + var(--icon-sm) + var(--space-2));
+}
+
+.field:has(> .button:is(.button--quiet, .button--small) > .icon:first-child),
+.button:is(.button--quiet, .button--small):has(> .icon:first-child) + :is(.field__hint, .field__status, .field__error),
+.button:is(.button--quiet, .button--small):has(> .icon:first-child) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-3) + var(--border-width) + var(--icon-md) + var(--space-2));
+}
+
+.field:has(> .button:is(.button--quiet, .button--small) > .icon--sm:first-child),
+.button:is(.button--quiet, .button--small):has(> .icon--sm:first-child) + :is(.field__hint, .field__status, .field__error),
+.button:is(.button--quiet, .button--small):has(> .icon--sm:first-child) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-3) + var(--border-width) + var(--icon-sm) + var(--space-2));
+}
+
+.field:has(> .link-button),
+.link-button + :is(.field__hint, .field__status, .field__error),
+.link-button + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: var(--space-2);
+}
+
+.field:has(> .link-button > .icon:first-child),
+.link-button:has(> .icon:first-child) + :is(.field__hint, .field__status, .field__error),
+.link-button:has(> .icon:first-child) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-2) + var(--icon-md) + var(--space-2));
+}
+
+.field:has(> .link-button > .icon--sm:first-child),
+.link-button:has(> .icon--sm:first-child) + :is(.field__hint, .field__status, .field__error),
+.link-button:has(> .icon--sm:first-child) + :is(.field__hint, .field__status, .field__error) + :is(.field__hint, .field__status, .field__error) {
+  --_field-text-inset: calc(var(--space-2) + var(--icon-sm) + var(--space-2));
+}
+
+/* The hint and the counter share a row, so the hint leaves the gap between them to the column gap. */
+.field > .field__hint:has(~ .field__counter) {
+  padding-inline-end: 0;
+}
+
+.field > .field__hint ~ .field__counter {
+  padding-inline-start: 0;
+}
+
+.field__hint,
+.field__counter {
+  color: var(--color-text-muted);
+}
+
+.field > .field__hint {
+  grid-column: 1;
+}
+
+.field > .field__counter {
+  grid-column: 2;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.field__status,
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.field__status {
+  color: var(--color-success);
+}
+
+.field[aria-busy='true'] > .field__status {
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  color: var(--color-danger);
+}
+
+.field :is(.field__help, .field__status, .field__error)[hidden] {
+  display: none;
+}
+
+.field:has(> .field__control:disabled) > .field__label {
+  color: var(--color-text-disabled);
+}
+
+/* The shared live region that reads field messages aloud; it stays out of view. */
+.field__live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Forced colors drop the inset shadow, so an invalid control thickens its border instead. */
+@media (forced-colors: active) {
+  .field__control[aria-invalid='true'] {
+    border-width: var(--border-width-strong);
+  }
+
+  /* Forced colors drop gradient backgrounds, so a select falls back to the native arrow in system colors. */
+  select.field__control:not([multiple], [size]:not([size='1'])) {
+    appearance: auto;
+  }
+}
