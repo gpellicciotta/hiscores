@@ -9,6 +9,8 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Added the REST request policies: CORS with `Vary: Origin` and a `204` preflight, `426 upgrade-required` with an `Upgrade` header for clients below `min-client-versions`, and the per-address throttle with `429 too-many-requests` and `Retry-After`.
+- Config: Added the `cors-allowed-origins`, `rate-limit-per-minute` (default 120), and `min-client-versions` settings, documented in [devops.md](docs/devops.md) and the REST API Conventions.
 - FrontEnd: Added the Admin Console skeleton at `/admin` on support.webapp with the `neutral` look: sidebar, top bar with the account menu, the six routes, Auth sign-in, sign-out, and an access-denied notice. Its screens are placeholders.
 - FrontEnd: Made the web app service worker leave `/admin` to the network, and let `createApiClient` take a `clientName`, so the Admin Console sends `Client-Version: hiscores.admin/0.1.0`.
 - DevEx: Made `lint`, `test`, `test --slow`, and the bootstrap cover `admin/` as well as `webapp/`, and showed the Admin Console wireframes in the neutral look.

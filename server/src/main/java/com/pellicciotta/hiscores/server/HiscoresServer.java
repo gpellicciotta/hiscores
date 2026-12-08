@@ -31,7 +31,7 @@ public final class HiscoresServer {
       throw new IllegalStateException("Already started");
     }
     JdkHttpServerWebServer server = new JdkHttpServerWebServer(config.port());
-    server.add(new ApiHandler(probe));
+    server.add(new ApiHandler(probe, config));
     if (Files.isDirectory(config.adminDir())) {
       server.add(new WebAppHandler(config.adminDir(), "/admin"));
     }

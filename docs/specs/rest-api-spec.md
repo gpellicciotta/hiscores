@@ -125,7 +125,7 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
   - `401 unauthorized` (missing or invalid credentials).
   - `403 forbidden` (the caller lacks the role).
   - `426 upgrade-required` (the `Client-Version` is below the configured minimum; see below).
-  - `429 too-many-requests` (the per-IP throttle is exceeded).
+  - `429 too-many-requests` (the per-IP throttle is exceeded; see below).
   - `503 unavailable` (the server is starting or stopping).
   - `404 not-found` for a path without a route, and `405 method-not-allowed` with an `Allow` header for a known path called with another method.
   - `500 internal-error` for an unexpected failure; the message never names the cause.
@@ -150,11 +150,20 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 - **Client version:** clients send `Client-Version: {{client-name}}/{{client-version}}`, such as `hiscores.webapp/0.1.0`.
   A client below its minimum in `min-client-versions` gets `426 upgrade-required` with an `Upgrade` header.
   `GET /api`, `GET /api/status`, `GET /api/version`, and `GET /api/changelog` never return `426`.
+  - The `Upgrade` header holds `{{client-name}}/{{minimum-version}}`, such as `hiscores.webapp/0.2.0`.
+  - Versions compare by `major.minor.patch`; a label such as `-pre` is ignored.
+  - A missing or malformed `Client-Version`, or a client without a minimum, passes.
 - **CORS:** the server allows the origins in `CORS_ALLOWED_ORIGINS`, echoes the request origin, and adds `Vary: Origin`.
   - Methods: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`.
   - Request headers: `Authorization`, `Content-Type`, `If-Match`, `Client-Version`, `X-Add-Score-Token`.
-  - Exposed response headers: `ETag`, `Upgrade`.
-  - A preflight `OPTIONS` request needs no credentials and returns `204 No Content`.
+  - Exposed response headers: `ETag`, `Upgrade`, `Retry-After`.
+  - Every API response carries `Vary: Origin`; an origin that is not listed gets no `Access-Control-Allow-Origin`.
+  - A preflight `OPTIONS` request needs no credentials and returns `204 No Content`; responses never allow credentials.
+- **Throttle:** the server counts the requests of each client address in one-minute windows and allows `RATE_LIMIT_PER_MINUTE` of them, 120 by default.
+  A request beyond the limit returns `429 too-many-requests` with a `Retry-After` header holding the seconds until the window ends.
+  - The address is the first `X-Forwarded-For` entry; requests without it share one address.
+  - The throttle counts every request under `/api`, including preflights, and runs before the version check.
+  - Static files are not throttled.
 
 ---
 

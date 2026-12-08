@@ -63,6 +63,37 @@ class ServerConfigTest {
   }
 
   @Test
+  void requestPolicySettingsDefaultToNoOriginsNoMinimumsAnd120RequestsAMinute() {
+    ServerConfig config = ServerConfig.resolve(List.of(), Map.of());
+
+    assertEquals(List.of(), config.corsAllowedOrigins());
+    assertEquals(120, config.rateLimitPerMinute());
+    assertEquals(Map.of(), config.minClientVersions());
+  }
+
+  @Test
+  void requestPolicySettingsParseFromTheEnvironmentAndCommandLine() {
+    Map<String, String> env = Map.of(
+        "HISCORES_CORS_ALLOWED_ORIGINS", "https://a.example, http://localhost:8080",
+        "HISCORES_RATE_LIMIT_PER_MINUTE", "30",
+        "HISCORES_MIN_CLIENT_VERSIONS", "hiscores.webapp=0.2.0,hiscores.admin=0.1.1");
+
+    ServerConfig config = ServerConfig.resolve(List.of("--rate-limit-per-minute", "60"), env);
+
+    assertEquals(List.of("https://a.example", "http://localhost:8080"), config.corsAllowedOrigins());
+    assertEquals(60, config.rateLimitPerMinute());
+    assertEquals(Map.of("hiscores.webapp", "0.2.0", "hiscores.admin", "0.1.1"), config.minClientVersions());
+  }
+
+  @Test
+  void rejectsInvalidRequestPolicySettings() {
+    assertThrows(IllegalArgumentException.class, () -> ServerConfig.resolve(List.of("--rate-limit-per-minute=0"), Map.of()));
+    assertThrows(IllegalArgumentException.class, () -> ServerConfig.resolve(List.of("--rate-limit-per-minute=x"), Map.of()));
+    assertThrows(IllegalArgumentException.class, () -> ServerConfig.resolve(List.of("--min-client-versions=nope"), Map.of()));
+    assertThrows(IllegalArgumentException.class, () -> ServerConfig.resolve(List.of("--min-client-versions=a=x.y"), Map.of()));
+  }
+
+  @Test
   void describeRedactsThePassword() {
     ServerConfig config = ServerConfig.resolve(List.of("--db-password=s3cret"), Map.of());
 

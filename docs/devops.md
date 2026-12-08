@@ -58,14 +58,21 @@ The server resolves each setting from the first source that provides it: a comma
 Empty environment variables count as unset.
 Configuration files are not supported yet.
 
-| Option          | Environment variable   | Default                                  | Description                                                 |
-| :-------------- | :--------------------- | :--------------------------------------- | :---------------------------------------------------------- |
-| `--port`        | `HISCORES_PORT`        | `8080`                                   | TCP port to listen on.                                      |
-| `--db-jdbc-url` | `HISCORES_DB_JDBC_URL` | `jdbc:mariadb://localhost:3306/hiscores` | JDBC URL of the MariaDB database.                           |
-| `--db-user`     | `HISCORES_DB_USER`     | `hiscores`                               | Database user.                                              |
-| `--db-password` | `HISCORES_DB_PASSWORD` | none                                     | Database password; a secret, shown as `***` when listed.    |
-| `--webapp-dir`  | `HISCORES_WEBAPP_DIR`  | `webapp/src`                             | Directory served at `/`, with `index.html` as SPA fallback. |
-| `--admin-dir`   | `HISCORES_ADMIN_DIR`   | `admin`                                  | Directory served at `/admin` when it exists.                |
+| Option                    | Environment variable             | Default                                  | Description                                                                                                       |
+| :------------------------ | :------------------------------- | :--------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| `--port`                  | `HISCORES_PORT`                  | `8080`                                   | TCP port to listen on.                                                                                            |
+| `--db-jdbc-url`           | `HISCORES_DB_JDBC_URL`           | `jdbc:mariadb://localhost:3306/hiscores` | JDBC URL of the MariaDB database.                                                                                 |
+| `--db-user`               | `HISCORES_DB_USER`               | `hiscores`                               | Database user.                                                                                                    |
+| `--db-password`           | `HISCORES_DB_PASSWORD`           | none                                     | Database password; a secret, shown as `***` when listed.                                                          |
+| `--webapp-dir`            | `HISCORES_WEBAPP_DIR`            | `webapp/src`                             | Directory served at `/`, with `index.html` as SPA fallback.                                                       |
+| `--admin-dir`             | `HISCORES_ADMIN_DIR`             | `admin`                                  | Directory served at `/admin` when it exists.                                                                      |
+| `--cors-allowed-origins`  | `HISCORES_CORS_ALLOWED_ORIGINS`  | none                                     | Comma-separated origins allowed to call the API from a browser, such as `https://hiscores.example`.               |
+| `--rate-limit-per-minute` | `HISCORES_RATE_LIMIT_PER_MINUTE` | `120`                                    | Requests per minute and client address before `429 too-many-requests`.                                            |
+| `--min-client-versions`   | `HISCORES_MIN_CLIENT_VERSIONS`   | none                                     | Comma-separated `{{client-name}}={{version}}` minimums, such as `hiscores.webapp=0.2.0`; older clients get `426`. |
+
+The server counts requests per client address from the first `X-Forwarded-For` entry that the proxy in front of the server sets.
+Without that header, all requests share one address, because the HTTP layer does not expose the socket address.
+`cors-allowed-origins` needs the web app origin whenever the web app runs on another origin than the API; the Admin Console shares the API origin and needs none.
 
 Local development secrets come from `.env/hiscores-local.env`, which `server start` passes to the server as `HISCORES_*` variables.
 Production secrets belong in GCP Secret Manager and reach the container as environment variables.

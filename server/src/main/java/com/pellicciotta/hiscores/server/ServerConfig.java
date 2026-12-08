@@ -1,6 +1,7 @@
 package com.pellicciotta.hiscores.server;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,19 +19,48 @@ import java.util.Map;
  * @param dbPassword the database password, or {@code null} when none is set; a secret
  * @param webappDir the directory the web app is served from at {@code /}
  * @param adminDir the directory the Admin Console is served from at {@code /admin}
+ * @param corsAllowedOrigins the origins allowed to call the API from a browser; empty allows none
+ * @param rateLimitPerMinute the requests a client address may make to the API in one minute
+ * @param minClientVersions the minimum {@code Client-Version} per client name; a client below it gets 426
  */
-public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbPassword, Path webappDir, Path adminDir) {
+public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbPassword, Path webappDir, Path adminDir,
+    List<String> corsAllowedOrigins, int rateLimitPerMinute, Map<String, String> minClientVersions) {
   private static final String ENV_PREFIX = "HISCORES_";
+  private static final int DEFAULT_RATE_LIMIT_PER_MINUTE = 120;
 
   /** The setting names in listing order. */
-  static final List<String> NAMES = List.of("port", "db-jdbc-url", "db-user", "db-password", "webapp-dir", "admin-dir");
+  static final List<String> NAMES = List.of("port", "db-jdbc-url", "db-user", "db-password", "webapp-dir", "admin-dir",
+      "cors-allowed-origins", "rate-limit-per-minute", "min-client-versions");
 
   private static final Map<String, String> DEFAULTS = Map.of(
       "port", "8080",
       "db-jdbc-url", "jdbc:mariadb://localhost:3306/hiscores",
       "db-user", "hiscores",
       "webapp-dir", "webapp/src",
-      "admin-dir", "admin");
+      "admin-dir", "admin",
+      "cors-allowed-origins", "",
+      "rate-limit-per-minute", "120",
+      "min-client-versions", "");
+
+  /** Copies the lists and maps, so the record stays immutable. */
+  public ServerConfig {
+    corsAllowedOrigins = List.copyOf(corsAllowedOrigins);
+    minClientVersions = Map.copyOf(minClientVersions);
+  }
+
+  /**
+   * Creates settings with the default request policies: no CORS origins, 120 requests a minute, no minimum versions.
+   *
+   * @param port the TCP port to listen on
+   * @param dbJdbcUrl the JDBC URL of the MariaDB database
+   * @param dbUser the database user
+   * @param dbPassword the database password, or {@code null}
+   * @param webappDir the directory the web app is served from
+   * @param adminDir the directory the Admin Console is served from
+   */
+  public ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbPassword, Path webappDir, Path adminDir) {
+    this(port, dbJdbcUrl, dbUser, dbPassword, webappDir, adminDir, List.of(), DEFAULT_RATE_LIMIT_PER_MINUTE, Map.of());
+  }
 
   /**
    * Resolves the settings.
@@ -57,7 +87,10 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
         values.get("db-user"),
         values.get("db-password"),
         Path.of(values.get("webapp-dir")),
-        Path.of(values.get("admin-dir")));
+        Path.of(values.get("admin-dir")),
+        parseOrigins(values.get("cors-allowed-origins")),
+        parseRateLimit(values.get("rate-limit-per-minute")),
+        parseMinClientVersions(values.get("min-client-versions")));
   }
 
   /**
@@ -82,7 +115,12 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
     text.append("  db-user: ").append(dbUser).append('\n');
     text.append("  db-password: ").append(dbPassword == null ? "<unset>" : "***").append('\n');
     text.append("  webapp-dir: ").append(webappDir.toString().replace('\\', '/')).append('\n');
-    text.append("  admin-dir: ").append(adminDir.toString().replace('\\', '/'));
+    text.append("  admin-dir: ").append(adminDir.toString().replace('\\', '/')).append('\n');
+    text.append("  cors-allowed-origins: ").append(String.join(",", corsAllowedOrigins)).append('\n');
+    text.append("  rate-limit-per-minute: ").append(rateLimitPerMinute).append('\n');
+    text.append("  min-client-versions: ").append(minClientVersions.entrySet().stream()
+        .sorted(Map.Entry.comparingByKey()).map(entry -> entry.getKey() + "=" + entry.getValue())
+        .collect(java.util.stream.Collectors.joining(",")));
     return text.toString();
   }
 
@@ -126,5 +164,48 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
     catch (NumberFormatException e) {
       throw new IllegalArgumentException("invalid port '" + text + "': expected a number from 0 to 65535");
     }
+  }
+
+  private static List<String> parseOrigins(String text) {
+    List<String> origins = new ArrayList<>();
+    for (String part : text.split(",")) {
+      String origin = part.trim();
+      if (!origin.isEmpty()) {
+        origins.add(origin);
+      }
+    }
+    return origins;
+  }
+
+  private static int parseRateLimit(String text) {
+    try {
+      int limit = Integer.parseInt(text);
+      if (limit < 1) {
+        throw new NumberFormatException();
+      }
+      return limit;
+    }
+    catch (NumberFormatException e) {
+      throw new IllegalArgumentException("invalid rate-limit-per-minute '" + text + "': expected a positive number");
+    }
+  }
+
+  private static Map<String, String> parseMinClientVersions(String text) {
+    Map<String, String> minimums = new LinkedHashMap<>();
+    for (String part : text.split(",")) {
+      String entry = part.trim();
+      if (entry.isEmpty()) {
+        continue;
+      }
+      int equals = entry.indexOf('=');
+      String name = equals < 0 ? "" : entry.substring(0, equals).trim();
+      String version = equals < 0 ? "" : entry.substring(equals + 1).trim();
+      if (name.isEmpty() || ClientVersionPolicy.parseVersion(version) == null) {
+        throw new IllegalArgumentException(
+            "invalid min-client-versions entry '" + entry + "': expected {{client-name}}={{major.minor.patch}}");
+      }
+      minimums.put(name, version);
+    }
+    return minimums;
   }
 }
