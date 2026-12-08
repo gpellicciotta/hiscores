@@ -15,6 +15,7 @@ public final class HiscoresServer {
   private final AuthTokenRoutes.Store store;
   private final UserRoutes.Store userStore;
   private final TokenAdminRoutes.Store tokenStore;
+  private final GameRoutes.Store gameStore;
   private final Clock clock;
   private JdkHttpServerWebServer webServer;
 
@@ -31,13 +32,14 @@ public final class HiscoresServer {
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, ConnectionSource source,
       Clock clock) {
-    this(config, probe, gateway, new UserRepository(source), new TokenRepository(source), clock);
+    this(config, probe, gateway, new UserRepository(source), new TokenRepository(source),
+        GameRoutes.Store.of(new GameRepository(source), new NotificationRepository(source)), clock);
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, UserRepository users,
-      TokenRepository tokens, Clock clock) {
+      TokenRepository tokens, GameRoutes.Store games, Clock clock) {
     this(config, probe, gateway, AuthTokenRoutes.Store.of(users, tokens), UserRoutes.Store.of(users, tokens),
-        TokenAdminRoutes.Store.of(tokens), clock);
+        TokenAdminRoutes.Store.of(tokens), games, clock);
   }
 
   /**
@@ -51,17 +53,18 @@ public final class HiscoresServer {
    */
   HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       Clock clock) {
-    this(config, probe, gateway, store, null, null, clock);
+    this(config, probe, gateway, store, null, null, null, clock);
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
-      UserRoutes.Store userStore, TokenAdminRoutes.Store tokenStore, Clock clock) {
+      UserRoutes.Store userStore, TokenAdminRoutes.Store tokenStore, GameRoutes.Store gameStore, Clock clock) {
     this.config = config;
     this.probe = probe;
     this.gateway = gateway;
     this.store = store;
     this.userStore = userStore;
     this.tokenStore = tokenStore;
+    this.gameStore = gameStore;
     this.clock = clock;
   }
 
@@ -85,6 +88,9 @@ public final class HiscoresServer {
     }
     if (tokenStore != null) {
       routeGroups.add(new TokenAdminRoutes(tokenStore, clock)::register);
+    }
+    if (gameStore != null) {
+      routeGroups.add(new GameRoutes(gameStore, clock)::register);
     }
     server.add(new ApiHandler(probe, config, authenticator, routeGroups));
     if (Files.isDirectory(config.adminDir())) {

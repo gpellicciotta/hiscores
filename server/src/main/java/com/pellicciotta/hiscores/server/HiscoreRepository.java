@@ -585,7 +585,7 @@ public final class HiscoreRepository {
   }
 
   /** Deletes the scores ranked beyond the cutoff and returns how many it deleted. */
-  private static int prune(Connection connection, long gameId, int scoreCount) throws SQLException {
+  static int prune(Connection connection, long gameId, int scoreCount) throws SQLException {
     List<Long> excess = new ArrayList<>();
     String select = "SELECT `id` FROM `scores` WHERE `game-id` = ? AND `deletion-time` IS NULL " + ORDER_BY
         + " LIMIT 9223372036854775807 OFFSET ?";

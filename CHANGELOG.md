@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Added `GameRepository` and the game routes `GET` and `POST` of `/api/games`, and `GET`, `PUT`, and `DELETE` of `/api/games/{{game-id}}`: the `revision` as a strong `ETag`, `If-Match` with `412 stale-revision` that returns the current game, `409 duplicate-game-name`, `delete` and `undo-delete` for the recycle bin, a lowered `score-count` that prunes scores, a name-ordered list with `q`, `owner-id`, and paging, and a `game-removed` notification when an admin removes the game of another user.
 - BackEnd: Added the user routes `GET /api/users`, `GET`, `PUT`, and `DELETE` of `/api/users/{{user-id}}`: profile updates, `delete` and `undo-delete` that revoke the other sessions, and a permanent delete that keeps scores of other games with their `player-name` and no `player-id`.
 - BackEnd: Added the admin token routes `GET /api/tokens` and `DELETE /api/tokens/{{token-id}}`, which list session and `add-score` tokens newest first with `current` and `expired`, never a secret or passcode.
 - BackEnd: Added keyset paging with `page`, `page-bookmark`, and `page-size` (default 50, maximum 200) for the users and tokens lists.

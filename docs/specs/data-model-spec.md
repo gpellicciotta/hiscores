@@ -186,6 +186,8 @@ Unread `score-submitted` notifications of the same game merge into one whose `me
 - `restoreScore` ranks the score again by the ordering rules, with the lowest `id` settling remaining ties; it returns `placed = false` and the rank when that rank exceeds `score-count`, and the score stays deleted. A score of a deleted game cannot be restored until the game is.
 - Purging a game also deletes its scores and its `add-score` tokens (those whose `data` holds its `game-id`); other token types are untouched.
 - `RecycleBinPurger` runs `purgeExpired` hourly, deleting games and scores whose `deletion-time` is 30 days old. Purging deleted user accounts is not implemented yet.
+- `GameRepository` creates, finds, pages, updates, soft-deletes, restores, and permanently deletes games; every write locks the row, checks an expected `revision` (`StaleRevisionException`), and increments it.
+  A taken name raises `DuplicateGameNameException`; a lowered `score-count` prunes in the same transaction; a permanent delete removes the scores (by foreign key cascade) and the `add-score` tokens of the game.
 - `UserRepository` creates, finds (by `id`, `email`, or `auth-user-id`), and lists users, changes name and email, and adds a realm once; a taken email or Auth identity raises `DuplicateUserException`.
 - `TokenRepository` creates session tokens and `add-score` tokens with a random 256-bit `secret` (URL-safe Base64) and one-time passcodes of 8 letters and digits in `data`.
   `findActiveBySecret` finds only `session` and `add-score` tokens that have not expired; `consumeOneTimeCode` deletes a valid passcode in one statement, so it works once.

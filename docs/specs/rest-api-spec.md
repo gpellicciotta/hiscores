@@ -144,6 +144,9 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 - **Revisions:** games have an integer `revision` that changes on every write, including a move to the recycle bin and a restore.
   Single-game responses carry it as a strong `ETag`, such as `ETag: "4"`.
   `PUT` on a game accepts an optional `If-Match`; a stale value changes nothing and returns `412 stale-revision` with the current game and its `ETag`.
+  - The error body holds the usual fields and the current [`Game`](#game) as `game`.
+  - `If-Match: *` matches any revision; a quoted value that is not a revision, such as `"abc"` or `W/"4"`, never matches; an unquoted value returns `400 invalid-parameter`.
+  - The check also covers the `delete` and `undo-delete` bodies.
   Accounts follow the ToDo's server and have no revision; scores and tokens are immutable.
 - **Deletion:** games, scores, and accounts are deleted in two steps.
   - A first delete sets `deletion-time`: the item leaves every listing and its owner can restore it from the recycle bin or, for an account, with `undo-delete`.
@@ -355,6 +358,8 @@ Lists games ordered by `name`; public.
 
 **Notes**
 - `q` keeps games whose `name` contains the text, ignoring case.
+- The order compares names exactly (`utf8mb4_bin`), so capitals come before lowercase letters.
+  A bookmark stands for the name of one game; a bookmark of a game that was deleted for good in the meantime returns an empty page.
 - `owner-id` keeps the games of one owner and accepts `me` for a Registered caller.
 - Games in the recycle bin never appear, and neither do games of an account that is permanently deleted.
 
@@ -393,7 +398,7 @@ Creates a game owned by the caller; requires a Registered caller.
 
 **Notes**
 - `name` has 1 to 100 characters and is unique across all games, deleted ones included, comparing exactly (`utf8mb4_bin`).
-- `description` has at most 1000 characters; `score-count` runs from 3 to 1000 and defaults to 25.
+- `description` has at most 1000 characters, and an empty text counts as none; `score-count` is an integer from 3 to 1000 and defaults to 25.
 
 **Errors**
 - `409 duplicate-game-name`
@@ -430,7 +435,8 @@ Content-Type: application/json
 Changes the given fields of a game; requires Owner or Admin.
 
 **Notes**
-- Only the fields in the body change; the same limits as on creation apply.
+- Only the fields in the body change; the same limits as on creation apply, and `"description": null` clears the description.
+- A game in the recycle bin can be edited by its Owner and by Admins.
 - A smaller `score-count` deletes the lowest ranked scores at once; the leaderboard then holds the new top.
 - The owner does not change.
 - To move a game to the recycle bin or back, send one of these bodies instead:
@@ -441,6 +447,7 @@ Changes the given fields of a game; requires Owner or Admin.
   { "undo-delete": true }
   ```
 - A deleted game keeps its scores and tokens; its sharing links stop working until it is restored, since submissions to it return `404 unknown-game`.
+- An admin who moves a game of another user to the recycle bin creates a `game-removed` notification for its owner.
 
 **Errors**
 - `404 unknown-game`
@@ -461,6 +468,7 @@ Deletes a game for good with its scores and add-score tokens, whether or not it 
 
 **Notes**
 - An owner deletes a game for good from the recycle bin; see [Delete a Game from the Recycle Bin](#delete-a-game-from-the-recycle-bin).
+- A game of another user creates a `game-removed` notification for its owner; an admin who deletes their own game creates none.
 
 **Errors**
 - `404 unknown-game`

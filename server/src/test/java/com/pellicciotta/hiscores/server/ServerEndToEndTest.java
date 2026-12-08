@@ -138,7 +138,8 @@ class ServerEndToEndTest {
       assertFalse(route.get("description").getAsString().isBlank());
       assertTrue(route.get("realms").isJsonArray());
     }
-    assertEquals(List.of("/api", "/api/auth-token", "/api/auth-token", "/api/auth-token/callback", "/api/status",
+    assertEquals(List.of("/api", "/api/auth-token", "/api/auth-token", "/api/auth-token/callback", "/api/games",
+        "/api/games", "/api/games/{{game-id}}", "/api/games/{{game-id}}", "/api/games/{{game-id}}", "/api/status",
         "/api/tokens", "/api/tokens/{{token-id}}", "/api/users", "/api/users/{{user-id}}", "/api/users/{{user-id}}",
         "/api/users/{{user-id}}", "/api/version"), patterns);
     assertEquals("GET", routes.get(0).getAsJsonObject().get("method").getAsString());
