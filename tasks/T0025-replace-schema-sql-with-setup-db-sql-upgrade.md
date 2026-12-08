@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 660.9, input: 128, output: 55551, cache_read: 10241618, cache_write: 198887}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T15:28:51Z"
 ---
 # T0025: Replace schema.sql with setup-db.sql, upgrade-db.sql, drop-db.sql, Versions, and an upgrade-repository action, as in Todos and Auth
 
@@ -79,4 +84,7 @@ Size estimate: 25 files, 700 lines; above the typical line because eleven files 
   - Files touched: 26.
   - Lines touched: 936.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
