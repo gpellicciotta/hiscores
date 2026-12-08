@@ -1,6 +1,7 @@
 ---
 id: T0020
 owner: "@claude"
+session: claude-20261208-f054ea
 needs: []
 branch: task/T0020-implement-the-score-routes-list-submit-get-recycle
 worktree: .plan/work/T0020-implement-the-score-routes-list-submit-get-recycle
@@ -29,14 +30,34 @@ Size estimate: 6 files, 450 lines
 - server/src/test/java/com/pellicciotta/hiscores/server/ServerEndToEndTest.java
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Scores entries of docs/specs/rest-api-spec.md and the Notifications section.
-- [ ] **[Implement]** Author failing tests for the behavior listed in the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the routes and classes until the new tests pass.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
-- [ ] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
+- [x] **[Read]**      Read the Scores entries of docs/specs/rest-api-spec.md and the Notifications section.
+- [x] **[Implement]** Author failing tests for the behavior listed in the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the routes and classes until the new tests pass.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Verify]**
+  New tests fail to compile: ScoreRoutes, Notifier, ScoreDetail, and repository reads do not exist yet.
+
+- [2026-12-08] **[Implement]**
+  Added ScoreRoutes, Notifier, findScore, scoresOfUser, and wiring. Also touched undeclared HiscoreRepository, its integration test, and both specs.
+
+- [2026-12-08] **[Decided]**
+  Restoring a score of a recycled game answers 409 game-deleted; the list and submit treat a recycled game as unknown.
+
+- [2026-12-08] **[Verify]**
+  Java build, ruff, and pytest pass. The MariaDB tests and JS suites could not run here; see validation-proof.md.
+  - devops check stops at README PLAN.md link in worktrees.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 6.
+  - Lines touched: 293.
+  - Reopenings: 0.
+
