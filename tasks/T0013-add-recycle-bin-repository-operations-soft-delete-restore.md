@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 353.2, input: 56, output: 30206, cache_read: 2458157, cache_write: 99495}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T10:50:58Z"
 ---
 # T0013: Add recycle bin repository operations: soft delete, restore with re-ranking, purge, and 30-day job.
 
@@ -65,4 +70,7 @@ Size estimate: 4 files, 400 lines
 
 - [2026-12-08] **[Doc]**
   Updated CHANGELOG.md and the data model spec implementation notes.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
