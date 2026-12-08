@@ -10,6 +10,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0031 Add the web app Inbox view at #/inbox to read, discard, and clear notifications.
 - [ ] T0032 Add the web app Help view at #/help with usage help, the version, and the changelog.
 - [ ] T0033 [needs: T0030, T0031, T0032] Add the web app user menu with Account, Recycle bin, Admin Console, and Help, and the notification bell.
+- [ ] T0034 [needs: T0033] Use the support.webapp Hiscores app icons: favicons, logo, install icons, and manifest in the web app and Admin Console.
 
 ## Backlog
 *(Currently no tasks)*
