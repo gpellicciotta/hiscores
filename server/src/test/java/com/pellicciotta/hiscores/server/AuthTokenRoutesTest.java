@@ -156,6 +156,12 @@ class AuthTokenRoutesTest {
       return tokens.removeIf(token -> token.id() == id);
     }
 
+    @Override
+    public long countActiveSessions() {
+      Instant now = clock.instant();
+      return tokens.stream().filter(token -> token.type() == Type.SESSION && !token.isExpiredAt(now)).count();
+    }
+
     private Token add(Type type, long userId, String secret, String data, Instant expiryTime) {
       Instant now = clock.instant();
       Token token = new Token(nextId++, type, userId, secret, data, now, now, expiryTime);

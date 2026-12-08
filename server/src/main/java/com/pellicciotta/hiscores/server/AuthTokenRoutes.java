@@ -140,6 +140,13 @@ public final class AuthTokenRoutes {
     boolean revoke(long id);
 
     /**
+     * Counts the sessions that have not expired.
+     *
+     * @return the number of signed-in sessions
+     */
+    long countActiveSessions();
+
+    /**
      * Creates the store over the database repositories.
      *
      * @param users the user repository
@@ -201,6 +208,11 @@ public final class AuthTokenRoutes {
         @Override
         public boolean revoke(long id) {
           return tokens.revoke(id);
+        }
+
+        @Override
+        public long countActiveSessions() {
+          return tokens.countActiveSessions();
         }
       };
     }

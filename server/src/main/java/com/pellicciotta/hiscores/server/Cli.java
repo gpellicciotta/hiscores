@@ -4,7 +4,6 @@ import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
 
 /** The command line: {@code start}, {@code test-db-connectivity}, {@code version}, and {@code help}. */
 public final class Cli {
@@ -98,18 +97,11 @@ public final class Cli {
     out.println(config.describe());
     HiscoresServer server = new HiscoresServer(config, new JdbcDatabaseProbe(config.dbJdbcUrl(), config.dbUser(), config.dbPassword()));
     server.start();
-    CountDownLatch stopped = new CountDownLatch(1);
-    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-      server.stop();
-      stopped.countDown();
-    }));
+    Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
     out.println("Ready on http://localhost:" + config.port() + "/");
-    try {
-      stopped.await();
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-    }
+    out.println("Shutdown token (header " + StatusRoutes.SHUTDOWN_TOKEN_HEADER + " of DELETE /api/server): "
+        + server.shutdownToken());
+    server.awaitStopped();
     return EXIT_OK;
   }
 }

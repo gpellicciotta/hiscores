@@ -9,6 +9,8 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Added the operations routes: `GET /api/status` in its documented shape with `logged-in-session-count` for admins, `GET /api/changelog` from `CHANGELOG.md`, `DELETE /api/server` with the start-up `X-Shutdown-Token` and `503 server-stopping` while it stops, and `GET /api/logs` over a 1000-entry in-memory buffer with `level`, `q`, and paging that never holds a secret.
+- Config: Added the `environment`, `base-url`, and `changelog-file` settings, documented in [devops.md](docs/devops.md).
 - FrontEnd: Added the web app views Leaderboard (`#/games/{{game-id}}`, with a Show list), score submission with a sharing link (`#/games/{{game-id}}?token={{token}}`) or as the signed-in owner (`#/games/{{game-id}}/add-score`), My games, and My scores with paging, linked the dashboard games to their leaderboards, and added the sidebar and bottom navigation for signed-in users.
 - BackEnd: Added the notification routes under `/api/notifications`: list the caller's notifications newest first, mark one as read, discard one, and discard all, where an unknown or foreign id answers `404 unknown-notification`.
 - BackEnd: Added the recycle bin routes under `/api/recycle-bin`: list the deleted games and scores the caller owns with `purge-time`, delete a game or a score for good (`403`, `404`, `409 not-deleted`), and empty the bin in one transaction with an optional `before`.

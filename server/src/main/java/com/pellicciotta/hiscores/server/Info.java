@@ -7,7 +7,10 @@ package com.pellicciotta.hiscores.server;
 public final class Info {
   /** The product name shown by {@code version} and {@code help}. */
   public static final String NAME = "Hiscores";
+  /** The one-line description that {@code GET /api/status} reports. */
+  public static final String DESCRIPTION = "Top scores across games";
 
+  private static final String UNKNOWN_BUILD_TIME = "unknown";
   private static final String FALLBACK_VERSION = "0.0.0+unknown";
   private static final String FALLBACK_COPYRIGHT = "Copyright (c) Giovanni Pellicciotta";
 
@@ -21,6 +24,28 @@ public final class Info {
   public static String version() {
     String version = Info.class.getPackage().getImplementationVersion();
     return (version == null || version.isBlank()) ? FALLBACK_VERSION : version;
+  }
+
+  /**
+   * Returns when the server was built, taken from the time the jar file was last written.
+   *
+   * @return the UTC time with second precision, or {@code unknown} outside a jar
+   */
+  public static String buildTime() {
+    try {
+      java.security.CodeSource source = Info.class.getProtectionDomain().getCodeSource();
+      if (source != null) {
+        java.nio.file.Path location = java.nio.file.Path.of(source.getLocation().toURI());
+        if (java.nio.file.Files.isRegularFile(location)) {
+          return java.time.Instant.ofEpochSecond(java.nio.file.Files.getLastModifiedTime(location).toInstant()
+              .getEpochSecond()).toString();
+        }
+      }
+    }
+    catch (java.io.IOException | java.net.URISyntaxException | RuntimeException e) {
+      return UNKNOWN_BUILD_TIME;
+    }
+    return UNKNOWN_BUILD_TIME;
   }
 
   /**

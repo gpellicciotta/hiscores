@@ -78,10 +78,10 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
   | :------- | :------------------------- | :------ | :------------------------------------------ |
   | `GET`    | `/api`                     | served  | List every route with its realms.           |
   | `GET`    | `/api/version`             | served  | Return the server version.                  |
-  | `GET`    | `/api/status`              | planned | Return health, uptime, and database status. |
-  | `GET`    | `/api/changelog`           | planned | Return the release notes of the server.     |
-  | `DELETE` | `/api/server`              | planned | Shut the server down gracefully.            |
-  | `GET`    | `/api/logs`                | planned | List recent in-memory log entries.          |
+  | `GET`    | `/api/status`              | served  | Return health, uptime, and database status. |
+  | `GET`    | `/api/changelog`           | served  | Return the release notes of the server.     |
+  | `DELETE` | `/api/server`              | served  | Shut the server down gracefully.            |
+  | `GET`    | `/api/logs`                | served  | List recent in-memory log entries.          |
   | `GET`    | `/api/tokens`              | served  | List every session and add-score token.     |
   | `DELETE` | `/api/tokens/{{token-id}}` | served  | Revoke any token by identifier.             |
 
@@ -938,8 +938,11 @@ Returns the health of the server and its database; public, with extra detail for
 
 **Notes**
 - `status` is `starting`, `running`, `stopping`, or `stopped`; `environment` is `production`, `test`, or `development`.
-- `repository-status` is `connected` or `not connected`; `repository-version` is the installed schema version.
-- `logged-in-session-count` appears for Admin callers only; the Admin Console overview reads it here.
+- `repository-status` is `connected` or `not connected`; `repository-version` is the schema version of this server build, and `null` while not connected.
+- `build-time` is the time the server jar was written, or `unknown` outside a jar.
+- `environment` and `base-url` come from the `environment` and `base-url` settings; `base-url` defaults to `http://localhost:{{port}}/api`.
+- `logged-in-session-count` appears for Admin callers only, counts the sessions that have not expired, and is `null` when the database cannot answer; the Admin Console overview reads it here.
+- The status stays reachable while the server stops, and then reports `stopping`.
 - **[Decided]** The status route serves the Admin Console overview; the spec has no separate `GET /api/server`.
   Rejected: a second route that returns the same object, which clients would have to keep in step.
 - The response never holds secrets, connection strings, or internal host names.
@@ -975,6 +978,8 @@ Returns the releases of the `CHANGELOG.md` that ships with the server, newest fi
 - The response is never paged.
 - `status` is `released` for a heading with `[released: {{date}}]`, `frozen` for one with only a `[{{date}}]` tag, `broken` for one with `[broken]`, and `in-development` for a `-pre` heading without tags.
 - Each bullet splits at its first `: ` into `category` and `text`; a bullet without one has the category `Other`.
+- `date` is the released date, else the frozen date, as `YYYY-MM-DD`, and `null` when the heading has none; `[broken]` wins over every other tag.
+- The server reads the file of the `changelog-file` setting, `CHANGELOG.md` of the working directory by default.
 
 **Errors**
 - `404 no-changelog` (the server has no `CHANGELOG.md`)
@@ -1009,10 +1014,13 @@ Stops the server gracefully after a short delay; requires the Admin role and the
 
 **Notes**
 - The shutdown token travels in a header, since a query string would end up in logs.
-- The server answers `503` to new requests while it stops.
+- The server answers `503 server-stopping` to new requests while it stops, except for `GET /api/status`.
+- The delay between the `202` answer and the stop is 500 milliseconds.
+- The token is random per start, printed once on standard output, and never logged.
 
 **Errors**
-- `401 unauthorized` (the shutdown token is missing or wrong)
+- `401 unauthorized` (no session, or the shutdown token is missing or wrong)
+- `403 forbidden` (the caller is not an Admin)
 
 **Response**
 `202 Accepted`
@@ -1032,8 +1040,13 @@ Lists the recent log entries held in memory, newest first; requires the Admin ro
 **Notes**
 - `level` keeps entries at that severity or worse, in the order `debug`, `info`, `warning`, `error`.
 - `q` keeps entries whose `logger` or `message` contains the text, ignoring case.
+- `id` rises with every entry the buffer receives, so paging bookmarks stay valid while old entries drop out; the buffer holds the latest 1000 entries.
+- The server redacts every registered secret and the value after `Bearer` before it stores an entry.
 - The buffer is fixed in size and old entries drop out; `page=last` returns the oldest entry still held.
 - The server never logs a secret, such as a session token, add-score token, passcode, or shutdown token.
+
+**Errors**
+- `400 invalid-parameter` (`level` is not `debug`, `info`, `warning`, or `error`)
 
 **Response**
 `200 OK`

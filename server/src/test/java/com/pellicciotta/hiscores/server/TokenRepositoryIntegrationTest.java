@@ -111,6 +111,17 @@ class TokenRepositoryIntegrationTest {
   }
 
   @Test
+  void countActiveSessionsCountsOnlySessionsThatHaveNotExpired() {
+    repository.createSession(userId, inOneHour());
+    repository.createSession(userId, null);
+    repository.createSession(userId, anHourAgo());
+    repository.createAddScore(gameId, inOneHour());
+    repository.createOneTimeCode(userId, inOneHour());
+
+    assertEquals(2, repository.countActiveSessions());
+  }
+
+  @Test
   void aTokenWithoutExpiryNeverExpires() {
     Token addScore = repository.createAddScore(gameId, null);
 

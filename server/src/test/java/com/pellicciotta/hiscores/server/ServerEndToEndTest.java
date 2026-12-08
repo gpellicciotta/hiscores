@@ -75,19 +75,62 @@ class ServerEndToEndTest {
     assertEquals(Info.version(), body.get("version").getAsString());
   }
 
+  private HttpResponse<String> send(String method, String path, String authorization, String header, String value)
+      throws Exception {
+    HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+        .method(method, HttpRequest.BodyPublishers.noBody()).header(header, value);
+    if (authorization != null) {
+      builder.header("Authorization", authorization);
+    }
+    return http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+  }
+
+  /** The sessions of the users that an operations server knows. */
+  private record OperationsServer(String adminSession, String hildeSession) { }
+
+  /** Replaces the server with one that knows an admin and a plain user, each with a session. */
+  private OperationsServer startOperationsServer(Path changelog) throws Exception {
+    server.stop();
+    AuthTokenRoutesTest.MutableClock clock = new AuthTokenRoutesTest.MutableClock(Instant.now());
+    AuthTokenRoutesTest.InMemoryStore store = new AuthTokenRoutesTest.InMemoryStore(clock);
+    User admin = store.createUser(1L, "Ada Admin", "ada@example.com", List.of("admin"), "UTC");
+    User hilde = store.createUser(912L, "Hilde Jansen", "hilde@example.com", List.of("owner"), "UTC");
+    String adminSession = store.createSession(admin.id(), clock.instant().plus(Duration.ofDays(30))).secret();
+    String hildeSession = store.createSession(hilde.id(), clock.instant().plus(Duration.ofDays(30))).secret();
+    ServerConfig config = new ServerConfig(port, "jdbc:mariadb://unused/hiscores", "hiscores", null,
+        tempDir.resolve("webapp"), tempDir.resolve("admin")).withChangelogFile(changelog);
+    server = new HiscoresServer(config, () -> DatabaseStatus.UP, new AuthTokenRoutesTest.FakeGateway(), store, clock);
+    server.start();
+    return new OperationsServer(adminSession, hildeSession);
+  }
+
+  private static JsonObject object(HttpResponse<String> response) {
+    return JsonParser.parseString(response.body()).getAsJsonObject();
+  }
+
   @Test
-  void statusEndpointReportsHealthUptimeAndDatabase() throws Exception {
+  void statusEndpointReportsTheDocumentedShapeToAnonymousCallers() throws Exception {
     HttpResponse<String> response = get("/api/status");
 
     assertEquals(200, response.statusCode());
     JsonObject body = JsonParser.parseString(response.body()).getAsJsonObject();
-    assertEquals("ok", body.get("status").getAsString());
-    assertTrue(body.get("uptime-seconds").getAsLong() >= 0);
-    assertEquals("up", body.getAsJsonObject("database").get("status").getAsString());
+    assertEquals("Hiscores", body.get("name").getAsString());
+    assertEquals(Info.version(), body.get("version").getAsString());
+    assertFalse(body.get("build-time").getAsString().isBlank());
+    assertEquals("Top scores across games", body.get("description").getAsString());
+    assertEquals("development", body.get("environment").getAsString());
+    assertEquals("http://localhost:" + port + "/api", body.get("base-url").getAsString());
+    assertEquals("running", body.get("status").getAsString());
+    assertEquals("connected", body.get("repository-status").getAsString());
+    assertEquals(SchemaInstaller.SCHEMA_VERSION, body.get("repository-version").getAsString());
+    assertTrue(body.get("uptime-millis").getAsLong() >= 0);
+    assertFalse(body.get("uptime").getAsString().isBlank());
+    assertTrue(body.getAsJsonObject("min-client-versions").isEmpty());
+    assertFalse(body.has("logged-in-session-count"));
   }
 
   @Test
-  void statusEndpointIsDegradedWhenTheDatabaseIsDown() throws Exception {
+  void statusEndpointIsNotConnectedWhenTheDatabaseIsDown() throws Exception {
     server.stop();
     ServerConfig config = new ServerConfig(port, "jdbc:mariadb://unused/hiscores", "hiscores", null,
         tempDir.resolve("webapp"), tempDir.resolve("admin"));
@@ -96,8 +139,120 @@ class ServerEndToEndTest {
 
     JsonObject body = JsonParser.parseString(get("/api/status").body()).getAsJsonObject();
 
-    assertEquals("degraded", body.get("status").getAsString());
-    assertEquals("down", body.getAsJsonObject("database").get("status").getAsString());
+    assertEquals("running", body.get("status").getAsString());
+    assertEquals("not connected", body.get("repository-status").getAsString());
+    assertTrue(body.get("repository-version").isJsonNull());
+  }
+
+  @Test
+  void statusEndpointShowsTheSessionCountToAdminsOnly() throws Exception {
+    OperationsServer operations = startOperationsServer(null);
+
+    assertFalse(object(send("GET", "/api/status", null)).has("logged-in-session-count"));
+    assertFalse(object(send("GET", "/api/status", "Bearer " + operations.hildeSession)).has("logged-in-session-count"));
+    assertEquals(2, object(send("GET", "/api/status", "Bearer " + operations.adminSession))
+        .get("logged-in-session-count").getAsInt());
+  }
+
+  @Test
+  void changelogEndpointServesTheReleasesOfTheConfiguredFile() throws Exception {
+    Path changelog = Files.writeString(tempDir.resolve("CHANGELOG.md"),
+        "# Versioned Changes\n\n## v0.2.0-pre\n- BackEnd: Added `x`.\n\n## v0.1.0 [released: 2026-11-01]\n- Docs: Wrote docs.\n");
+    startOperationsServer(changelog);
+
+    HttpResponse<String> response = get("/api/changelog");
+
+    assertEquals(200, response.statusCode());
+    JsonArray releases = object(response).getAsJsonArray("releases");
+    assertEquals(2, releases.size());
+    assertEquals("0.2.0-pre", releases.get(0).getAsJsonObject().get("version").getAsString());
+    assertEquals("in-development", releases.get(0).getAsJsonObject().get("status").getAsString());
+    assertEquals("released", releases.get(1).getAsJsonObject().get("status").getAsString());
+    assertEquals("2026-11-01", releases.get(1).getAsJsonObject().get("date").getAsString());
+  }
+
+  @Test
+  void changelogEndpointAnswersNotFoundWithoutAChangelogFile() throws Exception {
+    startOperationsServer(tempDir.resolve("missing.md"));
+
+    HttpResponse<String> response = get("/api/changelog");
+
+    assertEquals(404, response.statusCode());
+    assertEquals("no-changelog", object(response).get("code").getAsString());
+  }
+
+  @Test
+  void logsEndpointListsRecentEntriesNewestFirstForAdminsOnly() throws Exception {
+    OperationsServer operations = startOperationsServer(null);
+    System.getLogger("hiscores.operations-test").log(System.Logger.Level.WARNING, "Score of game 2 ignored");
+    System.getLogger("hiscores.operations-test").log(System.Logger.Level.INFO, "Quiet note");
+
+    assertEquals(401, send("GET", "/api/logs", null).statusCode());
+    assertEquals(403, send("GET", "/api/logs", "Bearer " + operations.hildeSession).statusCode());
+    HttpResponse<String> all = send("GET", "/api/logs", "Bearer " + operations.adminSession);
+    assertEquals(200, all.statusCode(), all.body());
+    JsonArray entries = JsonParser.parseString(all.body()).getAsJsonArray();
+    assertTrue(entries.size() >= 2);
+    JsonObject newest = entries.get(0).getAsJsonObject();
+    assertEquals("Quiet note", newest.get("message").getAsString());
+    assertEquals("info", newest.get("severity").getAsString());
+    assertEquals("hiscores.operations-test", newest.get("logger").getAsString());
+    assertTrue(newest.get("id").getAsLong() > entries.get(1).getAsJsonObject().get("id").getAsLong());
+    assertTrue(newest.get("creation-time").getAsString().endsWith("Z"));
+
+    JsonArray warnings = JsonParser.parseString(
+        send("GET", "/api/logs?level=warning&q=GAME%202", "Bearer " + operations.adminSession).body()).getAsJsonArray();
+    assertEquals(1, warnings.size());
+    assertEquals("warning", warnings.get(0).getAsJsonObject().get("severity").getAsString());
+
+    JsonObject page = object(send("GET", "/api/logs?page=last&page-size=1", "Bearer " + operations.adminSession));
+    assertEquals(1, page.getAsJsonArray("elements").size());
+    assertEquals(400, send("GET", "/api/logs?level=loud", "Bearer " + operations.adminSession).statusCode());
+  }
+
+  @Test
+  void neverWritesTheShutdownTokenOrASessionTokenToTheLogs() throws Exception {
+    OperationsServer operations = startOperationsServer(null);
+    System.getLogger("hiscores.operations-test").log(System.Logger.Level.WARNING,
+        "Rejected " + server.shutdownToken() + " and Bearer " + operations.adminSession);
+
+    String logs = send("GET", "/api/logs", "Bearer " + operations.adminSession).body();
+
+    assertFalse(logs.contains(server.shutdownToken()));
+    assertFalse(logs.contains(operations.adminSession));
+  }
+
+  @Test
+  void shutdownIsRefusedWithoutTheAdminRoleOrTheShutdownToken() throws Exception {
+    OperationsServer operations = startOperationsServer(null);
+    String admin = "Bearer " + operations.adminSession;
+
+    assertEquals(401, send("DELETE", "/api/server", null).statusCode());
+    assertEquals(403, send("DELETE", "/api/server", "Bearer " + operations.hildeSession, "X-Shutdown-Token",
+        server.shutdownToken()).statusCode());
+    HttpResponse<String> missing = send("DELETE", "/api/server", admin);
+    assertEquals(401, missing.statusCode());
+    assertEquals("unauthorized", object(missing).get("code").getAsString());
+    assertEquals(401, send("DELETE", "/api/server", admin, "X-Shutdown-Token", "wrong").statusCode());
+
+    assertEquals("running", object(get("/api/status")).get("status").getAsString());
+  }
+
+  @Test
+  void shutdownWithTheTokenStopsTheServerAfterAShortDelay() throws Exception {
+    OperationsServer operations = startOperationsServer(null);
+    server.shutdownDelay(Duration.ofSeconds(1));
+
+    HttpResponse<String> response = send("DELETE", "/api/server", "Bearer " + operations.adminSession,
+        "X-Shutdown-Token", server.shutdownToken());
+
+    assertEquals(202, response.statusCode(), response.body());
+    assertEquals("stopping", object(response).get("status").getAsString());
+    HttpResponse<String> refused = get("/api/version");
+    assertEquals(503, refused.statusCode());
+    assertEquals("server-stopping", object(refused).get("code").getAsString());
+    assertEquals("stopping", object(get("/api/status")).get("status").getAsString());
+    assertTrue(server.awaitStopped(Duration.ofSeconds(10)));
   }
 
   @Test
@@ -141,16 +296,17 @@ class ServerEndToEndTest {
       assertFalse(route.get("description").getAsString().isBlank());
       assertTrue(route.get("realms").isJsonArray());
     }
-    assertEquals(List.of("/api", "/api/auth-token", "/api/auth-token", "/api/auth-token/callback", "/api/games",
-        "/api/games", "/api/games/{{game-id}}", "/api/games/{{game-id}}", "/api/games/{{game-id}}",
+    assertEquals(List.of("/api", "/api/auth-token", "/api/auth-token", "/api/auth-token/callback", "/api/changelog",
+        "/api/games", "/api/games", "/api/games/{{game-id}}", "/api/games/{{game-id}}", "/api/games/{{game-id}}",
         "/api/games/{{game-id}}/add-score-tokens", "/api/games/{{game-id}}/add-score-tokens",
         "/api/games/{{game-id}}/add-score-tokens", "/api/games/{{game-id}}/add-score-tokens/{{token-id}}",
         "/api/games/{{game-id}}/add-score-tokens/{{token-id}}", "/api/games/{{game-id}}/scores",
         "/api/games/{{game-id}}/scores", "/api/games/{{game-id}}/scores/{{score-id}}",
         "/api/games/{{game-id}}/scores/{{score-id}}", "/api/games/{{game-id}}/scores/{{score-id}}/restore",
-        "/api/notifications", "/api/notifications/clear-all", "/api/notifications/{{notification-id}}",
+        "/api/logs", "/api/notifications", "/api/notifications/clear-all", "/api/notifications/{{notification-id}}",
         "/api/notifications/{{notification-id}}/read", "/api/recycle-bin", "/api/recycle-bin",
-        "/api/recycle-bin/games/{{game-id}}", "/api/recycle-bin/scores/{{score-id}}", "/api/status", "/api/tokens",
+        "/api/recycle-bin/games/{{game-id}}", "/api/recycle-bin/scores/{{score-id}}", "/api/server", "/api/status",
+        "/api/tokens",
         "/api/tokens/{{token-id}}", "/api/users", "/api/users/{{user-id}}", "/api/users/{{user-id}}",
         "/api/users/{{user-id}}", "/api/users/{{user-id}}/scores", "/api/version"), patterns);
     assertEquals("GET", routes.get(0).getAsJsonObject().get("method").getAsString());
@@ -268,10 +424,6 @@ class ServerEndToEndTest {
       builder.header("Authorization", "Bearer " + bearer);
     }
     return http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
-  }
-
-  private static JsonObject object(HttpResponse<String> response) {
-    return JsonParser.parseString(response.body()).getAsJsonObject();
   }
 
   @Test

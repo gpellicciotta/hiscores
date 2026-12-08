@@ -456,6 +456,26 @@ public final class TokenRepository {
   }
 
   /**
+   * Counts the session tokens that have not expired.
+   *
+   * @return the number of signed-in sessions
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public long countActiveSessions() {
+    String sql = "SELECT COUNT(*) FROM `tokens` WHERE `type` = 'session' AND (`expiry-time` IS NULL OR `expiry-time` > ?)";
+    try (Connection connection = source.open(); PreparedStatement statement = connection.prepareStatement(sql)) {
+      statement.setTimestamp(1, now(), utc());
+      try (ResultSet rows = statement.executeQuery()) {
+        rows.next();
+        return rows.getLong(1);
+      }
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  /**
    * Deletes every token whose expiry time has passed.
    *
    * @return the number of tokens deleted

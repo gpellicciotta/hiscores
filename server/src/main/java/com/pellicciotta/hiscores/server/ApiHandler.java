@@ -4,31 +4,25 @@ import com.google.gson.JsonObject;
 import com.pellicciotta.support.http.HttpRequestHandler;
 import com.pellicciotta.support.http.Request;
 import com.pellicciotta.support.http.Response;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Serves the {@code /api} routes through an {@link ApiRouter}: {@code GET /api}, {@code GET /api/version}, and
- * {@code GET /api/status}, plus the route groups it is given. Every other path under {@code /api} answers a JSON error, so the single-page fallback never
+ * Serves the {@code /api} routes through an {@link ApiRouter}: {@code GET /api}, {@code GET /api/version}, the
+ * operations routes of {@link StatusRoutes}, plus the route groups it is given. Every other path under {@code /api} answers a JSON error, so the single-page fallback never
  * answers API calls.
  *
  * <p>Each API request first passes the request policies, in this order: CORS headers, the per-address throttle
  * ({@code 429 too-many-requests} with {@code Retry-After}), the CORS preflight answer, and the client version check
- * ({@code 426 upgrade-required} with {@code Upgrade}).</p>
+ * ({@code 426 upgrade-required} with {@code Upgrade}). While the server stops, every route except
+ * {@code GET /api/status} answers {@code 503 server-stopping}.</p>
  */
 public final class ApiHandler implements HttpRequestHandler {
-  private static final long STATUS_CACHE_MILLIS = 5_000;
-
-  private final DatabaseProbe probe;
+  private final StatusRoutes operations;
   private final CorsPolicy cors;
   private final ClientVersionPolicy clientVersions;
   private final RequestThrottle throttle;
   private final ApiRouter router;
-  private final Instant startTime = Instant.now();
-  private volatile DatabaseStatus cachedStatus;
-  private volatile long cachedAt;
 
   /**
    * Creates the handler with the request policies of the settings.
@@ -37,7 +31,7 @@ public final class ApiHandler implements HttpRequestHandler {
    * @param config the settings that hold the CORS origins, the minimum client versions, and the throttle limit
    */
   public ApiHandler(DatabaseProbe probe, ServerConfig config) {
-    this(probe, config, null, null);
+    this(probe, config, null, List.of());
   }
 
   /**
@@ -50,7 +44,20 @@ public final class ApiHandler implements HttpRequestHandler {
    */
   public ApiHandler(DatabaseProbe probe, ServerConfig config, Authenticator authenticator,
       List<Consumer<ApiRouter>> routeGroups) {
-    this(probe, new CorsPolicy(config.corsAllowedOrigins()), new ClientVersionPolicy(config.minClientVersions()),
+    this(config, StatusRoutes.standalone(probe, config), authenticator, routeGroups);
+  }
+
+  /**
+   * Creates the handler with the request policies of the settings and the given operations routes.
+   *
+   * @param config the settings that hold the CORS origins, the minimum client versions, and the throttle limit
+   * @param operations the status, changelog, shutdown, and log routes
+   * @param authenticator identifies the caller of each request, or {@code null} to treat every caller as anonymous
+   * @param routeGroups register further routes on the router, such as the sign-in, user, and token routes
+   */
+  public ApiHandler(ServerConfig config, StatusRoutes operations, Authenticator authenticator,
+      List<Consumer<ApiRouter>> routeGroups) {
+    this(operations, new CorsPolicy(config.corsAllowedOrigins()), new ClientVersionPolicy(config.minClientVersions()),
         new RequestThrottle(config.rateLimitPerMinute(), System::currentTimeMillis), authenticator, routeGroups);
   }
 
@@ -63,19 +70,20 @@ public final class ApiHandler implements HttpRequestHandler {
    * @param throttle the per-address request limit
    */
   ApiHandler(DatabaseProbe probe, CorsPolicy cors, ClientVersionPolicy clientVersions, RequestThrottle throttle) {
-    this(probe, cors, clientVersions, throttle, null, List.of());
+    this(StatusRoutes.standalone(probe, new ServerConfig(0, "", "", null, java.nio.file.Path.of("."),
+        java.nio.file.Path.of("."))), cors, clientVersions, throttle, null, List.of());
   }
 
-  private ApiHandler(DatabaseProbe probe, CorsPolicy cors, ClientVersionPolicy clientVersions,
+  private ApiHandler(StatusRoutes operations, CorsPolicy cors, ClientVersionPolicy clientVersions,
       RequestThrottle throttle, Authenticator authenticator, List<Consumer<ApiRouter>> routeGroups) {
     this.router = new ApiRouter(authenticator);
-    this.probe = probe;
+    this.operations = operations;
     this.cors = cors;
     this.clientVersions = clientVersions;
     this.throttle = throttle;
     router.register("GET", "/api", "Describe the API", List.of(), this::describe);
     router.register("GET", "/api/version", "Get the server version", List.of(), this::version);
-    router.register("GET", "/api/status", "Get the health, uptime, and database status", List.of(), this::status);
+    operations.register(router);
     routeGroups.forEach(group -> group.accept(router));
   }
 
@@ -95,6 +103,11 @@ public final class ApiHandler implements HttpRequestHandler {
     }
     if (cors.isPreflight(request)) {
       cors.answerPreflight(request, response);
+      return true;
+    }
+    if (operations.state() == StatusRoutes.State.STOPPING && !path.equals("/api/status")) {
+      ApiRouter.writeError(response, new ApiException(503, "server-stopping", "The server is stopping",
+          "Try again when it is back"));
       return true;
     }
     String upgrade = clientVersions.requiredUpgrade(request);
@@ -118,29 +131,5 @@ public final class ApiHandler implements HttpRequestHandler {
     JsonObject body = new JsonObject();
     body.addProperty("version", Info.version());
     ApiRouter.writeJson(response, 200, body);
-  }
-
-  private void status(ApiRequest request, Response response) {
-    DatabaseStatus database = databaseStatus();
-    JsonObject databaseJson = new JsonObject();
-    databaseJson.addProperty("status", database.wireName());
-    JsonObject body = new JsonObject();
-    body.addProperty("status", database == DatabaseStatus.UP ? "ok" : "degraded");
-    body.addProperty("version", Info.version());
-    body.addProperty("uptime-seconds", Duration.between(startTime, Instant.now()).toSeconds());
-    body.add("database", databaseJson);
-    ApiRouter.writeJson(response, 200, body);
-  }
-
-  private DatabaseStatus databaseStatus() {
-    long now = System.currentTimeMillis();
-    DatabaseStatus cached = cachedStatus;
-    if (cached != null && now - cachedAt < STATUS_CACHE_MILLIS) {
-      return cached;
-    }
-    DatabaseStatus fresh = probe.check();
-    cachedStatus = fresh;
-    cachedAt = now;
-    return fresh;
   }
 }

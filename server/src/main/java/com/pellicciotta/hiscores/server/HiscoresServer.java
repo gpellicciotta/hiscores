@@ -3,12 +3,18 @@ package com.pellicciotta.hiscores.server;
 import com.pellicciotta.support.http.JdkHttpServerWebServer;
 import java.nio.file.Files;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /** The running web server: API routes, the Admin Console at {@code /admin}, and the web app at {@code /}. */
 public final class HiscoresServer {
+  private static final System.Logger LOG = System.getLogger("hiscores.server");
+  private static final int LOG_CAPACITY = 1000;
+
   private final ServerConfig config;
   private final DatabaseProbe probe;
   private final AuthGateway gateway;
@@ -23,6 +29,11 @@ public final class HiscoresServer {
   private final Notifier notifier;
   private final Clock clock;
   private JdkHttpServerWebServer webServer;
+  private LogBuffer logs;
+  private StatusRoutes operations;
+  private String shutdownToken;
+  private Duration shutdownDelay = StatusRoutes.DEFAULT_SHUTDOWN_DELAY;
+  private CountDownLatch stopped = new CountDownLatch(0);
 
   /**
    * Creates a server that is not started yet.
@@ -129,6 +140,12 @@ public final class HiscoresServer {
       throw new IllegalStateException("Already started");
     }
     JdkHttpServerWebServer server = new JdkHttpServerWebServer(config.port());
+    logs = new LogBuffer(LOG_CAPACITY);
+    shutdownToken = StatusRoutes.randomToken();
+    logs.addSecret(shutdownToken);
+    logs.install();
+    operations = new StatusRoutes(probe, config, store::countActiveSessions, logs, shutdownToken, this::stop);
+    operations.shutdownDelay(shutdownDelay);
     Authenticator authenticator = new Authenticator(secret -> store.findActiveBySecret(secret).orElse(null),
         id -> store.findUserById(id).orElse(null), clock);
     List<Consumer<ApiRouter>> routeGroups = new ArrayList<>();
@@ -154,20 +171,75 @@ public final class HiscoresServer {
     if (notificationStore != null) {
       routeGroups.add(new NotificationRoutes(notificationStore)::register);
     }
-    server.add(new ApiHandler(probe, config, authenticator, routeGroups));
+    server.add(new ApiHandler(config, operations, authenticator, routeGroups));
     if (Files.isDirectory(config.adminDir())) {
       server.add(new WebAppHandler(config.adminDir(), "/admin"));
     }
     server.add(new WebAppHandler(config.webappDir(), null));
     server.start();
     webServer = server;
+    stopped = new CountDownLatch(1);
+    operations.state(StatusRoutes.State.RUNNING);
+    LOG.log(System.Logger.Level.INFO, "Server started on port " + config.port());
+  }
+
+  /**
+   * Returns the secret that {@code DELETE /api/server} needs in {@code X-Shutdown-Token}. It changes with every start.
+   *
+   * @return the token, or {@code null} before the first start
+   */
+  public synchronized String shutdownToken() {
+    return shutdownToken;
+  }
+
+  /**
+   * Sets the pause between the answer of {@code DELETE /api/server} and the stop; it applies from the next start or
+   * to the running server.
+   *
+   * @param delay the pause
+   */
+  synchronized void shutdownDelay(Duration delay) {
+    shutdownDelay = delay;
+    if (operations != null) {
+      operations.shutdownDelay(delay);
+    }
+  }
+
+  /**
+   * Waits until the server has stopped, by {@link #stop()} or by {@code DELETE /api/server}.
+   *
+   * @param timeout how long to wait
+   * @return whether the server stopped in time; {@code true} when it is not running
+   * @throws InterruptedException when the thread is interrupted while it waits
+   */
+  public boolean awaitStopped(Duration timeout) throws InterruptedException {
+    CountDownLatch latch;
+    synchronized (this) {
+      latch = stopped;
+    }
+    return latch.await(timeout.toMillis(), TimeUnit.MILLISECONDS);
+  }
+
+  /** Waits without a limit until the server has stopped. */
+  public void awaitStopped() {
+    try {
+      awaitStopped(Duration.ofDays(36500));
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 
   /** Stops the server; does nothing when it is not running. */
   public synchronized void stop() {
     if (webServer != null) {
+      operations.state(StatusRoutes.State.STOPPING);
       webServer.shutDown();
       webServer = null;
+      operations.state(StatusRoutes.State.STOPPED);
+      LOG.log(System.Logger.Level.INFO, "Server stopped");
+      logs.uninstall();
+      stopped.countDown();
     }
   }
 }

@@ -72,6 +72,9 @@ Configuration files are not supported yet.
 | `--auth-base-url`         | `HISCORES_AUTH_BASE_URL`         | `https://auth.pellicciotta.com`          | Origin of Auth, which validates the authorization codes of sign-in.                                               |
 | `--auth-app-name`         | `HISCORES_AUTH_APP_NAME`         | `hiscores`                               | Name of this application in Auth.                                                                                 |
 | `--auth-app-secret`       | `HISCORES_AUTH_APP_SECRET`       | none                                     | Secret of this application in Auth; a secret, shown as `***` when listed. Sign-in fails with `403` without it.    |
+| `--environment`           | `HISCORES_ENVIRONMENT`           | `development`                            | `production`, `test`, or `development`, as `GET /api/status` reports it.                                          |
+| `--base-url`              | `HISCORES_BASE_URL`              | `http://localhost:{{port}}/api`          | Public URL of the API, as `GET /api/status` reports it.                                                           |
+| `--changelog-file`        | `HISCORES_CHANGELOG_FILE`        | `CHANGELOG.md`                           | Changelog that `GET /api/changelog` serves; the distribution ships it at its root.                                |
 
 The server counts requests per client address from the first `X-Forwarded-For` entry that the proxy in front of the server sets.
 Without that header, all requests share one address, because the HTTP layer does not expose the socket address.
@@ -79,6 +82,9 @@ Without that header, all requests share one address, because the HTTP layer does
 
 Local development secrets come from `.env/hiscores-local.env`, which `server start` passes to the server as `HISCORES_*` variables.
 Production secrets belong in GCP Secret Manager and reach the container as environment variables.
+
+`start` prints a random shutdown token once, and `DELETE /api/server` needs it in the `X-Shutdown-Token` header next to an Admin session.
+The token changes with every start, and the server never writes it to the log.
 
 Server actions: `start`, `test-db-connectivity`, `version`, and `help`; run `server/build/install/hiscores/bin/hiscores help` after `gradlew :server:installDist`.
 Exit codes: `0` success, `1` operational error, `2` invalid arguments.

@@ -25,19 +25,26 @@ import java.util.Map;
  * @param authBaseUrl the origin of Auth, the sign-in service
  * @param authAppName the name of this application in Auth
  * @param authAppSecret the secret of this application in Auth, or {@code null} when none is set; a secret
+ * @param environment {@code production}, {@code test}, or {@code development}, as {@code GET /api/status} reports it
+ * @param baseUrl the public URL of the API, as {@code GET /api/status} reports it
+ * @param changelogFile the {@code CHANGELOG.md} that {@code GET /api/changelog} serves
  */
 public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbPassword, Path webappDir, Path adminDir,
     List<String> corsAllowedOrigins, int rateLimitPerMinute, Map<String, String> minClientVersions,
-    String authBaseUrl, String authAppName, String authAppSecret) {
+    String authBaseUrl, String authAppName, String authAppSecret, String environment, String baseUrl,
+    Path changelogFile) {
   private static final String ENV_PREFIX = "HISCORES_";
   private static final int DEFAULT_RATE_LIMIT_PER_MINUTE = 120;
   private static final String DEFAULT_AUTH_BASE_URL = "https://auth.pellicciotta.com";
   private static final String DEFAULT_AUTH_APP_NAME = "hiscores";
+  private static final String DEFAULT_ENVIRONMENT = "development";
+  private static final Path DEFAULT_CHANGELOG_FILE = Path.of("CHANGELOG.md");
+  private static final List<String> ENVIRONMENTS = List.of("production", "test", "development");
 
   /** The setting names in listing order. */
   static final List<String> NAMES = List.of("port", "db-jdbc-url", "db-user", "db-password", "webapp-dir", "admin-dir",
       "cors-allowed-origins", "rate-limit-per-minute", "min-client-versions", "auth-base-url", "auth-app-name",
-      "auth-app-secret");
+      "auth-app-secret", "environment", "base-url", "changelog-file");
 
   private static final Map<String, String> DEFAULTS = Map.ofEntries(
       Map.entry("port", "8080"),
@@ -49,12 +56,58 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
       Map.entry("rate-limit-per-minute", "120"),
       Map.entry("min-client-versions", ""),
       Map.entry("auth-base-url", DEFAULT_AUTH_BASE_URL),
-      Map.entry("auth-app-name", DEFAULT_AUTH_APP_NAME));
+      Map.entry("auth-app-name", DEFAULT_AUTH_APP_NAME),
+      Map.entry("environment", DEFAULT_ENVIRONMENT),
+      Map.entry("changelog-file", "CHANGELOG.md"));
 
   /** Copies the lists and maps, so the record stays immutable. */
   public ServerConfig {
     corsAllowedOrigins = List.copyOf(corsAllowedOrigins);
     minClientVersions = Map.copyOf(minClientVersions);
+    if (!ENVIRONMENTS.contains(environment)) {
+      throw new IllegalArgumentException("invalid environment '" + environment + "': expected production, test, or development");
+    }
+    if (baseUrl == null || baseUrl.isBlank()) {
+      baseUrl = "http://localhost:" + port + "/api";
+    }
+    if (changelogFile == null) {
+      changelogFile = DEFAULT_CHANGELOG_FILE;
+    }
+  }
+
+  /**
+   * Creates settings with the default status details: the {@code development} environment, a base URL on localhost,
+   * and the {@code CHANGELOG.md} of the working directory.
+   *
+   * @param port the TCP port to listen on
+   * @param dbJdbcUrl the JDBC URL of the MariaDB database
+   * @param dbUser the database user
+   * @param dbPassword the database password, or {@code null}
+   * @param webappDir the directory the web app is served from
+   * @param adminDir the directory the Admin Console is served from
+   * @param corsAllowedOrigins the origins allowed to call the API from a browser
+   * @param rateLimitPerMinute the requests a client address may make to the API in one minute
+   * @param minClientVersions the minimum {@code Client-Version} per client name
+   * @param authBaseUrl the origin of Auth
+   * @param authAppName the name of this application in Auth
+   * @param authAppSecret the secret of this application in Auth, or {@code null}
+   */
+  public ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbPassword, Path webappDir, Path adminDir,
+      List<String> corsAllowedOrigins, int rateLimitPerMinute, Map<String, String> minClientVersions,
+      String authBaseUrl, String authAppName, String authAppSecret) {
+    this(port, dbJdbcUrl, dbUser, dbPassword, webappDir, adminDir, corsAllowedOrigins, rateLimitPerMinute,
+        minClientVersions, authBaseUrl, authAppName, authAppSecret, DEFAULT_ENVIRONMENT, null, null);
+  }
+
+  /**
+   * Returns a copy of the settings that serves another changelog.
+   *
+   * @param file the {@code CHANGELOG.md} to serve, or {@code null} for the one of the working directory
+   * @return the copy
+   */
+  public ServerConfig withChangelogFile(Path file) {
+    return new ServerConfig(port, dbJdbcUrl, dbUser, dbPassword, webappDir, adminDir, corsAllowedOrigins,
+        rateLimitPerMinute, minClientVersions, authBaseUrl, authAppName, authAppSecret, environment, baseUrl, file);
   }
 
   /**
@@ -122,7 +175,10 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
         parseMinClientVersions(values.get("min-client-versions")),
         values.get("auth-base-url"),
         values.get("auth-app-name"),
-        values.get("auth-app-secret"));
+        values.get("auth-app-secret"),
+        values.get("environment"),
+        values.get("base-url"),
+        Path.of(values.get("changelog-file")));
   }
 
   /**
@@ -155,7 +211,10 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
         .collect(java.util.stream.Collectors.joining(","))).append('\n');
     text.append("  auth-base-url: ").append(authBaseUrl).append('\n');
     text.append("  auth-app-name: ").append(authAppName).append('\n');
-    text.append("  auth-app-secret: ").append(authAppSecret == null ? "<unset>" : "***");
+    text.append("  auth-app-secret: ").append(authAppSecret == null ? "<unset>" : "***").append('\n');
+    text.append("  environment: ").append(environment).append('\n');
+    text.append("  base-url: ").append(baseUrl).append('\n');
+    text.append("  changelog-file: ").append(changelogFile.toString().replace('\\', '/'));
     return text.toString();
   }
 
