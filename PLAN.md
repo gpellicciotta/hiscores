@@ -3,8 +3,8 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [x] T0024 Add the 30-day account purge and the two account-deletion reminder notifications.
-- [~] T0008 [owner: @claude] Cut the v0.1.0 release and deploy Hiscores to production on GCP.
-- [ ] T0026 Fix TokenRepositoryIntegrationTest.countActiveSessions, which fails on a fresh database because other tests of its class leave sessions.
+- [!] T0008 [reason: needs review: operator approval required to cut v0.1.0 from main (tag push) and deploy to GCP production] [owner: @claude] Cut the v0.1.0 release and deploy Hiscores to production on GCP.
+- [~] T0026 [owner: @claude] Fix TokenRepositoryIntegrationTest.countActiveSessions, which fails on a fresh database because other tests of its class leave sessions.
 - [-] T0009 [reason: Duplicate of completed T0002; T0011, T0012, and T0013 cover the remaining schema and repository changes.] Create the MariaDB schema, migrations, and repository layer from the data model specification.
 - [x] T0025 Replace schema.sql with setup-db.sql, upgrade-db.sql, drop-db.sql, Versions, and an upgrade-repository action, as in Todos and Auth.
 - [x] T0013 Add recycle bin repository operations: soft delete, restore with re-ranking, purge, and 30-day job.

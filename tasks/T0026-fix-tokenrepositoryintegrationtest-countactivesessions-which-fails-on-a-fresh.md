@@ -1,11 +1,11 @@
 ---
 id: T0026
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0026-fix-tokenrepositoryintegrationtest-countactivesessions-which-fails-on-a-fresh
+worktree: .plan/work/T0026-fix-tokenrepositoryintegrationtest-countactivesessions-which-fails-on-a-fresh
+status: active
+started_at: "2026-12-08T16:01:04Z"
 ended_at: —
 review: agent
 preview: none
