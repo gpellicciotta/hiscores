@@ -5,17 +5,22 @@ session: claude-20261208-fde36e
 needs: []
 branch: task/T0011-rename-hiscore-count-to-score-count-and-add
 worktree: .plan/work/T0011-rename-hiscore-count-to-score-count-and-add
-status: active
+status: completed
 started_at: "2026-12-08T10:34:03Z"
-ended_at: —
+ended_at: "2026-12-08T10:44:27Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 500.3, input: 64, output: 12561, cache_read: 1836517, cache_write: 55875}
-review_status: pending
+  review: {turns: 1, duration_s: 62.3, input: 14, output: 3222, cache_read: 272509, cache_write: 32562}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T10:43:07Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-1d9d64
+work_duration: 623.3
+completion-commit: d6eab885583a8596930009a2acbb2c798571ff70
 ---
 # T0011: Rename hiscore-count to score-count and add a revision column to games.
 
@@ -39,7 +44,7 @@ Size estimate: 5 files, 80 lines
 - [x] **[Implement]** Rename the column, constraint, and Java names; add the `revision` column of games to the schema.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md and the schema version note in the data model specification.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -65,4 +70,11 @@ Size estimate: 5 files, 80 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets both goals.
+  - Findings: [review-findings-1.md](T0011-rename-hiscore-count-to-score-count-and-add/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 

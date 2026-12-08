@@ -2,9 +2,9 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0013 [needs: T0011] Add recycle bin repository operations: soft delete, restore with re-ranking, purge, and 30-day job.
-- [ ] T0012 [needs: T0011] Add the notifications table and repository with merging and the 100-per-user cap.
-- [~] T0011 [owner: @claude] Rename hiscore-count to score-count and add a revision column to games.
+- [ ] T0013 Add recycle bin repository operations: soft delete, restore with re-ranking, purge, and 30-day job.
+- [ ] T0012 Add the notifications table and repository with merging and the 100-per-user cap.
+- [x] T0011 Rename hiscore-count to score-count and add a revision column to games.
 - [x] T0001 Bootstrap server Gradle project, MariaDB devops scripts, and support.webapp SPA skeleton.
 - [x] T0002 Implement MariaDB schema and HiscoreRepository with score ranking and cutoff pruning.
 - [ ] T0003 Add the REST routing core: router, JSON error bodies with codes, and the GET /api route index.
@@ -18,7 +18,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0015 [needs: T0003] Add user and token repositories with Bearer authentication, caller roles, and the me placeholder.
 - [ ] T0016 [needs: T0015, T0014] Implement the sign-in routes /api/auth-token callback, POST, and DELETE with auth-client-java.
 - [ ] T0017 [needs: T0015] Implement the users routes and the admin token routes under /api/users and /api/tokens.
-- [ ] T0018 [needs: T0015, T0011, T0013, T0012] Implement the games repository and the games routes with ETag, If-Match, and soft deletion.
+- [ ] T0018 [needs: T0015, T0013, T0012] Implement the games repository and the games routes with ETag, If-Match, and soft deletion.
 - [ ] T0019 [needs: T0018] Implement the add-score token routes under /api/games/{game-id}/add-score-tokens.
 - [ ] T0020 [needs: T0019, T0012, T0013] Implement the score routes: list, submit, get, recycle, restore, and the scores of a user.
 - [ ] T0021 [needs: T0020] Implement the recycle bin routes under /api/recycle-bin.
