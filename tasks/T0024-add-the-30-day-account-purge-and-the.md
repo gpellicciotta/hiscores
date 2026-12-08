@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 673.6, input: 92, output: 39364, cache_read: 5028895, cache_write: 127458}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T15:55:43Z"
 ---
 # T0024: Add the 30-day account purge and the two account-deletion reminder notifications
 
@@ -52,4 +57,7 @@ Size estimate: 4 files, 300 lines
 
 - [2026-12-08] **[Doc]**
   Updated CHANGELOG.md and the Implementation Notes of docs/specs/data-model-spec.md.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
