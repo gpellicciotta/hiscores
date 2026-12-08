@@ -8,7 +8,7 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v0.1.0-pre
+## v0.1.0 [released: 2026-12-08]
 - DevOps: Fixed `devops.py gcp-setup --credentials`, whose `gcloud sql users create --prompt-for-password` failed because only `set-password` has that flag: it now creates the user and then sets the password at a hidden prompt, and treats every wording of an existing resource, including Cloud SQL's `database exists`, as already set up.
 - Config: Renamed the relying-party name that the web app and the production deploy send to Auth from `hiscore` to `hiscores`, so it matches the project name, the server default, and the Auth registration `Hiscores`.
 - DevEx: Fixed `TokenRepositoryIntegrationTest.countActiveSessions`, which failed on a database holding sessions left by other tests of its class, by asserting the increase in the count instead of an absolute count.
