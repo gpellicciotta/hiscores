@@ -76,7 +76,7 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
   | Method   | Path                       | State   | Does                                        |
   | :------- | :------------------------- | :------ | :------------------------------------------ |
-  | `GET`    | `/api`                     | planned | List every route with its realms.           |
+  | `GET`    | `/api`                     | served  | List every route with its realms.           |
   | `GET`    | `/api/version`             | served  | Return the server version.                  |
   | `GET`    | `/api/status`              | planned | Return health, uptime, and database status. |
   | `GET`    | `/api/changelog`           | planned | Return the release notes of the server.     |
@@ -127,6 +127,8 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
   - `426 upgrade-required` (the `Client-Version` is below the configured minimum; see below).
   - `429 too-many-requests` (the per-IP throttle is exceeded).
   - `503 unavailable` (the server is starting or stopping).
+  - `404 not-found` for a path without a route, and `405 method-not-allowed` with an `Allow` header for a known path called with another method.
+  - `500 internal-error` for an unexpected failure; the message never names the cause.
 - **Paging:** collections that can grow without bound accept `page`, `page-bookmark`, and `page-size`.
   - Without `page`, the response is a JSON array of every matching element.
   - With `page` (`first`, `next`, `prev`, `last`), the response is a [`Page`](#page) envelope.

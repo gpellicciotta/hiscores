@@ -1,8 +1,11 @@
 package com.pellicciotta.hiscores.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -13,6 +16,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -93,7 +98,44 @@ class ServerEndToEndTest {
     HttpResponse<String> response = get("/api/nope");
 
     assertEquals(404, response.statusCode());
-    assertEquals("not-found", JsonParser.parseString(response.body()).getAsJsonObject().get("error").getAsString());
+    assertTrue(response.headers().firstValue("Content-Type").orElse("").startsWith("application/json"));
+    JsonObject body = JsonParser.parseString(response.body()).getAsJsonObject();
+    assertEquals("error", body.get("status").getAsString());
+    assertEquals("not-found", body.get("code").getAsString());
+  }
+
+  @Test
+  void aWrongMethodReturnsJsonMethodNotAllowedWithAnAllowHeader() throws Exception {
+    HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/version"))
+        .POST(HttpRequest.BodyPublishers.noBody()).build();
+
+    HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+
+    assertEquals(405, response.statusCode());
+    assertEquals("GET", response.headers().firstValue("Allow").orElse(""));
+    JsonObject body = JsonParser.parseString(response.body()).getAsJsonObject();
+    assertEquals("error", body.get("status").getAsString());
+    assertEquals("method-not-allowed", body.get("code").getAsString());
+  }
+
+  @Test
+  void apiIndexListsTheVersionAndEveryRouteSortedByUriPattern() throws Exception {
+    HttpResponse<String> response = get("/api");
+
+    assertEquals(200, response.statusCode());
+    assertTrue(response.headers().firstValue("Content-Type").orElse("").startsWith("application/json"));
+    JsonObject body = JsonParser.parseString(response.body()).getAsJsonObject();
+    assertEquals(Info.version(), body.get("version").getAsString());
+    JsonArray routes = body.getAsJsonArray("api-end-points");
+    List<String> patterns = new ArrayList<>();
+    for (JsonElement element : routes) {
+      JsonObject route = element.getAsJsonObject();
+      patterns.add(route.get("uri-pattern").getAsString());
+      assertFalse(route.get("description").getAsString().isBlank());
+      assertTrue(route.get("realms").isJsonArray());
+    }
+    assertEquals(List.of("/api", "/api/status", "/api/version"), patterns);
+    assertEquals("GET", routes.get(0).getAsJsonObject().get("method").getAsString());
   }
 
   @Test
