@@ -11,6 +11,7 @@ import { showAccount } from './views/account.js';
 import { showAuthCallback } from './views/auth-callback.js';
 import { showSignedInScore, showTokenScore } from './views/add-score.js';
 import { showEditGame, showNewGame } from './views/game-editor.js';
+import { showHelp } from './views/help.js';
 import { showDashboard } from './views/dashboard.js';
 import { showInbox } from './views/inbox.js';
 import { showLeaderboard } from './views/leaderboard.js';
@@ -38,6 +39,7 @@ const ROUTES = [
     { pattern: '/account', show: showAccount },
     { pattern: '/bin', show: showRecycleBin },
     { pattern: '/inbox', show: showInbox },
+    { pattern: '/help', show: showHelp },
     { pattern: '/auth-callback', show: showAuthCallback }
 ];
 

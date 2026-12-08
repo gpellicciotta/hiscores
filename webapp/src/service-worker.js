@@ -11,7 +11,7 @@
  * tests/unit/precache.test.js fails when a file under src/, outside src/demo/ and src/vendor/, is missing here.
  */
 
-const VERSION = '9';
+const VERSION = '10';
 const PREFIX = 'hiscores-shell-';
 const CACHE = `${PREFIX}${VERSION}`;
 const LOOK = 'bright';
@@ -41,6 +41,7 @@ const PRECACHE = [
     'js/views/common.js',
     'js/views/dashboard.js',
     'js/views/game-editor.js',
+    'js/views/help.js',
     'js/views/inbox.js',
     'js/views/leaderboard.js',
     'js/views/my-games.js',

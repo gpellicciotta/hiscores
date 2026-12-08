@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.2-pre
+- FrontEnd: Added the web app Help view at `#/help` with usage guides, FAQ, version info, and per-release changelog cards.
 - FrontEnd: Added the web app Inbox at `#/inbox` on the design system inbox pattern: each notification is a card with a gap between cards, showing its title, message, relative time, and an Unread mark; Open marks it read with `POST /api/notifications/{{notification-id}}/read` and follows its `action-url`, Mark read, Discard, and bulk selection act on cards, and Clear all sits in a Danger zone behind a confirmation; `notifications.js` exports the unread count helpers for the bell of the shell.
 - FrontEnd: Added the web app Recycle bin at `#/bin`, linked from the account menu: it lists deleted games and scores with their deletion and purge days and a type filter, restores a game with `undo-delete` and a score with its restore route (a score that no longer places stays and shows a toast), deletes one entry for good after an inline confirmation, and empties the bin from a Danger zone after a dialog.
 - FrontEnd: Added the web app sharing token manager at `#/games/{{game-id}}/tokens` for owners and administrators: it lists the add-score tokens newest first with their sharing links `#/games/{{game-id}}?token={{token}}` and a Copy link button that returns the focus and confirms in a toast, creates a token with an optional expiry time, revokes one after an inline confirmation, and revokes all in a Danger zone; the game editor and My games link to it.
