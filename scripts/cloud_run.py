@@ -75,7 +75,7 @@ def environment_variables() -> dict[str, str]:
         "HISCORES_ENVIRONMENT": "production",
         "HISCORES_BASE_URL": f"{SERVICE_URL}/api",
         "HISCORES_AUTH_BASE_URL": "https://auth.pellicciotta.com",
-        "HISCORES_AUTH_APP_NAME": "hiscore",
+        "HISCORES_AUTH_APP_NAME": "hiscores",
         "HISCORES_DB_USER": DATABASE_USER,
         "HISCORES_DB_JDBC_URL": f"jdbc:mariadb://localhost/{DATABASE}?localSocket=/cloudsql/{CLOUD_SQL_INSTANCE}",
         "JAVA_TOOL_OPTIONS": "-Xmx256M",
@@ -514,18 +514,33 @@ def build_setup_steps(
         ),
     ]
     if credentials:
+        instance = f"--instance={CLOUD_SQL_INSTANCE.split(':')[-1]}"
         steps.append(
             step(
-                "create the database user (prompts for its password)",
+                "create the database user",
                 gcloud,
                 "sql",
                 "users",
                 "create",
                 DATABASE_USER,
-                f"--instance={CLOUD_SQL_INSTANCE.split(':')[-1]}",
+                instance,
+                "--host=%",
+                f"--project={project}",
+            )
+        )
+        steps.append(
+            step(
+                "set the database user's password (prompts for it)",
+                gcloud,
+                "sql",
+                "users",
+                "set-password",
+                DATABASE_USER,
+                instance,
                 "--host=%",
                 "--prompt-for-password",
                 f"--project={project}",
+                tolerated=None,
                 interactive=True,
             )
         )
@@ -548,6 +563,11 @@ def build_setup_steps(
 
 
 Runner = Callable[..., tuple[int, str]]
+
+
+def _squash(text: str) -> str:
+    """Lowercase `text` and keep only letters and digits, so `ALREADY_EXISTS` matches `already exists`."""
+    return "".join(ch for ch in text.lower() if ch.isalnum())
 
 
 def run_command_with_input(argv: Sequence[str], input_text: str | None = None) -> tuple[int, str]:
@@ -593,7 +613,7 @@ def run_setup(
             code, output = runner(step.command, input_text=secret)
         if code == 0:
             continue
-        if step.tolerated and step.tolerated in output:
+        if step.tolerated and _squash(step.tolerated) in _squash(output):
             logger.info(f"Already set up: {step.name}")
             continue
         logger.error(f"Setup step failed: {step.name}\n{output}")

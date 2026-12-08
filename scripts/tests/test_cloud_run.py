@@ -42,7 +42,7 @@ def test_environment_variables_configure_production_without_any_secret():
 
     assert env["HISCORES_ENVIRONMENT"] == "production"
     assert env["HISCORES_BASE_URL"] == "https://hiscores.pellicciotta.com/api"
-    assert env["HISCORES_AUTH_APP_NAME"] == "hiscore"
+    assert env["HISCORES_AUTH_APP_NAME"] == "hiscores"
     assert env["HISCORES_DB_USER"] == "hiscores"
     assert env["HISCORES_DB_JDBC_URL"] == (
         "jdbc:mariadb://localhost/hiscores?localSocket=/cloudsql/pellicciotta-apps:europe-west1:db-1"
@@ -209,7 +209,11 @@ def test_setup_never_puts_a_password_on_a_command_line():
     commands = [" ".join(step.command) for step in steps]
 
     assert not any("--password=" in command for command in commands)
-    assert any("sql users create hiscores" in command and "--prompt-for-password" in command for command in commands)
+    assert any("sql users create hiscores" in command and "--prompt-for-password" not in command for command in commands)
+    assert any("sql users set-password hiscores" in command and "--prompt-for-password" in command for command in commands)
+    assert commands.index(next(c for c in commands if "sql users create" in c)) < commands.index(
+        next(c for c in commands if "sql users set-password" in c)
+    )
     versions = [step for step in steps if "versions" in step.command]
     assert len(versions) == len(cloud_run.secret_bindings())
     assert all("--data-file=-" in step.command and step.secret_prompt for step in versions)
@@ -269,6 +273,33 @@ def test_run_setup_stops_at_a_real_failure():
 
     assert ok is False
     assert len(calls) == 1
+
+
+def test_run_setup_accepts_every_wording_of_an_existing_database_user():
+    for wording in ("HTTPError 409: The Cloud SQL user already exists.", "reason: alreadyExists", "ALREADY_EXISTS"):
+        calls = []
+
+        def runner(argv, input_text=None):
+            calls.append(list(argv))
+            return (1, f"ERROR: {wording}") if "create" in argv else (0, "")
+
+        ok = cloud_run.run_setup(
+            cloud_run.build_setup_steps(GCLOUD, credentials=True),
+            runner=runner,
+            prompt=lambda text: "s3cret",
+            logger=Logger(),
+            interactive_runner=lambda argv: (0, ""),
+        )
+
+        assert ok is True, wording
+
+
+def test_setting_the_database_password_is_interactive_and_never_tolerated():
+    steps = cloud_run.build_setup_steps(GCLOUD, credentials=True)
+    step = next(step for step in steps if "set-password" in step.command)
+
+    assert step.interactive is True
+    assert step.tolerated is None
 
 
 def test_setup_dry_run_lists_every_command_without_running_one():

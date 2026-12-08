@@ -131,7 +131,7 @@ python scripts/devops.py release --yes
 ---
 
 ## Web App Sign-In
-The SPA signs users in through [Auth](https://auth.pellicciotta.com) with the relying-party name `hiscore`:
+The SPA signs users in through [Auth](https://auth.pellicciotta.com) with the relying-party name `hiscores`:
 1. **Start:** the Sign in button saves a random `state` and the current route in `sessionStorage` and sends the browser to `https://auth.pellicciotta.com/sign-in` with `app-name`, `app-redirect-url`, and `app-state`.
 2. **Return:** Auth redirects to `{{app-origin}}/#/auth-callback?authorization-code={{code}}&state={{state}}`.
    The SPA removes the code from the address at once and refuses a `state` that differs from the saved one.
@@ -144,7 +144,7 @@ The Playwright tests in [auth.spec.js](../webapp/tests/e2e/auth.spec.js) replace
 ---
 
 ## Admin Console Sign-In
-The Admin Console signs in through the same [Auth](https://auth.pellicciotta.com) flow as the web app, with the relying-party name `hiscore`.
+The Admin Console signs in through the same [Auth](https://auth.pellicciotta.com) flow as the web app, with the relying-party name `hiscores`.
 Both apps share the origin, so they share the session in `localStorage` under `hiscores.session`: signing in to one signs in to the other.
 The Admin Console sends `Client-Version: hiscores.admin/{{version}}`.
 
@@ -153,7 +153,7 @@ The Admin Console sends `Client-Version: hiscores.admin/{{version}}`.
 3. **Check:** a user whose `realms` lack `admin` sees an access-denied notice with a link back to `/`; a signed-out visitor sees a Sign in prompt.
 4. **Sign out:** `DELETE /api/auth-token` revokes the token and the console forgets it. A `401` from any call ends the session the same way.
 
-The relying-party registration of `hiscore` on Auth covers the `/admin/` return address, since Auth compares only the origin.
+The relying-party registration of `hiscores` on Auth covers the `/admin/` return address, since Auth compares only the origin.
 That cannot be tested here, because the Playwright tests in [console.spec.js](../admin/tests/e2e/console.spec.js) replace Auth with a mock.
 
 ---
@@ -161,7 +161,7 @@ That cannot be tested here, because the Playwright tests in [console.spec.js](..
 ## Production Environments
 - **Compute:** the Cloud Run service `hiscores` in `europe-west1` of the project `pellicciotta-apps` runs the Java 25 server, which serves `webapp/` and `admin/`, at `https://hiscores.pellicciotta.com`.
 - **Database:** the database `hiscores` on the shared Cloud SQL instance `db-1`, with `utf8mb4` and `utf8mb4_bin` (`R13`).
-- **Identity:** the relying-party registration `hiscore` on [Auth](https://auth.pellicciotta.com), whose secret lives in Secret Manager.
+- **Identity:** the relying-party registration `hiscores` on [Auth](https://auth.pellicciotta.com), whose secret lives in Secret Manager.
 - **Image:** Cloud Build builds `europe-west1-docker.pkg.dev/pellicciotta-apps/apps/hiscores:{{version}}` from [server/Dockerfile](../server/Dockerfile) on `eclipse-temurin:25-jre`.
 - **Schema:** the Cloud Run job `hiscores-upgrade` runs the `upgrade-repository` action of the same image before each new revision serves traffic.
 
@@ -173,11 +173,11 @@ That cannot be tested here, because the Playwright tests in [console.spec.js](..
 | `HISCORES_ENVIRONMENT`     | `production`                                                                           | Plain variable. |
 | `HISCORES_BASE_URL`        | `https://hiscores.pellicciotta.com/api`                                                | Plain variable. |
 | `HISCORES_AUTH_BASE_URL`   | `https://auth.pellicciotta.com`                                                        | Plain variable. |
-| `HISCORES_AUTH_APP_NAME`   | `hiscore`, the name that the web app sends to Auth.                                    | Plain variable. |
+| `HISCORES_AUTH_APP_NAME`   | `hiscores`, the name that the web app sends to Auth.                                   | Plain variable. |
 | `HISCORES_DB_USER`         | `hiscores`                                                                             | Plain variable. |
 | `HISCORES_DB_JDBC_URL`     | `jdbc:mariadb://localhost/hiscores?localSocket=/cloudsql/{{instance-connection-name}}` | Plain variable. |
 | `HISCORES_DB_PASSWORD`     | Password of the database user.                                                         | Secret Manager. |
-| `HISCORES_AUTH_APP_SECRET` | Secret of the relying party `hiscore` in Auth.                                         | Secret Manager. |
+| `HISCORES_AUTH_APP_SECRET` | Secret of the relying party `hiscores` in Auth.                                        | Secret Manager. |
 
 - Cloud Run mounts the Cloud SQL instance as the Unix socket `/cloudsql/pellicciotta-apps:europe-west1:db-1`.
   MariaDB Connector/J reaches a Unix socket through JNA, so the server declares `net.java.dev.jna:jna`, and its start script passes `--enable-native-access=ALL-UNNAMED`.
@@ -198,10 +198,10 @@ python scripts/devops.py gcp-setup --credentials
 
 - It enables the APIs and creates the `apps` Docker repository, the runtime service account, the database `hiscores`, the empty secrets, and their access grants.
 - It creates the deployer service account `hiscores-deployer`, a Workload Identity pool `github` with a provider that accepts only the repository `gpellicciotta/hiscores`, and lets that repository impersonate the deployer without a key file.
-- With `--credentials`, it creates the database user through `gcloud sql users create --prompt-for-password`, and stores the two secret values that you type at hidden prompts.
+- With `--credentials`, it creates the database user with `gcloud sql users create`, sets its password with `gcloud sql users set-password --prompt-for-password`, and stores the two secret values that you type at hidden prompts.
   Type the same database password at both prompts; no password ever appears on a command line.
 - The dry run lists every `gcloud` command and runs none.
-- Afterwards, register the relying party `hiscore` in Auth with the base URL and redirect URL `https://hiscores.pellicciotta.com` and the logo URL `https://hiscores.pellicciotta.com/img/app-icon.svg`, and map the domain `hiscores.pellicciotta.com` to the service.
+- Afterwards, register the relying party `hiscores` in Auth with the base URL and redirect URL `https://hiscores.pellicciotta.com` and the logo URL `https://hiscores.pellicciotta.com/img/app-icon.svg`, and map the domain `hiscores.pellicciotta.com` to the service.
   Auth compares only the origin of a return address, so one registration covers both the web app and `/admin/`.
 
 ---

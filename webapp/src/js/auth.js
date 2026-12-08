@@ -11,7 +11,7 @@
 
 export const AUTH_URL = 'https://auth.pellicciotta.com';
 /** The relying-party registration name of Hiscores on Auth. */
-export const APP_NAME = 'hiscore';
+export const APP_NAME = 'hiscores';
 /** The route Auth returns the browser to. */
 export const CALLBACK_ROUTE = '#/auth-callback';
 
