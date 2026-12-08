@@ -1,11 +1,11 @@
 ---
 id: T0024
-owner: ~
-needs: [T0017, T0012, T0013]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0024-add-the-30-day-account-purge-and-the
+worktree: .plan/work/T0024-add-the-30-day-account-purge-and-the
+status: active
+started_at: "2026-12-08T15:43:21Z"
 ended_at: —
 review: agent
 preview: none

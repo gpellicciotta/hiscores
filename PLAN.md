@@ -25,7 +25,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0021 Implement the recycle bin routes under /api/recycle-bin.
 - [x] T0022 Implement the notification routes under /api/notifications.
 - [x] T0023 Implement the operations routes: full status, changelog, shutdown, and in-memory log entries.
-- [ ] T0024 Add the 30-day account purge and the two account-deletion reminder notifications.
+- [~] T0024 [owner: @claude] Add the 30-day account purge and the two account-deletion reminder notifications.
 
 ## Backlog
 - [ ] T0026 Fix TokenRepositoryIntegrationTest.countActiveSessions, which fails on a fresh database because other tests of its class leave sessions.
