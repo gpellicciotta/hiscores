@@ -28,4 +28,5 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0024 [needs: T0025] Add the 30-day account purge and the two account-deletion reminder notifications.
 
 ## Backlog
+- [ ] T0026 Fix TokenRepositoryIntegrationTest.countActiveSessions, which fails on a fresh database because other tests of its class leave sessions.
 - [-] T0009 [reason: Duplicate of completed T0002; T0011, T0012, and T0013 cover the remaining schema and repository changes.] Create the MariaDB schema, migrations, and repository layer from the data model specification.
