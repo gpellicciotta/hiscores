@@ -16,4 +16,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Backlog
 - [ ] T0010 Add the Admin Console skeleton at admin/ on support.webapp with the neutral look.
-- [ ] T0009 Create the MariaDB schema, migrations, and repository layer from the data model specification.
+- [-] T0009 [reason: Duplicate of completed T0002; T0011, T0012, and T0013 cover the remaining schema and repository changes.] Create the MariaDB schema, migrations, and repository layer from the data model specification.

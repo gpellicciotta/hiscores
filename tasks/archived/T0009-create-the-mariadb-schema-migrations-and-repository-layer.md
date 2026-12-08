@@ -4,9 +4,9 @@ owner: ~
 needs: []
 branch: —
 worktree: —
-status: ready
+status: cancelled
 started_at: —
-ended_at: —
+ended_at: "2026-12-08T10:35:29Z"
 review: agent
 preview: none
 protocol: standard
@@ -25,3 +25,7 @@ Create the MariaDB schema, migrations, and repository layer from the data model 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Cancelled]**
+  Duplicate of completed T0002; T0011, T0012, and T0013 cover the remaining schema and repository changes.
+
