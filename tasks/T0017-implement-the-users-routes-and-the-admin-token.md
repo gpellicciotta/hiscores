@@ -1,0 +1,45 @@
+---
+id: T0017
+owner: ~
+needs: [T0015]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0017: Implement the users routes and the admin token routes under /api/users and /api/tokens
+
+## Goals
+Implement list, get, update (profile, `delete`, and `undo-delete`), and permanent delete of users, and list and revoke of any token, as the REST specification defines, with the shapes of `todos.server`.
+Page the users and tokens lists with `page`, `page-bookmark`, and `page-size`, default 50 and maximum 200.
+Mark the caller's own token `current` and never return a secret or a one-time passcode.
+Deleting an account for good makes its scores keep `player-name` and lose `player-id`.
+Completion check: `python scripts/devops.py check`
+Size estimate: 6 files, 420 lines
+
+### Declared Files
+- server/src/main/java/com/pellicciotta/hiscores/server/UserRepository.java
+- server/src/main/java/com/pellicciotta/hiscores/server/TokenRepository.java
+- server/src/main/java/com/pellicciotta/hiscores/server/HiscoresServer.java
+- server/src/main/java/com/pellicciotta/hiscores/server/UserRoutes.java
+- server/src/main/java/com/pellicciotta/hiscores/server/TokenAdminRoutes.java
+- server/src/main/java/com/pellicciotta/hiscores/server/Paging.java
+- server/src/test/java/com/pellicciotta/hiscores/server/UserRoutesTest.java
+- server/src/test/java/com/pellicciotta/hiscores/server/TokenAdminRoutesTest.java
+
+## Task Execution Steps
+- [ ] **[Read]**      Read the Users entries and the List Tokens and Revoke a Token entries of docs/specs/rest-api-spec.md.
+- [ ] **[Implement]** Author failing tests for the behavior listed in the technical specification.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Implement the routes and classes until the new tests pass.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [ ] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-08] **[Doc]**
+  Companion task file scaffolded at task creation.

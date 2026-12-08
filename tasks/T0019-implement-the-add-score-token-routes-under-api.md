@@ -1,0 +1,39 @@
+---
+id: T0019
+owner: ~
+needs: [T0018]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0019: Implement the add-score token routes under /api/games/{game-id}/add-score-tokens
+
+## Goals
+Implement list, create, get, revoke, and revoke-all of `add-score` tokens for a game, as the REST specification defines.
+Responses always include the `bearer-token` secret, since owners copy their sharing link again; the secret never appears in logs.
+Only the game owner or an admin manages tokens; page the list.
+Completion check: `python scripts/devops.py check`
+Size estimate: 4 files, 300 lines
+
+### Declared Files
+- server/src/main/java/com/pellicciotta/hiscores/server/HiscoresServer.java
+- server/src/main/java/com/pellicciotta/hiscores/server/AddScoreTokenRoutes.java
+- server/src/test/java/com/pellicciotta/hiscores/server/AddScoreTokenRoutesTest.java
+
+## Task Execution Steps
+- [ ] **[Read]**      Read the Add-Score Tokens entries of docs/specs/rest-api-spec.md.
+- [ ] **[Implement]** Author failing tests for the behavior listed in the technical specification.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Implement the routes and classes until the new tests pass.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [ ] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-08] **[Doc]**
+  Companion task file scaffolded at task creation.

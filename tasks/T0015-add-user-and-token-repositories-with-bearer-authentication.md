@@ -1,0 +1,48 @@
+---
+id: T0015
+owner: ~
+needs: [T0003]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0015: Add user and token repositories with Bearer authentication, caller roles, and the me placeholder
+
+## Goals
+Add `UserRepository` and `TokenRepository` for users, session tokens, one-time passcodes, and `add-score` tokens.
+**[Decided]** Add a unique `secret` column to `tokens`, since the table has no place for the Bearer value and `add-score` secrets must be shown again; update the data model specification.
+Add an `Authenticator` that turns `Authorization: Bearer` and `X-Add-Score-Token` into a `Caller` and enforces the Public, Registered, Owner, Self, Admin, and Token roles with `401` and `403`.
+Resolve `me` in `{{user-id}}` to the caller, and treat expired tokens as missing.
+Completion check: `python scripts/devops.py check`
+Size estimate: 8 files, 480 lines
+
+### Declared Files
+- server/src/main/resources/schema.sql
+- server/src/main/java/com/pellicciotta/hiscores/server/ApiRouter.java
+- server/src/test/java/com/pellicciotta/hiscores/server/MariaDbIntegrationTest.java
+- server/src/main/java/com/pellicciotta/hiscores/server/UserRepository.java
+- server/src/main/java/com/pellicciotta/hiscores/server/TokenRepository.java
+- server/src/main/java/com/pellicciotta/hiscores/server/Authenticator.java
+- server/src/main/java/com/pellicciotta/hiscores/server/Caller.java
+- server/src/test/java/com/pellicciotta/hiscores/server/UserRepositoryIntegrationTest.java
+- server/src/test/java/com/pellicciotta/hiscores/server/TokenRepositoryIntegrationTest.java
+- server/src/test/java/com/pellicciotta/hiscores/server/AuthenticatorTest.java
+- docs/specs/data-model-spec.md
+
+## Task Execution Steps
+- [ ] **[Read]**      Read the Roles and Authentication conventions of docs/specs/rest-api-spec.md and the users and tokens tables of docs/specs/data-model-spec.md.
+- [ ] **[Implement]** Author failing tests for the behavior listed in the technical specification.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Implement the routes and classes until the new tests pass.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [ ] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-08] **[Doc]**
+  Companion task file scaffolded at task creation.
