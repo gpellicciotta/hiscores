@@ -1,11 +1,11 @@
 ---
 id: T0010
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0010-add-the-admin-console-skeleton-at-admin-on
+worktree: .plan/work/T0010-add-the-admin-console-skeleton-at-admin-on
+status: active
+started_at: "2026-12-08T11:27:56Z"
 ended_at: —
 review: agent
 preview: none
