@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 500.3, input: 64, output: 12561, cache_read: 1836517, cache_write: 55875}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T10:43:07Z"
 ---
 # T0011: Rename hiscore-count to score-count and add a revision column to games.
 
@@ -57,4 +62,7 @@ Size estimate: 5 files, 80 lines
 
 - [2026-12-08] **[Doc]**
   Added CHANGELOG bullet and the pre-release schema 1.0.0 note to the data model spec.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
