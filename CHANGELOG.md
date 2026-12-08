@@ -9,6 +9,9 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Added the user routes `GET /api/users`, `GET`, `PUT`, and `DELETE` of `/api/users/{{user-id}}`: profile updates, `delete` and `undo-delete` that revoke the other sessions, and a permanent delete that keeps scores of other games with their `player-name` and no `player-id`.
+- BackEnd: Added the admin token routes `GET /api/tokens` and `DELETE /api/tokens/{{token-id}}`, which list session and `add-score` tokens newest first with `current` and `expired`, never a secret or passcode.
+- BackEnd: Added keyset paging with `page`, `page-bookmark`, and `page-size` (default 50, maximum 200) for the users and tokens lists.
 - BackEnd: Added the sign-in routes `GET /api/auth-token/callback`, `POST /api/auth-token`, and `DELETE /api/auth-token` on `auth-client-java` 3.0.0: the first sign-in creates the user, each sign-in updates `name` and `email` and adds the `admin` realm, a one-time passcode works once for 5 minutes, and a session lasts 30 days with the `remember-me` cookie.
 - Config: Added the `auth-base-url`, `auth-app-name`, and `auth-app-secret` settings, and wired the `Authenticator` into the API router.
 - BackEnd: Added `UserRepository` and `TokenRepository` for users, session tokens, one-time passcodes, and `add-score` tokens, with a unique `tokens.secret` column; expired tokens count as missing.

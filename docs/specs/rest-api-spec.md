@@ -18,10 +18,10 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
   | Method   | Path                     | State   | Does                                                   |
   | :------- | :----------------------- | :------ | :----------------------------------------------------- |
-  | `GET`    | `/api/users`             | planned | List user accounts.                                    |
-  | `GET`    | `/api/users/{{user-id}}` | planned | Get one user account.                                  |
-  | `PUT`    | `/api/users/{{user-id}}` | planned | Update an account, mark it for deletion, or undo that. |
-  | `DELETE` | `/api/users/{{user-id}}` | planned | Delete an account permanently.                         |
+  | `GET`    | `/api/users`             | served  | List user accounts.                                    |
+  | `GET`    | `/api/users/{{user-id}}` | served  | Get one user account.                                  |
+  | `PUT`    | `/api/users/{{user-id}}` | served  | Update an account, mark it for deletion, or undo that. |
+  | `DELETE` | `/api/users/{{user-id}}` | served  | Delete an account permanently.                         |
 
 - Games (`R2`, `R3`):
 
@@ -82,8 +82,8 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
   | `GET`    | `/api/changelog`           | planned | Return the release notes of the server.     |
   | `DELETE` | `/api/server`              | planned | Shut the server down gracefully.            |
   | `GET`    | `/api/logs`                | planned | List recent in-memory log entries.          |
-  | `GET`    | `/api/tokens`              | planned | List every session and add-score token.     |
-  | `DELETE` | `/api/tokens/{{token-id}}` | planned | Revoke any token by identifier.             |
+  | `GET`    | `/api/tokens`              | served  | List every session and add-score token.     |
+  | `DELETE` | `/api/tokens/{{token-id}}` | served  | Revoke any token by identifier.             |
 
 ---
 
@@ -137,6 +137,7 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
   - With `page` (`first`, `next`, `prev`, `last`), the response is a [`Page`](#page) envelope.
   - `page-size` defaults to 50 and has a maximum of 200; a larger value returns `400 invalid-parameter`.
   - Bookmarks are opaque: clients pass them back unchanged.
+  - `next` and `prev` need `page-bookmark`; a missing or foreign bookmark returns `400 invalid-parameter`.
   - Paged routes: users, games, add-score tokens, tokens, logs, and personal scores.
   - The scores of one game are not paged: a game keeps at most 1000 scores and rank is positional, so `limit` selects the top part.
   - Notifications and the recycle bin are not paged: the server keeps at most 100 notifications per user, and deleted items leave after 30 days.
@@ -311,6 +312,8 @@ Changes the given fields of an account; requires Self or Admin.
 - Marking sets `deletion-time`, revokes the other sessions of the account, and starts the 30-day recovery period.
   The account keeps its games and scores until the period ends, when the server deletes it permanently.
 - An admin cannot mark their own account, so the last admin cannot lock the service out.
+- A session that marks its own account stays valid; only the other sessions end.
+- A body with no field to change, an unknown field, or `delete` or `undo-delete` beside profile fields returns `400 invalid-body`.
 
 **Errors**
 - `404 unknown-user`

@@ -17,7 +17,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.TimeZone;
 
@@ -108,9 +112,22 @@ public final class TokenRepository {
     }
   }
 
+  /**
+   * One row of the administrator's token list: a session or {@code add-score} token without its secret, with the
+   * names of the user or the game it belongs to.
+   *
+   * @param token the token, whose {@code secret} is {@code null}
+   * @param userEmail the email address of the owning user, or {@code null} for an {@code add-score} token
+   * @param userName the name of the owning user, or {@code null} for an {@code add-score} token
+   * @param gameId the game of an {@code add-score} token, or {@code null} for a session
+   * @param gameName the name of that game, or {@code null} when it has none
+   */
+  public record Listing(Token token, String userEmail, String userName, Long gameId, String gameName) {
+  }
+
   private static final String COLUMNS =
       "`id`, `type`, `user-id`, `secret`, `data`, `creation-time`, `last-activity-time`, `expiry-time`";
-  private static final String GAME_FILTER = "`type` = 'add-score' AND JSON_VALUE(`data`, '$.\"game-id\"') = ?";
+  static final String GAME_FILTER = "`type` = 'add-score' AND JSON_VALUE(`data`, '$.\"game-id\"') = ?";
 
   private final ConnectionSource source;
   private final Clock clock;
@@ -298,6 +315,99 @@ public final class TokenRepository {
   }
 
   /**
+   * Reads one page of the session and {@code add-score} tokens of all users and games, expired ones included.
+   * One-time passcodes are not listed, and no row carries a secret.
+   *
+   * @param fetch the key range, order, and limit of the page
+   * @return the rows in the order of the fetch
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public List<Listing> page(Paging.Fetch fetch) {
+    String sql = "SELECT t.`id`, t.`type`, t.`user-id`, t.`data`, t.`creation-time`, t.`last-activity-time`, "
+        + "t.`expiry-time`, u.`email` AS `user-email`, u.`name` AS `user-name` FROM `tokens` t "
+        + "LEFT JOIN `users` u ON u.`id` = t.`user-id`"
+        + fetch.where("t.`id`", "t.`type` IN ('session', 'add-score')") + fetch.orderAndLimit("t.`id`");
+    try (Connection connection = source.open()) {
+      List<Listing> rows = new ArrayList<>();
+      try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        fetch.bind(statement, 1);
+        try (ResultSet result = statement.executeQuery()) {
+          while (result.next()) {
+            Token token = new Token(result.getLong("id"), Type.fromWire(result.getString("type")), userIdOf(result), null,
+                result.getString("data"), result.getTimestamp("creation-time", utc()).toInstant(),
+                result.getTimestamp("last-activity-time", utc()).toInstant(), expiryOf(result));
+            Long gameId = token.type() == Type.ADD_SCORE ? gameIdOf(token) : null;
+            rows.add(new Listing(token, result.getString("user-email"), result.getString("user-name"), gameId, null));
+          }
+        }
+      }
+      return withGameNames(connection, rows);
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  private static Long gameIdOf(Token token) {
+    try {
+      return token.gameId();
+    }
+    catch (IllegalStateException e) {
+      return null;
+    }
+  }
+
+  private static List<Listing> withGameNames(Connection connection, List<Listing> rows) throws SQLException {
+    List<Long> gameIds = rows.stream().map(Listing::gameId).filter(Objects::nonNull).distinct().toList();
+    if (gameIds.isEmpty()) {
+      return rows;
+    }
+    Map<Long, String> names = new HashMap<>();
+    String marks = String.join(", ", Collections.nCopies(gameIds.size(), "?"));
+    try (PreparedStatement statement =
+        connection.prepareStatement("SELECT `id`, `name` FROM `games` WHERE `id` IN (" + marks + ")")) {
+      for (int index = 0; index < gameIds.size(); index++) {
+        statement.setLong(index + 1, gameIds.get(index));
+      }
+      try (ResultSet result = statement.executeQuery()) {
+        while (result.next()) {
+          names.put(result.getLong("id"), result.getString("name"));
+        }
+      }
+    }
+    return rows.stream().map(row -> row.gameId() == null ? row
+        : new Listing(row.token(), row.userEmail(), row.userName(), row.gameId(), names.get(row.gameId()))).toList();
+  }
+
+  /**
+   * Deletes one session or {@code add-score} token, expired or not. A one-time passcode is not touched.
+   *
+   * @param id the token identifier
+   * @return whether a token was deleted
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public boolean revokeListed(long id) {
+    return update("DELETE FROM `tokens` WHERE `id` = ? AND `type` IN ('session', 'add-score')",
+        statement -> statement.setLong(1, id)) > 0;
+  }
+
+  /**
+   * Deletes the session tokens of a user except one, as when an account is marked for deletion from a session that
+   * stays.
+   *
+   * @param userId the user
+   * @param keepTokenId the token to keep, or {@code 0} for none
+   * @return the number of sessions deleted
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public int revokeSessionsExcept(long userId, long keepTokenId) {
+    return update("DELETE FROM `tokens` WHERE `user-id` = ? AND `type` = 'session' AND `id` <> ?", statement -> {
+      statement.setLong(1, userId);
+      statement.setLong(2, keepTokenId);
+    });
+  }
+
+  /**
    * Uses a one-time passcode: deletes it when it belongs to the user, matches, and has not expired. Of concurrent
    * attempts with one passcode, exactly one succeeds.
    *
@@ -407,12 +517,19 @@ public final class TokenRepository {
     return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
   }
 
-  private static Token map(ResultSet rows) throws SQLException {
+  private static Long userIdOf(ResultSet rows) throws SQLException {
     long userId = rows.getLong("user-id");
-    Long user = rows.wasNull() ? null : userId;
+    return rows.wasNull() ? null : userId;
+  }
+
+  private static Instant expiryOf(ResultSet rows) throws SQLException {
     Timestamp expiry = rows.getTimestamp("expiry-time", utc());
-    return new Token(rows.getLong("id"), Type.fromWire(rows.getString("type")), user, rows.getString("secret"),
-        rows.getString("data"), rows.getTimestamp("creation-time", utc()).toInstant(),
-        rows.getTimestamp("last-activity-time", utc()).toInstant(), expiry == null ? null : expiry.toInstant());
+    return expiry == null ? null : expiry.toInstant();
+  }
+
+  private static Token map(ResultSet rows) throws SQLException {
+    return new Token(rows.getLong("id"), Type.fromWire(rows.getString("type")), userIdOf(rows),
+        rows.getString("secret"), rows.getString("data"), rows.getTimestamp("creation-time", utc()).toInstant(),
+        rows.getTimestamp("last-activity-time", utc()).toInstant(), expiryOf(rows));
   }
 }

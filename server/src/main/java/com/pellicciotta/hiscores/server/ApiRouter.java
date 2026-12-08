@@ -9,6 +9,8 @@ import com.pellicciotta.support.http.Request;
 import com.pellicciotta.support.http.Response;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -229,6 +231,30 @@ public final class ApiRouter {
     catch (IOException e) {
       LOG.log(System.Logger.Level.DEBUG, "The client went away before the response was written", e);
     }
+  }
+
+  /**
+   * Formats a point in time as the wire format of every timestamp: UTC ISO-8601 with a {@code Z} suffix and second
+   * precision.
+   *
+   * @param time the time, or {@code null}
+   * @return the text, or JSON {@code null} when there is no time
+   */
+  public static JsonElement timestamp(Instant time) {
+    return time == null ? JsonNull.INSTANCE : new JsonPrimitive(time.truncatedTo(ChronoUnit.SECONDS).toString());
+  }
+
+  /**
+   * Builds the {@code Result} object of a route that changes something and has nothing else to return.
+   *
+   * @param message what happened, such as {@code Token #91 has been revoked}
+   * @return {@code {"status": "ok", "message": ...}}
+   */
+  public static JsonObject result(String message) {
+    JsonObject body = new JsonObject();
+    body.addProperty("status", "ok");
+    body.addProperty("message", message);
+    return body;
   }
 
   /**

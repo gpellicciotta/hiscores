@@ -11,6 +11,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -187,6 +188,127 @@ public final class UserRepository {
   }
 
   /**
+   * Reads one page of users, ordered by identifier, including those marked for deletion.
+   *
+   * @param fetch the key range, order, and limit of the page
+   * @return the users in the order of the fetch
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public List<User> page(Paging.Fetch fetch) {
+    String sql = "SELECT " + COLUMNS + " FROM `users`" + fetch.where("`id`", null) + fetch.orderAndLimit("`id`");
+    try (Connection connection = source.open(); PreparedStatement statement = connection.prepareStatement(sql)) {
+      fetch.bind(statement, 1);
+      try (ResultSet rows = statement.executeQuery()) {
+        List<User> users = new ArrayList<>();
+        while (rows.next()) {
+          users.add(map(rows));
+        }
+        return users;
+      }
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  /**
+   * Changes the given fields of a user.
+   *
+   * @param id the user identifier
+   * @param name the new display name, or {@code null} to keep it
+   * @param email the new email address, or {@code null} to keep it
+   * @param timezone the new IANA time zone, or {@code null} to keep it
+   * @return the updated user
+   * @throws UserNotFoundException when the user does not exist
+   * @throws DuplicateUserException when another user has the email address
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public User updateAccount(long id, String name, String email, String timezone) {
+    return update(id, "UPDATE `users` SET `name` = COALESCE(?, `name`), `email` = COALESCE(?, `email`), "
+        + "`timezone` = COALESCE(?, `timezone`) WHERE `id` = ?", statement -> {
+          statement.setString(1, name);
+          statement.setString(2, email);
+          statement.setString(3, timezone);
+          statement.setLong(4, id);
+        });
+  }
+
+  /**
+   * Marks an account for deletion, which starts the recovery period.
+   *
+   * @param id the user identifier
+   * @param time when the account is marked, in whole seconds
+   * @return {@code true} when the account was marked; {@code false} when it was marked before or does not exist
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public boolean markForDeletion(long id, Instant time) {
+    return changed("UPDATE `users` SET `deletion-time` = ? WHERE `id` = ? AND `deletion-time` IS NULL", statement -> {
+      statement.setTimestamp(1, Timestamp.from(time.truncatedTo(ChronoUnit.SECONDS)),
+          Calendar.getInstance(TimeZone.getTimeZone("UTC")));
+      statement.setLong(2, id);
+    });
+  }
+
+  /**
+   * Clears the deletion mark of an account.
+   *
+   * @param id the user identifier
+   * @return {@code true} when the mark was cleared; {@code false} when the account is not marked or does not exist
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public boolean undoDeletion(long id) {
+    return changed("UPDATE `users` SET `deletion-time` = NULL WHERE `id` = ? AND `deletion-time` IS NOT NULL",
+        statement -> statement.setLong(1, id));
+  }
+
+  /**
+   * Deletes an account for good, with its games, their scores and tokens, its notifications, and its tokens. The
+   * scores the user submitted to other games stay with their {@code player-name} and lose their {@code player-id}.
+   *
+   * @param id the user identifier
+   * @return whether an account was deleted
+   * @throws HiscoreRepository.RepositoryException when the database fails
+   */
+  public boolean deletePermanently(long id) {
+    try (Connection connection = source.open()) {
+      connection.setAutoCommit(false);
+      try {
+        List<Long> gameIds = new ArrayList<>();
+        try (PreparedStatement statement =
+            connection.prepareStatement("SELECT `id` FROM `games` WHERE `owner-user-id` = ?")) {
+          statement.setLong(1, id);
+          try (ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) {
+              gameIds.add(rows.getLong(1));
+            }
+          }
+        }
+        for (long gameId : gameIds) {
+          try (PreparedStatement statement =
+              connection.prepareStatement("DELETE FROM `tokens` WHERE " + TokenRepository.GAME_FILTER)) {
+            statement.setString(1, Long.toString(gameId));
+            statement.executeUpdate();
+          }
+        }
+        boolean deleted;
+        try (PreparedStatement statement = connection.prepareStatement("DELETE FROM `users` WHERE `id` = ?")) {
+          statement.setLong(1, id);
+          deleted = statement.executeUpdate() > 0;
+        }
+        connection.commit();
+        return deleted;
+      }
+      catch (SQLException | RuntimeException e) {
+        connection.rollback();
+        throw e;
+      }
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  /**
    * Changes the display name and the email address of a user, as each sign-in does.
    *
    * @param id the user identifier
@@ -258,6 +380,16 @@ public final class UserRepository {
     }
     catch (SQLException e) {
       throw failure(e);
+    }
+  }
+
+  private boolean changed(String sql, Binder binder) {
+    try (Connection connection = source.open(); PreparedStatement statement = connection.prepareStatement(sql)) {
+      binder.bind(statement);
+      return statement.executeUpdate() > 0;
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
     }
   }
 

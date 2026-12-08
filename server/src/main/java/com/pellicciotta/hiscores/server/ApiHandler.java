@@ -7,10 +7,11 @@ import com.pellicciotta.support.http.Response;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Serves the {@code /api} routes through an {@link ApiRouter}: {@code GET /api}, {@code GET /api/version}, and
- * {@code GET /api/status}. Every other path under {@code /api} answers a JSON error, so the single-page fallback never
+ * {@code GET /api/status}, plus the route groups it is given. Every other path under {@code /api} answers a JSON error, so the single-page fallback never
  * answers API calls.
  *
  * <p>Each API request first passes the request policies, in this order: CORS headers, the per-address throttle
@@ -45,11 +46,12 @@ public final class ApiHandler implements HttpRequestHandler {
    * @param probe the database check that {@code /api/status} reports
    * @param config the settings that hold the CORS origins, the minimum client versions, and the throttle limit
    * @param authenticator identifies the caller of each request, or {@code null} to treat every caller as anonymous
-   * @param signIn the sign-in routes, or {@code null} for none
+   * @param routeGroups register further routes on the router, such as the sign-in, user, and token routes
    */
-  public ApiHandler(DatabaseProbe probe, ServerConfig config, Authenticator authenticator, AuthTokenRoutes signIn) {
+  public ApiHandler(DatabaseProbe probe, ServerConfig config, Authenticator authenticator,
+      List<Consumer<ApiRouter>> routeGroups) {
     this(probe, new CorsPolicy(config.corsAllowedOrigins()), new ClientVersionPolicy(config.minClientVersions()),
-        new RequestThrottle(config.rateLimitPerMinute(), System::currentTimeMillis), authenticator, signIn);
+        new RequestThrottle(config.rateLimitPerMinute(), System::currentTimeMillis), authenticator, routeGroups);
   }
 
   /**
@@ -61,11 +63,11 @@ public final class ApiHandler implements HttpRequestHandler {
    * @param throttle the per-address request limit
    */
   ApiHandler(DatabaseProbe probe, CorsPolicy cors, ClientVersionPolicy clientVersions, RequestThrottle throttle) {
-    this(probe, cors, clientVersions, throttle, null, null);
+    this(probe, cors, clientVersions, throttle, null, List.of());
   }
 
   private ApiHandler(DatabaseProbe probe, CorsPolicy cors, ClientVersionPolicy clientVersions,
-      RequestThrottle throttle, Authenticator authenticator, AuthTokenRoutes signIn) {
+      RequestThrottle throttle, Authenticator authenticator, List<Consumer<ApiRouter>> routeGroups) {
     this.router = new ApiRouter(authenticator);
     this.probe = probe;
     this.cors = cors;
@@ -74,9 +76,7 @@ public final class ApiHandler implements HttpRequestHandler {
     router.register("GET", "/api", "Describe the API", List.of(), this::describe);
     router.register("GET", "/api/version", "Get the server version", List.of(), this::version);
     router.register("GET", "/api/status", "Get the health, uptime, and database status", List.of(), this::status);
-    if (signIn != null) {
-      signIn.register(router);
-    }
+    routeGroups.forEach(group -> group.accept(router));
   }
 
   @Override

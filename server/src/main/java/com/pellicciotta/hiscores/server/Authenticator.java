@@ -213,7 +213,7 @@ public final class Authenticator {
   }
 
   /** Returns the secret of a Bearer header, {@code null} for no or another scheme; an empty Bearer value fails. */
-  private static String bearerSecret(String authorization) {
+  static String bearerSecret(String authorization) {
     if (authorization == null) {
       return null;
     }

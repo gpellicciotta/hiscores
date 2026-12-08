@@ -3,6 +3,9 @@ package com.pellicciotta.hiscores.server;
 import com.pellicciotta.support.http.JdkHttpServerWebServer;
 import java.nio.file.Files;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 /** The running web server: API routes, the Admin Console at {@code /admin}, and the web app at {@code /}. */
 public final class HiscoresServer {
@@ -10,6 +13,8 @@ public final class HiscoresServer {
   private final DatabaseProbe probe;
   private final AuthGateway gateway;
   private final AuthTokenRoutes.Store store;
+  private final UserRoutes.Store userStore;
+  private final TokenAdminRoutes.Store tokenStore;
   private final Clock clock;
   private JdkHttpServerWebServer webServer;
 
@@ -21,7 +26,18 @@ public final class HiscoresServer {
    */
   public HiscoresServer(ServerConfig config, DatabaseProbe probe) {
     this(config, probe, AuthGateway.rest(config.authBaseUrl(), config.authAppName(), config.authAppSecret()),
-        databaseStore(config), Clock.systemUTC());
+        ConnectionSource.jdbc(config.dbJdbcUrl(), config.dbUser(), config.dbPassword()), Clock.systemUTC());
+  }
+
+  private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, ConnectionSource source,
+      Clock clock) {
+    this(config, probe, gateway, new UserRepository(source), new TokenRepository(source), clock);
+  }
+
+  private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, UserRepository users,
+      TokenRepository tokens, Clock clock) {
+    this(config, probe, gateway, AuthTokenRoutes.Store.of(users, tokens), UserRoutes.Store.of(users, tokens),
+        TokenAdminRoutes.Store.of(tokens), clock);
   }
 
   /**
@@ -35,16 +51,18 @@ public final class HiscoresServer {
    */
   HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       Clock clock) {
+    this(config, probe, gateway, store, null, null, clock);
+  }
+
+  private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
+      UserRoutes.Store userStore, TokenAdminRoutes.Store tokenStore, Clock clock) {
     this.config = config;
     this.probe = probe;
     this.gateway = gateway;
     this.store = store;
+    this.userStore = userStore;
+    this.tokenStore = tokenStore;
     this.clock = clock;
-  }
-
-  private static AuthTokenRoutes.Store databaseStore(ServerConfig config) {
-    ConnectionSource source = ConnectionSource.jdbc(config.dbJdbcUrl(), config.dbUser(), config.dbPassword());
-    return AuthTokenRoutes.Store.of(new UserRepository(source), new TokenRepository(source));
   }
 
   /**
@@ -60,7 +78,15 @@ public final class HiscoresServer {
     JdkHttpServerWebServer server = new JdkHttpServerWebServer(config.port());
     Authenticator authenticator = new Authenticator(secret -> store.findActiveBySecret(secret).orElse(null),
         id -> store.findUserById(id).orElse(null), clock);
-    server.add(new ApiHandler(probe, config, authenticator, new AuthTokenRoutes(gateway, store, clock)));
+    List<Consumer<ApiRouter>> routeGroups = new ArrayList<>();
+    routeGroups.add(new AuthTokenRoutes(gateway, store, clock)::register);
+    if (userStore != null) {
+      routeGroups.add(new UserRoutes(userStore, clock)::register);
+    }
+    if (tokenStore != null) {
+      routeGroups.add(new TokenAdminRoutes(tokenStore, clock)::register);
+    }
+    server.add(new ApiHandler(probe, config, authenticator, routeGroups));
     if (Files.isDirectory(config.adminDir())) {
       server.add(new WebAppHandler(config.adminDir(), "/admin"));
     }
