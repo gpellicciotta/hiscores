@@ -1,6 +1,7 @@
 ---
 id: T0024
 owner: "@claude"
+session: claude-20261208-a6b302
 needs: []
 branch: task/T0024-add-the-30-day-account-purge-and-the
 worktree: .plan/work/T0024-add-the-30-day-account-purge-and-the
@@ -25,14 +26,30 @@ Size estimate: 4 files, 300 lines
 - server/src/test/java/com/pellicciotta/hiscores/server/RecycleBinPurgerTest.java
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Recycle Bin Retention section of docs/specs/data-model-spec.md and the Notifications section of the REST specification.
-- [ ] **[Implement]** Author failing tests for the behavior listed in the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the routes and classes until the new tests pass.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
-- [ ] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
+- [x] **[Read]**      Read the Recycle Bin Retention section of docs/specs/data-model-spec.md and the Notifications section of the REST specification.
+- [x] **[Implement]** Author failing tests for the behavior listed in the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the routes and classes until the new tests pass.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Decided]**
+  Read the Recycle Bin Retention and Notifications specs. No schema change: reminders dedupe through an in-memory set plus a notifications-table check, because a new schema version cannot be tested here (no Docker or MariaDB).
+
+- [2026-12-08] **[Verify]**
+  Ran ./gradlew :server:test --tests '*RecycleBinPurgerTest' --offline: BUILD FAILED with 46 compile errors (RecycleBinPurger.Accounts, Reminders, Reminder, AccountResult, runAccounts do not exist yet).
+
+- [2026-12-08] **[Implement]**
+  Added RecycleBinPurger.runAccounts (account purge at 30 days, HALF_WAY and LAST_DAY reminders with in-memory plus notifications-table dedupe), UserRepository.listMarkedForDeletion and deleteExpired, NotificationRepository.existsSince, and started the job from HiscoresServer.start (it was never started before). Added integration tests to UserAdminIntegrationTest.
+
+- [2026-12-08] **[Verify]**
+  python scripts/devops.py check exit 0; ./gradlew test 395 tests, 0 failures. Fixed a stale admin e2e assertion (version 1.0.0 -> 0.1.0). Slow DB integration tests not executed (no MariaDB); see validation-proof.md.
+
+- [2026-12-08] **[Doc]**
+  Updated CHANGELOG.md and the Implementation Notes of docs/specs/data-model-spec.md.
+
