@@ -25,7 +25,7 @@ function describeCount(total, searching) {
 function gameList(games) {
     return h('ul', { class: 'list row__list', role: 'list', 'aria-label': 'Games' }, games.map(game => h('li', { class: 'row', 'data-game-id': game.id },
         h('span', { class: 'row__main' },
-            h('strong', {}, game.name),
+            h('a', { href: `#/games/${encodeURIComponent(game.id)}` }, h('strong', {}, game.name)),
             game.description ? h('span', { class: 'row-meta' }, game.description) : null),
         h('span', { class: 'row__actions' }, h('span', { class: 'chip' }, `Top ${game['score-count']}`)))));
 }

@@ -8,7 +8,11 @@ import { CALLBACK_ROUTE, createPendingSignIn, createSessionStore, randomState, s
 import { matchRoute, parseHash } from './router.js';
 import { createShell } from './shell.js';
 import { showAuthCallback } from './views/auth-callback.js';
+import { showSignedInScore, showTokenScore } from './views/add-score.js';
 import { showDashboard } from './views/dashboard.js';
+import { showLeaderboard } from './views/leaderboard.js';
+import { showMyGames } from './views/my-games.js';
+import { showMyScores } from './views/my-scores.js';
 import { showNotFound } from './views/not-found.js';
 import { showSettings } from './views/settings.js';
 
@@ -18,6 +22,11 @@ export const APP_NAME = 'hiscores';
 /** The screens, in matching order. */
 const ROUTES = [
     { pattern: '/', show: showDashboard },
+    { pattern: '/games/{{game-id}}/add-score', show: showSignedInScore },
+    // A sharing link opens the score form; without a token the same address shows the leaderboard.
+    { pattern: '/games/{{game-id}}', show: context => (context.query.get('token') ? showTokenScore(context) : showLeaderboard(context)) },
+    { pattern: '/my-games', show: showMyGames },
+    { pattern: '/my-scores', show: showMyScores },
     { pattern: '/settings', show: showSettings },
     { pattern: '/auth-callback', show: showAuthCallback }
 ];
@@ -56,6 +65,8 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
     const app = {
         api,
         isSignedIn: () => token !== null,
+        /** @returns {object | null} the signed-in user, or null */
+        user: () => (token ? session.load()?.user ?? null : null),
         /**
          * Send the browser to Auth; it returns to the callback route, which resumes at `returnTo`.
          * @param {string} returnTo the route to show after the sign-in
@@ -109,7 +120,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
 
     /** Show the shell for the current session. */
     function renderShell() {
-        shell.render({ user: token ? session.load()?.user ?? null : null, expired });
+        shell.render({ user: app.user(), expired });
     }
 
     /** Show the screen of the current route. */
@@ -119,6 +130,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
         const { path, query } = parseHash(win.location.hash);
         const match = matchRoute(ROUTES, path);
         const show = match?.route.show ?? showNotFound;
+        shell.setCurrent(path);
         const result = show({ root, params: match?.params ?? {}, query, api, app, win, appName: APP_NAME });
         leave = typeof result === 'function' ? result : null;
     }

@@ -11,19 +11,69 @@ export function displayName(user) {
     return user?.name?.trim() || user?.email || '';
 }
 
+/** The main navigation of a signed-in user: label, glyph, and route. */
+const NAV = [
+    { label: 'Games', icon: 'lists', href: '#/', matches: path => path === '/' || path.startsWith('/games') },
+    { label: 'My games', icon: 'tasks', href: '#/my-games', matches: path => path === '/my-games' },
+    { label: 'My scores', icon: 'status-completed', href: '#/my-scores', matches: path => path === '/my-scores' }
+];
+
 /**
  * Create the shell controller.
  * @param {Document} doc the page
  * @param {object} handlers the actions the shell triggers
  * @param {() => void} handlers.onSignIn the Sign in button
  * @param {() => void} handlers.onSignOut the Sign out menu item
- * @returns {{render: (state: {user: object | null, expired: boolean}) => void}} the controller
+ * @returns {{render: (state: {user: object | null, expired: boolean}) => void, setCurrent: (path: string) => void}} the controller
  */
 export function createShell(doc, { onSignIn, onSignOut }) {
     const actions = doc.querySelector('[data-top-actions]');
     const banners = doc.querySelector('[data-banners]');
     let menu = null;
     let expiredBanner = null;
+    let navs = [];
+    let currentPath = '/';
+
+    /**
+     * Build one main navigation: the sidebar of wide screens or the bottom bar of narrow ones.
+     * @param {'app__sidebar' | 'app__bottom-nav'} className the class of the navigation
+     * @returns {HTMLElement} the navigation
+     */
+    function mainNav(className) {
+        return h('nav', { class: className, 'aria-label': 'Main' },
+            h('ul', { class: 'app__nav-list' }, NAV.map(item => h('li', {}, h('a', { class: 'app__nav-item', href: item.href, 'data-nav': item.label }, createIcon(doc, item.icon), item.label)))));
+    }
+
+    /** Show the main navigation for a signed-in user and remove it otherwise. */
+    function renderNav(user) {
+        for (const nav of navs) {
+            nav.remove();
+        }
+        navs = [];
+        if (user) {
+            navs = [mainNav('app__sidebar'), mainNav('app__bottom-nav')];
+            doc.querySelector('.app__top-bar').after(navs[0]);
+            doc.querySelector('#main').after(navs[1]);
+            setCurrent(currentPath);
+        }
+    }
+
+    /**
+     * Mark the navigation entry of the shown route as current.
+     * @param {string} path the path of the route
+     */
+    function setCurrent(path) {
+        currentPath = path;
+        for (const link of navs.flatMap(nav => [...nav.querySelectorAll('[data-nav]')])) {
+            const item = NAV.find(entry => entry.label === link.dataset.nav);
+            if (item.matches(path)) {
+                link.setAttribute('aria-current', 'page');
+            }
+            else {
+                link.removeAttribute('aria-current');
+            }
+        }
+    }
 
     /**
      * Build the account menu of a signed-in user.
@@ -56,6 +106,7 @@ export function createShell(doc, { onSignIn, onSignOut }) {
     function render({ user, expired }) {
         menu?.destroy();
         menu = null;
+        renderNav(user);
         actions.replaceChildren(user ? accountMenu(user) : button('Sign in', onSignIn, { kind: 'primary', 'data-action': 'sign-in' }));
         expiredBanner?.remove();
         expiredBanner = null;
@@ -68,5 +119,5 @@ export function createShell(doc, { onSignIn, onSignOut }) {
         }
     }
 
-    return { render };
+    return { render, setCurrent };
 }
