@@ -1,11 +1,11 @@
 ---
 id: T0016
-owner: ~
-needs: [T0015, T0014]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0016-implement-the-sign-in-routes-api-auth-token
+worktree: .plan/work/T0016-implement-the-sign-in-routes-api-auth-token
+status: active
+started_at: "2026-12-08T12:08:27Z"
 ended_at: —
 review: agent
 preview: none
