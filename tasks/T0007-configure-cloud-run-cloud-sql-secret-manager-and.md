@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 656.0, input: 138, output: 61086, cache_read: 9334863, cache_write: 174677}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T15:41:37Z"
 ---
 # T0007: Configure Cloud Run, Cloud SQL, Secret Manager, and CI/CD deployment pipeline
 
@@ -44,4 +49,7 @@ Configure Cloud Run, Cloud SQL, Secret Manager, and CI/CD deployment pipeline.
   - Files touched: 5.
   - Lines touched: 219.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
