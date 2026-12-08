@@ -153,7 +153,7 @@ The Admin Console sends `Client-Version: hiscores.admin/{{version}}`.
 3. **Check:** a user whose `realms` lack `admin` sees an access-denied notice with a link back to `/`; a signed-out visitor sees a Sign in prompt.
 4. **Sign out:** `DELETE /api/auth-token` revokes the token and the console forgets it. A `401` from any call ends the session the same way.
 
-The relying-party registration of `hiscore` on Auth must accept the `/admin/` return address.
+The relying-party registration of `hiscore` on Auth covers the `/admin/` return address, since Auth compares only the origin.
 That cannot be tested here, because the Playwright tests in [console.spec.js](../admin/tests/e2e/console.spec.js) replace Auth with a mock.
 
 ---
@@ -201,7 +201,8 @@ python scripts/devops.py gcp-setup --credentials
 - With `--credentials`, it creates the database user through `gcloud sql users create --prompt-for-password`, and stores the two secret values that you type at hidden prompts.
   Type the same database password at both prompts; no password ever appears on a command line.
 - The dry run lists every `gcloud` command and runs none.
-- Afterwards, register the return addresses `https://hiscores.pellicciotta.com/` and `https://hiscores.pellicciotta.com/admin/` for the relying party `hiscore` in Auth, and map the domain `hiscores.pellicciotta.com` to the service.
+- Afterwards, register the relying party `hiscore` in Auth with the base URL and redirect URL `https://hiscores.pellicciotta.com` and the logo URL `https://hiscores.pellicciotta.com/img/app-icon.svg`, and map the domain `hiscores.pellicciotta.com` to the service.
+  Auth compares only the origin of a return address, so one registration covers both the web app and `/admin/`.
 
 ---
 
