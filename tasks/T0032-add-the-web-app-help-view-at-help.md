@@ -1,6 +1,7 @@
 ---
 id: T0032
 owner: "@claude"
+session: claude-20261208-c09668
 needs: []
 branch: task/T0032-add-the-web-app-help-view-at-help
 worktree: .plan/work/T0032-add-the-web-app-help-view-at-help
