@@ -1,11 +1,11 @@
 ---
 id: T0034
-owner: ~
-needs: [T0033]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0034-use-the-support-webapp-hiscores-app-icons-favicons
+worktree: .plan/work/T0034-use-the-support-webapp-hiscores-app-icons-favicons
+status: active
+started_at: "2026-12-08T23:32:42Z"
 ended_at: —
 review: agent
 preview: none
