@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 806.1, input: 134, output: 57045, cache_read: 7872758, cache_write: 151968}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T11:25:32Z"
 ---
 # T0004: Implement SPA shell, Auth sign-in flow, and API client in webapp
 
@@ -46,4 +51,7 @@ Implement SPA shell, Auth sign-in flow, and API client in webapp.
 - [2026-12-08] **[Verify]**
   Before screenshots of the skeleton shell: ![before desktop dark](T0004-implement-spa-shell-auth-sign-in-flow-and/before-desktop-dark.png).
   - ![before mobile light](T0004-implement-spa-shell-auth-sign-in-flow-and/before-mobile-light.png).
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
