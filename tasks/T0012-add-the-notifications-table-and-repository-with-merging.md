@@ -5,17 +5,22 @@ session: claude-20261208-936523
 needs: []
 branch: task/T0012-add-the-notifications-table-and-repository-with-merging
 worktree: .plan/work/T0012-add-the-notifications-table-and-repository-with-merging
-status: active
+status: completed
 started_at: "2026-12-08T10:52:35Z"
-ended_at: —
+ended_at: "2026-12-08T11:02:08Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 376.2, input: 68, output: 22430, cache_read: 2707364, cache_write: 83672}
-review_status: pending
+  review: {turns: 1, duration_s: 175.9, input: 46, output: 6913, cache_read: 1232123, cache_write: 52659}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T10:59:04Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-ae0200
+work_duration: 571.8
+completion-commit: e49a6655135e1c4b8679afbcf4c9a6e09e2080f0
 ---
 # T0012: Add the notifications table and repository with merging and the 100-per-user cap.
 
@@ -38,7 +43,7 @@ Size estimate: 4 files, 300 lines
 - [x] **[Implement]** Add the table to schema.sql and write NotificationRepository.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -71,4 +76,11 @@ Size estimate: 4 files, 300 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets both goals: the `notifications` table matches the data model spec, and `NotificationRepository` implements create, list, read, discard,.
+  - Findings: [review-findings-1.md](T0012-add-the-notifications-table-and-repository-with-merging/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
