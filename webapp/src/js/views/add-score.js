@@ -1,22 +1,9 @@
 /* Score submission: with a sharing link (`#/games/{{game-id}}?token={{token}}`) or as a signed-in user (`#/games/{{game-id}}/add-score`). */
 
 import { attachForm } from '../../vendor/design/js/form.js';
-import { createField } from '../../vendor/design/js/field.js';
 import { button, h } from '../../vendor/design/js/dom-builders.js';
 import { describeSubmitError, describeSubmitResult, localTimeToIso, parseScore, validatePlayerName } from '../format.js';
-import { banner, gameNotFound, isUnknownGame, loadFailure, loading, show, signInNotice, viewHeader } from './common.js';
-
-/**
- * Build the markup of a field; `attachForm` attaches its behavior.
- * @param {Document} doc the page
- * @param {object} options the `createField` options
- * @returns {{element: HTMLElement, control: HTMLInputElement}} the field
- */
-function markup(doc, options) {
-    const field = createField(doc, options);
-    field.destroy();
-    return { element: field.element, control: field.control };
-}
+import { banner, fieldMarkup, gameNotFound, isUnknownGame, loadFailure, loading, show, signInNotice, viewHeader } from './common.js';
 
 /**
  * Show the score form with a sharing link.
@@ -77,17 +64,17 @@ function showScoreForm({ root, params, api, app, win }, token) {
         const result = h('div', { 'data-result': '' });
         let scoreField = null;
         const form = h('form', { class: 'form', novalidate: true });
-        const player = markup(doc, user
+        const player = fieldMarkup(doc, user
             ? { label: 'Player', name: 'player-name', hint: 'Your score is saved under your account name.' }
             : { label: 'Player name', name: 'player-name', hint: 'Shown on the leaderboard, up to 250 characters.' });
         if (user) {
             player.control.value = user.name?.trim() || user.email || '';
             player.control.readOnly = true;
         }
-        const score = markup(doc, { label: 'Score', name: 'score', hint: 'A whole number.' });
+        const score = fieldMarkup(doc, { label: 'Score', name: 'score', hint: 'A whole number.' });
         score.control.setAttribute('inputmode', 'numeric');
         score.control.setAttribute('autocomplete', 'off');
-        const time = markup(doc, { label: 'Achievement time', name: 'achievement-time', type: 'datetime-local', hint: 'Optional. Leave empty to use the time of submission.' });
+        const time = fieldMarkup(doc, { label: 'Achievement time', name: 'achievement-time', type: 'datetime-local', hint: 'Optional. Leave empty to use the time of submission.' });
         const submit = h('button', { class: 'button', type: 'submit' }, 'Submit score');
         form.append(player.element, score.element, time.element,
             h('div', { class: 'form__actions' }, h('a', { class: 'button button--secondary', href: leaderboard }, 'Cancel'), submit));

@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.2-pre
+- FrontEnd: Added the web app game editor at `#/games/new` and `#/games/{{game-id}}/edit` (create with `POST /api/games`, edit with `PUT` and `If-Match`, `409 duplicate-game-name` on the Name field, `412 stale-revision` with Load latest, a confirmation before a lower score count prunes scores, and Delete game in a Danger zone that moves the game to the recycle bin with Undo), a New game button on My games (a round floating button on phones), and an Edit link per game.
 - FrontEnd: Added the web app Account view at `#/account` with Profile (name and email read-only, time zone saved with `PUT /api/users/me`), Appearance (theme), Session (Sign out, now offered only there), and Danger zone cards, with the mark-for-deletion confirmation, the 30-day recovery notice, and Undo deletion; replaced `#/settings`, and the account menu now links to Account.
 - FrontEnd: Fixed the Admin Console tables, where a name link sat below the text line of its row and indented from its column header because the shared link button reserves a 44 px touch target; links in table cells now take no extra padding or height.
 - Docs: Added the Admin Console entry at the bottom of the web app sidebar for administrators to the wireframes.

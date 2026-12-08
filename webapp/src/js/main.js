@@ -10,6 +10,7 @@ import { createShell } from './shell.js';
 import { showAccount } from './views/account.js';
 import { showAuthCallback } from './views/auth-callback.js';
 import { showSignedInScore, showTokenScore } from './views/add-score.js';
+import { showEditGame, showNewGame } from './views/game-editor.js';
 import { showDashboard } from './views/dashboard.js';
 import { showLeaderboard } from './views/leaderboard.js';
 import { showMyGames } from './views/my-games.js';
@@ -22,6 +23,9 @@ export const APP_NAME = 'hiscores';
 /** The screens, in matching order. */
 const ROUTES = [
     { pattern: '/', show: showDashboard },
+    // `new` is listed before the `{{game-id}}` routes, which would match it.
+    { pattern: '/games/new', show: showNewGame },
+    { pattern: '/games/{{game-id}}/edit', show: showEditGame },
     { pattern: '/games/{{game-id}}/add-score', show: showSignedInScore },
     // A sharing link opens the score form; without a token the same address shows the leaderboard.
     { pattern: '/games/{{game-id}}', show: context => (context.query.get('token') ? showTokenScore(context) : showLeaderboard(context)) },

@@ -1,6 +1,7 @@
 /* Parts shared by the views: the view header, banners, and the notices for sign-in, loading, and failures. */
 
 import { button, emptyState, errorBanner, h } from '../../vendor/design/js/dom-builders.js';
+import { createField } from '../../vendor/design/js/field.js';
 import { createIcon } from '../../vendor/design/js/icon.js';
 
 const OFFLINE_TEXT = 'The server cannot be reached. Check your connection and try again.';
@@ -12,6 +13,18 @@ const OFFLINE_TEXT = 'The server cannot be reached. Check your connection and tr
  */
 export function show(parent, ...children) {
     parent.replaceChildren(...children.filter(child => child !== null && child !== undefined && child !== false));
+}
+
+/**
+ * Build the markup of a form field; `attachForm` attaches its behavior.
+ * @param {Document} doc the page
+ * @param {object} options the `createField` options
+ * @returns {{element: HTMLElement, control: HTMLInputElement | HTMLTextAreaElement}} the field
+ */
+export function fieldMarkup(doc, options) {
+    const field = createField(doc, options);
+    field.destroy();
+    return { element: field.element, control: field.control };
 }
 
 /**
