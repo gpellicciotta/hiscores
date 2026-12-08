@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 526.4, input: 112, output: 49639, cache_read: 7506068, cache_write: 167014}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T14:17:33Z"
 ---
 # T0021: Implement the recycle bin routes under /api/recycle-bin
 
@@ -56,4 +61,7 @@ Size estimate: 4 files, 300 lines
 
 - [2026-12-08] **[Doc]**
   Marked the four recycle bin routes as served, added a data model note, and added the changelog entry.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
