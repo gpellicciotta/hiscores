@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 482.2, input: 114, output: 45048, cache_read: 7053097, cache_write: 141990}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T13:55:15Z"
 ---
 # T0019: Implement the add-score token routes under /api/games/{game-id}/add-score-tokens
 
@@ -59,4 +64,7 @@ Size estimate: 4 files, 300 lines
 
 - [2026-12-08] **[Doc]**
   Marked the five routes served in the REST specification and added the CHANGELOG entry under v0.1.0-pre.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
