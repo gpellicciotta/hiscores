@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1000.2, input: 92, output: 35935, cache_read: 5204374, cache_write: 141559}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T22:44:13Z"
 ---
 # T0031: Add the web app Inbox view at #/inbox to read, discard, and clear notifications
 
@@ -70,4 +75,7 @@ Size estimate: 5 files, 340 lines
   - Files touched: 5.
   - Lines touched: 31.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
