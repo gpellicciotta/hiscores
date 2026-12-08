@@ -8,6 +8,8 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
+## v0.1.2-pre
+
 ## v0.1.1 [released: 2026-12-08]
 - DevOps: Fixed the release pipeline, which left `webapp/package.json` and `admin/package.json` at the old version at the tag so that CI failed: `devops.py release` now syncs both manifests and their `Client-Version` constants when it freezes and when it opens the next version, and attaches only the JARs of the released version.
 

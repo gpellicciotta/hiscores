@@ -9,7 +9,7 @@ import { createScreens } from './screens.js';
 
 /** Name and version this console reports in `Client-Version`; keep the version equal to the one in package.json. */
 export const CLIENT_NAME = 'hiscores.admin';
-export const CLIENT_VERSION = '0.1.1';
+export const CLIENT_VERSION = '0.1.2';
 export const TITLE = 'Hiscores Admin';
 export const SPRITE = '/admin/vendor/design/looks/neutral/icons.svg';
 
