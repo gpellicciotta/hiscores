@@ -1,6 +1,7 @@
 ---
 id: T0029
 owner: "@claude"
+session: claude-20261208-f3e7d8
 needs: []
 branch: task/T0029-add-the-web-app-sharing-token-manager-at
 worktree: .plan/work/T0029-add-the-web-app-sharing-token-manager-at
@@ -31,14 +32,38 @@ Size estimate: 5 files, 360 lines
 - CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the token manager screen of the wireframes and the Add-Score Tokens entries of docs/specs/rest-api-spec.md.
-- [ ] **[Implement]** Author failing unit and Playwright tests for the behavior in the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the view and its routes until the new tests pass.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and compare the screen with its wireframe at phone and desktop width.
-- [ ] **[Doc]**       Update CHANGELOG.md and bump the VERSION of service-worker.js with the new precached files.
+- [x] **[Read]**      Read the token manager screen of the wireframes and the Add-Score Tokens entries of docs/specs/rest-api-spec.md.
+- [x] **[Implement]** Author failing unit and Playwright tests for the behavior in the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the view and its routes until the new tests pass.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and compare the screen with its wireframe at phone and desktop width.
+- [x] **[Doc]**       Update CHANGELOG.md and bump the VERSION of service-worker.js with the new precached files.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Verify]**
+  New unit and Playwright tests fail before implementation: module missing, all 19 e2e tests red.
+
+- [2026-12-08] **[Implement]**
+  Added token-manager view and routes; moved ask() to common.js, linked from game editor, with token-link CSS.
+  - Undeclared files touched: common.js, game-editor.js, app.css.
+
+- [2026-12-08] **[Verify]**
+  devops.py check passed; screens match wireframe at phone and desktop width.
+  - Proof in validation-proof.md.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 10.
+  - Lines touched: 665.
+  - Reopenings: 0.
+
+- [2026-12-08] **[Read]**
+  Read wireframe states and Add-Score Token routes; decided an always-visible create form with expiry field replaces the Create token header button.
+
+- [2026-12-08] **[Doc]**
+  Added changelog bullet and bumped service worker VERSION to 7 with token-manager.js precached. Correction: lines touched were 659.
+
