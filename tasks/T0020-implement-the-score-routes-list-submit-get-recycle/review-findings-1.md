@@ -4,10 +4,13 @@ round: 1
 verdict: approved
 blocking: 0
 reviewer: "@claude"
-reviewed_at: 2026-12-08T14:07:09Z
+reviewed_at: 2026-12-08T14:08:09Z
 reviewed_commit: "ff5a48d"
 base_commit: "82535c1"
 branch: task/T0020-implement-the-score-routes-list-submit-get-recycle
+session: claude-20261208-1d3990
+session_agent: claude-code
+session_created_at: 2026-12-08T14:07:09Z
 ---
 # Review Findings: Task T0020 (Round 1)
 

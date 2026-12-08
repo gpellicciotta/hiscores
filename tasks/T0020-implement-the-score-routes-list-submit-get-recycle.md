@@ -5,17 +5,22 @@ session: claude-20261208-f054ea
 needs: []
 branch: task/T0020-implement-the-score-routes-list-submit-get-recycle
 worktree: .plan/work/T0020-implement-the-score-routes-list-submit-get-recycle
-status: active
+status: completed
 started_at: "2026-12-08T13:56:29Z"
-ended_at: —
+ended_at: "2026-12-08T14:08:12Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 622.7, input: 122, output: 75490, cache_read: 10308765, cache_write: 216262}
-review_status: pending
+  review: {turns: 1, duration_s: 56.8, input: 18, output: 5119, cache_read: 430034, cache_write: 55560}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T14:07:08Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-1d3990
+work_duration: 701.7
+completion-commit: e2873e703d3d24d7e6cbeeb451ba51e8e39ab781
 ---
 # T0020: Implement the score routes: list, submit, get, recycle, restore, and the scores of a user
 
@@ -41,7 +46,7 @@ Size estimate: 6 files, 450 lines
 - [x] **[Implement]** Implement the routes and classes until the new tests pass.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -68,4 +73,11 @@ Size estimate: 6 files, 450 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets every goal of the task.
+  - Findings: [review-findings-1.md](T0020-implement-the-score-routes-list-submit-get-recycle/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
