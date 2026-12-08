@@ -5,17 +5,22 @@ session: claude-20261208-a6b302
 needs: []
 branch: task/T0024-add-the-30-day-account-purge-and-the
 worktree: .plan/work/T0024-add-the-30-day-account-purge-and-the
-status: active
+status: completed
 started_at: "2026-12-08T15:43:21Z"
-ended_at: —
+ended_at: "2026-12-08T15:56:55Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 673.6, input: 92, output: 39364, cache_read: 5028895, cache_write: 127458}
-review_status: pending
+  review: {turns: 1, duration_s: 61.6, input: 18, output: 3921, cache_read: 398100, cache_write: 42207}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T15:55:43Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-ca3ef9
+work_duration: 816.0
+completion-commit: c39b78a4d8451e50ffd3952fcc0aad8e91126b0d
 ---
 # T0024: Add the 30-day account purge and the two account-deletion reminder notifications
 
@@ -37,7 +42,7 @@ Size estimate: 4 files, 300 lines
 - [x] **[Implement]** Implement the routes and classes until the new tests pass.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
 - [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -60,4 +65,11 @@ Size estimate: 4 files, 300 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets both goals.
+  - Findings: [review-findings-1.md](T0024-add-the-30-day-account-purge-and-the/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 

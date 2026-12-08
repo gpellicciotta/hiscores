@@ -4,10 +4,13 @@ round: 1
 verdict: approved
 blocking: 0
 reviewer: "@claude"
-reviewed_at: 2026-12-08T15:55:46Z
+reviewed_at: 2026-12-08T15:56:52Z
 reviewed_commit: "946bb3c"
 base_commit: "1679057"
 branch: task/T0024-add-the-30-day-account-purge-and-the
+session: claude-20261208-ca3ef9
+session_agent: claude-code
+session_created_at: 2026-12-08T15:55:46Z
 ---
 # Review Findings: Task T0024 (Round 1)
 
