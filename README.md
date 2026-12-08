@@ -38,6 +38,6 @@ The server then answers at <http://localhost:8080/>; see the [DevOps Guide](docs
 ---
 
 ## Project Tracking & License
-- [PLAN.md](PLAN.md): Task index managed via `plan`.
+- [PLAN.md](https://github.com/gpellicciotta/hiscores/blob/plan/PLAN.md): Task index managed via `plan`.
 - [CHANGELOG.md](CHANGELOG.md): Semantic version history.
 - [LICENSE.md](LICENSE.md): MIT License.
