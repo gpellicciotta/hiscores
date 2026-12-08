@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 528.5, input: 116, output: 51905, cache_read: 8009776, cache_write: 174907}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T12:17:30Z"
 ---
 # T0016: Implement the sign-in routes /api/auth-token callback, POST, and DELETE with auth-client-java
 
@@ -64,4 +69,7 @@ Size estimate: 6 files, 400 lines
 
 - [2026-12-08] **[Doc]**
   Updated CHANGELOG.md, devops.md settings table, and the REST spec states and errors for the three routes.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
