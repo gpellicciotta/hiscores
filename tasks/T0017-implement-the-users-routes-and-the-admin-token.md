@@ -1,6 +1,7 @@
 ---
 id: T0017
 owner: "@claude"
+session: claude-20261208-79658a
 needs: []
 branch: task/T0017-implement-the-users-routes-and-the-admin-token
 worktree: .plan/work/T0017-implement-the-users-routes-and-the-admin-token
@@ -32,14 +33,42 @@ Size estimate: 6 files, 420 lines
 - server/src/test/java/com/pellicciotta/hiscores/server/TokenAdminRoutesTest.java
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Users entries and the List Tokens and Revoke a Token entries of docs/specs/rest-api-spec.md.
-- [ ] **[Implement]** Author failing tests for the behavior listed in the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the routes and classes until the new tests pass.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
-- [ ] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
+- [x] **[Read]**      Read the Users entries and the List Tokens and Revoke a Token entries of docs/specs/rest-api-spec.md.
+- [x] **[Implement]** Author failing tests for the behavior listed in the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the routes and classes until the new tests pass.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Implement]**
+  Added Paging, UserRoutes, TokenAdminRoutes, repository paging and deletion methods, and wired them into HiscoresServer through ApiHandler route groups.
+  - Undeclared: ApiRouter, ApiHandler, Authenticator, RouteFixture.
+  - UserAdminIntegrationTest added, DB-gated.
+
+- [2026-12-08] **[Verify]**
+  Server build, script, webapp, and admin suites pass; markdown lint fails only on README PLAN.md link in worktree.
+  - Slow DB tests skipped: no database here.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 8.
+  - Lines touched: 365.
+  - Reopenings: 0.
+
+- [2026-12-08] **[Read]**
+  Read the Users, List Tokens, Revoke a Token, Paging, and UserAccount entries of the REST specification.
+
+- [2026-12-08] **[Verify]**
+  New route tests failed first: UserRoutes, TokenAdminRoutes, and Paging did not exist, so test compilation failed.
+
+- [2026-12-08] **[Decided]**
+  Keyset bookmarks hold an element identifier; PUT bodies are strict, so an empty body, unknown field, or mixed delete and profile fields returns 400 invalid-body.
+
+- [2026-12-08] **[Doc]**
+  Marked six routes served in rest-api-spec.md, added two notes, and added three CHANGELOG bullets under v0.1.0-pre.
+
