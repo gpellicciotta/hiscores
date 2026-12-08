@@ -44,3 +44,22 @@ Running 256 tests using 6 workers
 BUILD SUCCESSFUL in 17s
 18 actionable tasks: 8 executed, 1 from cache, 9 up-to-date
 ```
+
+### Review round 1 rework
+Failing before the fix: the new unit test for a count below 3, and the e2e tests for a decimal Score count and for leaving the editor with a dialog open.
+```text
+ FAIL  tests/unit/game-editor.test.js > isShrinking > is false for an entry below the lowest score count, which cannot be saved
+      Tests  1 failed | 11 passed (12)
+  1) [desktop-light] › tests\e2e\game-editor.spec.js:87:5 › new game › shows the Score count message for a decimal entry
+  2) [desktop-light] › tests\e2e\game-editor.spec.js:233:5 › edit game › closes an open confirmation when the user leaves the editor
+  2 failed
+  18 passed (11.5s)
+```
+Passing after the fix:
+```text
+ Test Files  8 passed (8)
+      Tests  112 passed (112)
+  20 passed (6.9s)        # game-editor.spec.js, desktop-light
+  264 passed (1.2m)       # full webapp Playwright suite, four projects
+python scripts/devops.py check: exit 0, BUILD SUCCESSFUL in 6s
+```

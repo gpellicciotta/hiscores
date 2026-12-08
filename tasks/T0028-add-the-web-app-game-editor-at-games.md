@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1159.4, input: 116, output: 40232, cache_read: 6785651, cache_write: 145383}
-review_status: pending
+  review: {turns: 1, duration_s: 388.5, input: 189861, output: 23950, cache_read: 3941151}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-08T21:18:38Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261208-658111
+work_duration: 1567.2
 ---
 # T0028: Add the web app game editor at #/games/new and #/games/{game-id}/edit, with a New game button
 
@@ -74,4 +78,14 @@ Size estimate: 6 files, 420 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 rejected by @gemini: Rejected for 3 blocking defects found during code inspection and test execution.
+  - Findings: [review-findings-1.md](T0028-add-the-web-app-game-editor-at-games/review-findings-1.md).
+
+- [2026-12-08] **[Implement]**
+  Fixed review round 1: scoped toast assertions, Score count messages, form and dialog cleanup on leave, small polish.
+  - Files touched: 5.
+  - Lines touched: 73.
+  - Reopenings: 0.
 
