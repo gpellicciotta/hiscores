@@ -12,12 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 797.4, input: 96, output: 31601, cache_read: 5132453, cache_write: 128139}
+  worker: {turns: 2, duration_s: 981.1, input: 116, output: 35581, cache_read: 6521175, cache_write: 141969}
   review: {turns: 1, duration_s: 341.0, input: 182041, output: 22135, cache_read: 3235053}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-08T21:48:30Z"
-reviewed_by: "@gemini"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-08T21:57:45Z"
 review_session: antigravity-20261208-81ad00
 work_duration: 1155.6
 ---
@@ -89,4 +88,7 @@ Size estimate: 5 files, 360 lines
 - [2026-12-08] **[Verify]**
   Check passes; token tests pass under America/New_York and Pacific/Kiritimati.
   - Proof appended to validation-proof.md.
+
+- [2026-12-08] **[Review]**
+  Round 2 requested (mode: agent).
 
