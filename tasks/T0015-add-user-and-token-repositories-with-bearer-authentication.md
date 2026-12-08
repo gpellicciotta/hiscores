@@ -1,11 +1,11 @@
 ---
 id: T0015
-owner: ~
-needs: [T0003]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0015-add-user-and-token-repositories-with-bearer-authentication
+worktree: .plan/work/T0015-add-user-and-token-repositories-with-bearer-authentication
+status: active
+started_at: "2026-12-08T11:55:17Z"
 ended_at: —
 review: agent
 preview: none

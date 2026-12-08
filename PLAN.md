@@ -15,7 +15,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0008 [needs: T0005, T0006, T0007, T0024] Cut the v0.1.0 release and deploy Hiscores to production on GCP.
 - [x] T0010 Add the Admin Console skeleton at admin/ on support.webapp with the neutral look.
 - [x] T0014 Add REST request policies: CORS, Client-Version checks with 426, and the per-IP throttle with 429.
-- [ ] T0015 Add user and token repositories with Bearer authentication, caller roles, and the me placeholder.
+- [~] T0015 [owner: @claude] Add user and token repositories with Bearer authentication, caller roles, and the me placeholder.
 - [ ] T0016 [needs: T0015] Implement the sign-in routes /api/auth-token callback, POST, and DELETE with auth-client-java.
 - [ ] T0017 [needs: T0015] Implement the users routes and the admin token routes under /api/users and /api/tokens.
 - [ ] T0018 [needs: T0015] Implement the games repository and the games routes with ETag, If-Match, and soft deletion.
