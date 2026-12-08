@@ -81,7 +81,7 @@ test('saves the time zone with PUT /api/users/me', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Save profile' })).toBeDisabled();
     await page.getByLabel('Time zone').selectOption('Europe/Brussels');
     await page.getByRole('button', { name: 'Save profile' }).click();
-    await expect(page.getByText('Profile saved.')).toBeVisible();
+    await expect(page.locator('.toast__text', { hasText: 'Profile saved.' })).toBeVisible();
     expect(log.requests).toContain('PUT /api/users/me|Bearer session-token');
     expect(log.bodies).toEqual([{ timezone: 'Europe/Brussels' }]);
     await expect(page.getByRole('button', { name: 'Save profile' })).toBeDisabled();

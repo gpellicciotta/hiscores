@@ -33,6 +33,8 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
   `token-meta` lets a `row-meta` line wrap instead of truncating; use both in `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#token-link).
 - `bin-main`: the content of a Recycle bin row: a type chip (`bin-main__type`) beside the name (`bin-main__name`) and the dates (`bin-main__meta`), which start at the same position.
   Use it with `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#bin-main).
+- `inbox`: the Inbox list as cards of its own, each with a border and a `--space-4` gap between cards, followed by a `danger-zone` with a `--space-5` gap.
+  Defined in app.css over the design system `inbox` pattern; use it only for the Inbox view.
 - `account-cards`: the cards of the Account view in one column with a `--space-5` gap.
   Use it only for the Account view; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
 - `danger-zone`: a card with a danger border that holds an explanation and right-aligned destructive actions in `danger-zone__actions`.

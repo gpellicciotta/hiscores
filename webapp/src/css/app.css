@@ -85,6 +85,27 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Each notification of the Inbox is a card of its own, with a gap between the cards; the Danger zone follows with a gap too. */
+.inbox > .inbox__selection {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.inbox .inbox__list {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.inbox .inbox__list > .inbox__item {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+}
+
+.inbox + .danger-zone {
+    margin-block-start: var(--space-5);
+}
+
 /* Danger zone: a card with a danger border, an explanation, and right-aligned destructive actions. */
 .danger-zone {
     display: grid;
