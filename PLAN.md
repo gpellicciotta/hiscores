@@ -19,7 +19,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0016 Implement the sign-in routes /api/auth-token callback, POST, and DELETE with auth-client-java.
 - [x] T0017 Implement the users routes and the admin token routes under /api/users and /api/tokens.
 - [x] T0018 Implement the games repository and the games routes with ETag, If-Match, and soft deletion.
-- [ ] T0019 Implement the add-score token routes under /api/games/{game-id}/add-score-tokens.
+- [~] T0019 [owner: @claude] Implement the add-score token routes under /api/games/{game-id}/add-score-tokens.
 - [ ] T0020 [needs: T0019] Implement the score routes: list, submit, get, recycle, restore, and the scores of a user.
 - [ ] T0021 [needs: T0020] Implement the recycle bin routes under /api/recycle-bin.
 - [ ] T0022 Implement the notification routes under /api/notifications.

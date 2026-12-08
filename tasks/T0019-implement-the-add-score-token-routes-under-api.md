@@ -1,11 +1,11 @@
 ---
 id: T0019
-owner: ~
-needs: [T0018]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0019-implement-the-add-score-token-routes-under-api
+worktree: .plan/work/T0019-implement-the-add-score-token-routes-under-api
+status: active
+started_at: "2026-12-08T13:47:00Z"
 ended_at: —
 review: agent
 preview: none
