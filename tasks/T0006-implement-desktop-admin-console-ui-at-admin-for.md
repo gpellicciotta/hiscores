@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1098.0, input: 182, output: 68316, cache_read: 16594446, cache_write: 254787}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T15:15:51Z"
 ---
 # T0006: Implement desktop Admin Console UI at /admin for overview, users, games, tokens, and logs
 
@@ -46,4 +51,7 @@ Implement desktop Admin Console UI at /admin for overview, users, games, tokens,
   - Files touched: 8.
   - Lines touched: 249.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
