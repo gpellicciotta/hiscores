@@ -1,6 +1,7 @@
 ---
 id: T0016
 owner: "@claude"
+session: claude-20261208-0bfacf
 needs: []
 branch: task/T0016-implement-the-sign-in-routes-api-auth-token
 worktree: .plan/work/T0016-implement-the-sign-in-routes-api-auth-token
@@ -31,14 +32,36 @@ Size estimate: 6 files, 400 lines
 - server/src/test/java/com/pellicciotta/hiscores/server/ServerEndToEndTest.java
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Authentication and Sessions entries of docs/specs/rest-api-spec.md and the auth-client usage in the todos.server REST controller.
-- [ ] **[Implement]** Author failing tests for the behavior listed in the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the routes and classes until the new tests pass.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
-- [ ] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
+- [x] **[Read]**      Read the Authentication and Sessions entries of docs/specs/rest-api-spec.md and the auth-client usage in the todos.server REST controller.
+- [x] **[Implement]** Author failing tests for the behavior listed in the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the routes and classes until the new tests pass.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and confirm every suite passes.
+- [x] **[Doc]**       Update CHANGELOG.md and any specification the change touches.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Implement]**
+  Implemented sign-in routes, AuthGateway on auth-client-java 3.0.0, auth-* settings, and Authenticator wiring. Undeclared files touched: ApiHandler, ApiRequest, ServerConfig, ServerConfigTest, devops.md, rest-api-spec.md.
+
+- [2026-12-08] **[Verify]**
+  Check passes. Database-backed Store adapter untested: no Docker or MariaDB here, so slowTest skipped. Size note: 10 modified counted files, above the 8-file typical line, because config and docs changes were required.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 10.
+  - Lines touched: 252.
+  - Reopenings: 0.
+
+- [2026-12-08] **[Read]**
+  Read the REST spec sign-in entries and the todos.server controller; copied its Auth validation and realm lookup, and pinned auth-client-java 3.0.0.
+
+- [2026-12-08] **[Verify]**
+  Authored AuthTokenRoutesTest and end-to-end tests first; they failed to compile because AuthGateway and AuthTokenRoutes did not exist.
+
+- [2026-12-08] **[Doc]**
+  Updated CHANGELOG.md, devops.md settings table, and the REST spec states and errors for the three routes.
+
