@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 632.6, input: 108, output: 73526, cache_read: 8287766, cache_write: 189116}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T12:29:48Z"
 ---
 # T0017: Implement the users routes and the admin token routes under /api/users and /api/tokens
 
@@ -71,4 +76,7 @@ Size estimate: 6 files, 420 lines
 
 - [2026-12-08] **[Doc]**
   Marked six routes served in rest-api-spec.md, added two notes, and added three CHANGELOG bullets under v0.1.0-pre.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
