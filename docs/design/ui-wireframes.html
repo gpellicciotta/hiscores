@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiscores UI Wireframes</title>
+<link rel="icon" href="data:,">
+<style>
+/*
+ * Wireframe controls only: nothing here belongs to the design.
+ * The previews are separate documents that load the app's stylesheet, ../../webapp/src/css/style.css, and nothing else
+ * apart from the few preview-only rules in PREVIEW_CSS below.
+ */
+:root { --wf-ink: #1f1533; --wf-ground: #f5f3ff; --wf-panel: #ffffff; --wf-line: #c4b5fd; --wf-accent: #6d28d9; --wf-on-accent: #ffffff; color-scheme: light }
+:root[data-theme="dark"] { --wf-ink: #ede9fe; --wf-ground: #17102b; --wf-panel: #221840; --wf-line: #4c3a80; --wf-accent: #c4b5fd; --wf-on-accent: #1f1533; color-scheme: dark }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --wf-ink: #ede9fe; --wf-ground: #17102b; --wf-panel: #221840; --wf-line: #4c3a80; --wf-accent: #c4b5fd; --wf-on-accent: #1f1533; color-scheme: dark }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--wf-ground); color: var(--wf-ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+a { color: var(--wf-accent) }
+:focus-visible { outline: 2px solid var(--wf-accent); outline-offset: 2px }
+.wf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border-bottom: 1px dashed var(--wf-accent); background: var(--wf-panel) }
+.wf-bar b { color: var(--wf-accent); font-size: 12px; letter-spacing: .06em; text-transform: uppercase }
+.wf-bar h1 { margin: 0; font-size: 15px }
+.wf-bar p { margin: 0; font-size: 12.5px }
+.wf-choices { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center }
+.wf-choices button { min-height: 32px; padding: 2px 12px; border: 1px solid var(--wf-line); border-radius: 16px; background: transparent; color: inherit; font: inherit; cursor: pointer }
+.wf-choices button[aria-pressed="true"] { border-color: var(--wf-accent); background: var(--wf-accent); color: var(--wf-on-accent) }
+.wf-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr) }
+.wf-nav { padding: 12px 8px; border-right: 1px solid var(--wf-line) }
+.wf-nav h2 { margin: 12px 10px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--wf-accent) }
+.wf-nav h2:first-child { margin-top: 0 }
+.wf-nav ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none }
+.wf-nav a { display: block; padding: 5px 10px; border-radius: 6px; color: inherit; text-decoration: none }
+.wf-nav a:hover { text-decoration: underline }
+.wf-nav a[aria-current="page"] { background: var(--wf-accent); color: var(--wf-on-accent) }
+.wf-main { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 16px }
+.wf-main h2 { margin: 0; font-size: 20px }
+.wf-main > p { max-width: 70ch; margin: 0 }
+.wf-route { font-size: 12.5px; color: var(--wf-accent) }
+.wf-route code { padding: 1px 5px; border: 1px solid var(--wf-line); border-radius: 4px; background: var(--wf-panel); font-size: 12px }
+.wf-frames { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; min-width: 0 }
+.wf-frame { margin: 0; min-width: 0 }
+.wf-frame figcaption { margin-bottom: 4px; font-size: 12px }
+.wf-frame--phone { flex: 0 1 392px }
+.wf-frame--desktop { flex: 1 1 520px; max-width: 1282px }
+.wf-viewport { position: relative; overflow: hidden; border: 1px solid var(--wf-line); border-radius: 10px }
+.wf-viewport iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: top left }
+[data-size="phone"] .wf-frame--desktop, [data-size="desktop"] .wf-frame--phone, [data-audience="admin"] .wf-frame--phone { display: none }
+[data-size="desktop"] .wf-frame--desktop, [data-audience="admin"] .wf-frame--desktop { flex-basis: 100% }
+@media (max-width: 800px) {
+  .wf-layout { grid-template-columns: minmax(0, 1fr) }
+  .wf-nav { border-right: 0; border-bottom: 1px solid var(--wf-line) }
+  .wf-nav ol { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)) }
+}
+</style>
+</head>
+<body>
+<header class="wf-bar">
+  <b>Wireframe controls</b>
+  <h1>Hiscores UI wireframes</h1>
+  <div class="wf-choices" role="group" aria-label="Theme">
+    <button type="button" data-wf-theme="system" aria-pressed="true">System</button>
+    <button type="button" data-wf-theme="light" aria-pressed="false">Light</button>
+    <button type="button" data-wf-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+  <div class="wf-choices" role="group" aria-label="Size">
+    <button type="button" data-wf-size="both" aria-pressed="true">Phone and desktop</button>
+    <button type="button" data-wf-size="phone" aria-pressed="false">Phone</button>
+    <button type="button" data-wf-size="desktop" aria-pressed="false">Desktop</button>
+  </div>
+  <p>Example data only. The previews use the app's stylesheet; links and buttons in them switch screens. The Admin Console is desktop only.</p>
+</header>
+<div class="wf-layout">
+  <nav class="wf-nav" aria-label="Screens" id="wf-nav"></nav>
+  <main class="wf-main">
+    <h2 id="wf-title"></h2>
+    <p id="wf-route" class="wf-route"></p>
+    <p id="wf-caption"></p>
+    <p id="wf-note" class="wf-route" hidden></p>
+    <div class="wf-choices" id="wf-states" role="group" aria-label="State"></div>
+    <div class="wf-frames" data-size="both" id="wf-frames">
+      <figure class="wf-frame wf-frame--phone">
+        <figcaption>Phone · 390 × 844</figcaption>
+        <div class="wf-viewport"><iframe title="Phone preview" data-width="390" data-height="844"></iframe></div>
+      </figure>
+      <figure class="wf-frame wf-frame--desktop">
+        <figcaption>Desktop · 1280 × 800</figcaption>
+        <div class="wf-viewport"><iframe title="Desktop preview" data-width="1280" data-height="800"></iframe></div>
+      </figure>
+    </div>
+  </main>
+</div>
+
+<!-- icons:begin -->
+<template id="wf-sprite"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="icon-status-todo" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+  </symbol>
+  <symbol id="icon-status-in-progress" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M6 12a6 6 0 0 0 12 0Z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="icon-status-completed" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z M8.2 11.8 10.5 14.1 15.8 8.8 17.2 10.2 10.5 16.9 6.8 13.2Z"/>
+  </symbol>
+  <symbol id="icon-status-cancelled" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z M7 11h10v2H7Z"/>
+  </symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+  </symbol>
+  <symbol id="icon-alert" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 8v5M12 16h.01"/>
+  </symbol>
+  <symbol id="icon-help" viewBox="0 0 24 24">
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+  </symbol>
+  <symbol id="icon-note" viewBox="0 0 24 24">
+    <path d="M5 4h14v11l-5 5H5Z"/>
+    <path d="M14 20v-5h5"/>
+  </symbol>
+  <symbol id="icon-people" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3"/>
+    <path d="M3 20a6 6 0 0 1 12 0"/>
+    <path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.2a6 6 0 0 1 3 5.8"/>
+  </symbol>
+  <symbol id="icon-more" viewBox="0 0 24 24">
+    <circle cx="12" cy="5" r="1"/>
+    <circle cx="12" cy="12" r="1"/>
+    <circle cx="12" cy="19" r="1"/>
+  </symbol>
+  <symbol id="icon-nav-menu" viewBox="0 0 24 24">
+    <path d="M3 6h18M3 12h18M3 18h18"/>
+  </symbol>
+  <symbol id="icon-nav-collapse" viewBox="0 0 24 24">
+    <path d="M3 6h18M3 12h18M3 18h8M19.5 15l-3 3 3 3"/>
+  </symbol>
+  <symbol id="icon-nav-hide" viewBox="0 0 24 24">
+    <path d="M3 6h18M3 12h18M3 18h8M15 15v6M21 15l-3 3 3 3"/>
+  </symbol>
+  <symbol id="icon-nav-close" viewBox="0 0 24 24">
+    <path d="M3 6h18M3 12h18M3 18h8M15 15l6 6M21 15l-6 6"/>
+  </symbol>
+  <symbol id="icon-refresh" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.3-5.7"/>
+    <path d="M17.7 2.6v3.7h-3.7"/>
+  </symbol>
+  <symbol id="icon-grip" viewBox="0 0 24 24">
+    <circle cx="9" cy="6" r="1"/>
+    <circle cx="15" cy="6" r="1"/>
+    <circle cx="9" cy="12" r="1"/>
+    <circle cx="15" cy="12" r="1"/>
+    <circle cx="9" cy="18" r="1"/>
+    <circle cx="15" cy="18" r="1"/>
+  </symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24">
+    <polyline points="20 6 9 17 4 12"></polyline>
+  </symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24">
+    <line x1="18" y1="6" x2="6" y2="18"></line>
+    <line x1="6" y1="6" x2="18" y2="18"></line>
+  </symbol>
+  <symbol id="icon-back" viewBox="0 0 24 24">
+    <path d="m15 18-6-6 6-6"/>
+  </symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7"></circle>
+    <line x1="16" y1="16" x2="21" y2="21"></line>
+  </symbol>
+  <symbol id="icon-sort" viewBox="0 0 24 24">
+    <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>
+  </symbol>
+  <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol>
+  <symbol id="icon-tasks" viewBox="0 0 24 24">
+    <path d="M11 6h9M11 12h9M11 18h9"/>
+    <path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
+  </symbol>
+  <symbol id="icon-lists" viewBox="0 0 24 24">
+    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+  </symbol>
+  <symbol id="icon-bin" viewBox="0 0 24 24">
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+  </symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+  </symbol>
+  <symbol id="icon-overview" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 12l4-4M7 16h10"/>
+  </symbol>
+  <symbol id="icon-sessions" viewBox="0 0 24 24">
+    <circle cx="8" cy="15" r="4"/>
+    <path d="M11 12l9-9M16 7l3 3"/>
+  </symbol>
+  <symbol id="icon-events" viewBox="0 0 24 24">
+    <path d="M3 12h4l3-7 4 14 3-7h4"/>
+  </symbol>
+  <symbol id="icon-logs" viewBox="0 0 24 24">
+    <rect x="4" y="3" width="16" height="18" rx="2"/>
+    <path d="M8 8h8M8 12h8M8 16h5"/>
+  </symbol>
+  <symbol id="icon-broadcast" viewBox="0 0 24 24">
+    <path d="M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>
+  </symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/>
+  </symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24">
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/>
+    <path d="M10 21h4"/>
+  </symbol>
+  <symbol id="icon-sync-local" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="12" rx="2"/>
+    <path d="M8 20h8M12 16v4"/>
+  </symbol>
+  <symbol id="icon-sync-synced" viewBox="0 0 24 24">
+    <path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.06 4.5 4.5 0 0 0 7 19Z"/>
+    <path d="m9.5 14.5 2 2 3.5-4"/>
+  </symbol>
+  <symbol id="icon-sync-syncing" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/>
+    <path d="M18 3v3.7h-3.7M6 21v-3.7h3.7"/>
+  </symbol>
+  <symbol id="icon-sync-offline" viewBox="0 0 24 24">
+    <path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.06 4.5 4.5 0 0 0 7 19Z"/>
+    <path d="m3 3 18 18"/>
+  </symbol>
+  <symbol id="icon-sync-sign-in" viewBox="0 0 24 24">
+    <circle cx="8" cy="15" r="4"/>
+    <path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>
+  </symbol>
+  <symbol id="icon-sync-error" viewBox="0 0 24 24">
+    <path d="M12 4 2.5 20h19Z"/>
+    <path d="M12 10v4M12 17h.01"/>
+  </symbol>
+</svg></template>
+<!-- icons:end -->
+
+<script>
+/* ---------- Helpers ---------- */
+
+const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const icon = (name, classes = '') => `<svg class="icon${classes ? ` ${classes}` : ''}" aria-hidden="true" focusable="false"><use href="#icon-${name}"/></svg>`;
+const hidden = (text) => `<span class="visually-hidden">${esc(text)}</span>`;
+const button = (text, classes = '', attributes = '') => `<button class="button${classes ? ` ${classes}` : ''}" type="button" ${attributes}>${text}</button>`;
+const iconButton = (name, label, attributes = '') => `<button class="icon-button" type="button" aria-label="${esc(label)}" ${attributes}>${icon(name)}</button>`;
+const link = (text, target, classes = '') => `<a class="${classes}" href="#${target}">${text}</a>`;
+const linkButton = (text, target, classes = 'button button--secondary') => `<a class="${classes}" href="#${target}">${text}</a>`;
+const nowrap = (text) => `<span class="wf-nowrap">${esc(text)}</span>`;
+const number = (value) => value.toLocaleString('en-US');
+let ids = 0;
+const nextId = () => `wf-${ids += 1}`;
+
+/** A status chip with an icon shape, so the status never relies on color alone. */
+function status(text, tone = '') {
+  const glyph = tone === 'danger' || tone === 'warning' ? 'alert' : 'check';
+  return `<span class="chip chip--status${tone ? ` chip--${tone}` : ''}">${icon(glyph)}${esc(text)}</span>`;
+}
+const chip = (text) => `<span class="chip">${esc(text)}</span>`;
+const badge = (text, tone = '') => `<span class="badge${tone ? ` badge--${tone}` : ''}">${esc(text)}</span>`;
+
+/** A banner; only danger banners use role="alert". Actions are HTML placed after the text. */
+function banner(kind, text, actions = '') {
+  const glyph = { info: 'note', success: 'check', warning: 'alert', danger: 'alert' }[kind];
+  return `<div class="banner banner--${kind}" role="${kind === 'danger' ? 'alert' : 'status'}">${icon(glyph)}<p class="banner__text">${text}</p>${actions}</div>`;
+}
+
+/** A labeled field; `control` is `input`, `textarea`, or a list of select options. */
+function field(label, value = '', { type = 'text', control = 'input', hint = '', counter = '', error = '', placeholder = '', readonly = false, disabled = false, required = false, attrs = '' } = {}) {
+  const id = nextId();
+  const flags = `${readonly ? ' readonly' : ''}${disabled ? ' disabled' : ''}${required ? ' required' : ''}${error ? ' aria-invalid="true"' : ''} ${attrs}`;
+  let body = `<input class="field__control" id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}"${flags}>`;
+  if (control === 'textarea') {
+    body = `<textarea class="field__control" id="${id}" rows="3" placeholder="${esc(placeholder)}"${flags}>${esc(value)}</textarea>`;
+  }
+  if (Array.isArray(control)) {
+    body = `<select class="field__control" id="${id}"${flags}>${control.map((option) => `<option${option === value ? ' selected' : ''}>${esc(option)}</option>`).join('')}</select>`;
+  }
+  return `<div class="field"><label class="field__label" for="${id}">${esc(label)}</label>${body}`
+    + `${hint ? `<p class="field__hint">${esc(hint)}</p>` : ''}${counter ? `<p class="field__counter">${esc(counter)}</p>` : ''}`
+    + `${error ? `<p class="field__error">${icon('alert')}<span>${esc(error)}</span></p>` : ''}</div>`;
+}
+
+/** The summary of a failed submit, one link per invalid field. */
+function errorSummary(messages) {
+  return `<div class="error-summary" role="alert" tabindex="-1" aria-labelledby="wf-errors"><h2 class="error-summary__title" id="wf-errors">Fix ${messages.length} field${messages.length > 1 ? 's' : ''}</h2>`
+    + `<ul class="error-summary__list">${messages.map((message) => `<li><a class="error-summary__link" href="#form">${esc(message)}</a></li>`).join('')}</ul></div>`;
+}
+
+function segmented(legend, options, current) {
+  const name = nextId();
+  return `<fieldset class="segmented"><legend class="segmented__legend">${esc(legend)}</legend><div class="segmented__options">`
+    + options.map((option) => `<label class="segmented__option"><input type="radio" name="${name}"${option === current ? ' checked' : ''}>${esc(option)}</label>`).join('')
+    + '</div></fieldset>';
+}
+
+const viewHeader = (title, text = '') => `<header class="view-header"><h1 class="view-header__title">${esc(title)}</h1>${text ? `<p class="view-header__text">${text}</p>` : ''}</header>`;
+const actionsRow = (html) => `<div class="form__actions">${html}</div>`;
+const meta = (html) => `<p class="wf-meta">${html}</p>`;
+
+function emptyState(glyph, title, text, actions = '') {
+  return `<div class="empty-state">${icon(glyph, 'icon--lg')}<h2 class="empty-state__title">${esc(title)}</h2><p class="empty-state__text">${text}</p>${actions ? `<div class="empty-state__actions">${actions}</div>` : ''}</div>`;
+}
+
+function loading(label) {
+  return `<section class="loading" aria-label="${esc(label)}"><p class="loading__status" role="status">${esc(label)}</p>`
+    + '<div class="loading__content" aria-busy="true"><div class="loading__skeleton" aria-hidden="true"><div class="loading__placeholder"></div><div class="loading__placeholder"></div><div class="loading__placeholder"></div></div></div></section>';
+}
+
+function toolbar(label, fieldsHtml) {
+  return `<div class="toolbar" role="search" aria-label="${esc(label)}">${fieldsHtml}</div>`;
+}
+
+/** A data table in a framed, focusable region. `head` is [label, numeric] pairs; `rows` are arrays of cell HTML; the first cell may be a row header. */
+function table(caption, head, rows, { selected = -1, headerCell = -1 } = {}) {
+  const id = nextId();
+  return `<div class="table__frame" role="region" aria-labelledby="${id}" tabindex="0"><table class="table table--dense"><caption class="visually-hidden" id="${id}">${esc(caption)}</caption>`
+    + `<thead><tr>${head.map(([label, numeric]) => `<th scope="col"${numeric ? ' class="table__numeric"' : ''}>${esc(label)}</th>`).join('')}</tr></thead><tbody>`
+    + rows.map((cells, row) => `<tr${row === selected ? ' aria-selected="true"' : ''}>${cells.map((cell, column) => {
+      const numeric = head[column]?.[1] ? ' class="table__numeric"' : '';
+      return column === headerCell ? `<th scope="row">${cell}</th>` : `<td${numeric}>${cell}</td>`;
+    }).join('')}</tr>`).join('')
+    + '</tbody></table></div>';
+}
+
+function pager(label, text, { first = true, last = false } = {}) {
+  return `<nav class="pager" aria-label="${esc(label)}"><p class="pager__text">${esc(text)}</p><div class="pager__buttons">`
+    + `<button class="button button--secondary" type="button"${first ? ' disabled' : ''}>First</button><button class="button button--secondary" type="button"${first ? ' disabled' : ''}>Previous</button>`
+    + `<button class="button button--secondary" type="button"${last ? ' disabled' : ''}>Next</button><button class="button button--secondary" type="button"${last ? ' disabled' : ''}>Last</button></div></nav>`;
+}
+
+function dialog(title, body, actions, { open = true } = {}) {
+  const id = nextId();
+  return `<dialog class="dialog" aria-labelledby="${id}"${open ? ' data-wf-open' : ''}><div class="dialog__header"><h2 class="dialog__title" id="${id}">${esc(title)}</h2></div>`
+    + `<div class="dialog__body">${body}</div><div class="dialog__actions">${actions}</div></dialog>`;
+}
+
+function inlineConfirm(question, yes, no = 'Keep') {
+  return `<div class="inline-confirm" role="group" aria-label="${esc(question)}"><p class="inline-confirm__question">${esc(question)}</p>`
+    + `<button class="button button--danger" type="button">${esc(yes)}</button><button class="button button--secondary" type="button">${esc(no)}</button></div>`;
+}
+
+const toast = (text, action = '') => `<div class="toast"><p class="toast__text">${esc(text)}</p>${action ? `<button class="button button--quiet" type="button">${esc(action)}</button>` : ''}</div>`;
+
+/** A Danger zone at the end of a view: an explanation above right-aligned destructive buttons, as in ToDo's. `raw` places `actions` unwrapped, for an inline confirmation. */
+function dangerZone(text, actions, { raw = false } = {}) {
+  const id = nextId();
+  return `<section class="danger-zone" aria-labelledby="${id}"><h2 id="${id}">Danger zone</h2><p>${text}</p>`
+    + (raw ? actions : `<div class="danger-zone__actions">${actions}</div>`) + '</section>';
+}
+
+/** The floating action button of a phone screen: its one add action, in the bottom-right corner above the bottom bar. */
+const fab = (label, target) => `<a class="fab" href="#${target}" aria-label="${esc(label)}">${icon('plus')}</a>`;
+
+function menu(id, label, entries, open) {
+  return `<div class="menu" id="${id}" aria-label="${esc(label)}" popover="auto" role="menu"${open ? ' data-wf-open' : ''}>`
+    + entries.map(([text, go, glyph, danger]) => `<a class="menu__item${danger ? ' menu__item--danger' : ''}" role="menuitem" href="#${go}">${glyph ? icon(glyph) : ''}${esc(text)}</a>`).join('')
+    + '</div>';
+}
+
+/* ---------- Example data ---------- */
+
+const ME = { name: 'Hilde Example', initials: 'HE', email: 'hilde@example.test' };
+const JONAS = { name: 'Jonas Example', initials: 'JE', email: 'jonas@example.test' };
+const GAMES = [
+  { id: 2, name: 'Snake', description: 'Classic arcade snake', count: 25, owner: 'Hilde Example', created: '2026-11-02' },
+  { id: 3, name: 'Pong', description: 'Two paddles and one ball', count: 10, owner: 'Jonas Example', created: '2026-11-05' },
+  { id: 5, name: 'Tetris Clone', description: 'Falling blocks, endless mode', count: 50, owner: 'Hilde Example', created: '2026-11-09' },
+  { id: 7, name: 'Space Dodge', description: '', count: 25, owner: 'Mila Example', created: '2026-11-12' },
+  { id: 9, name: 'Maze Runner', description: 'Find the exit as fast as you can', count: 100, owner: 'Anton Example', created: '2026-11-18' },
+];
+const SNAKE_SCORES = [
+  [1, 'Hilde', 4200, 'Nov 24'], [2, 'Jonas', 3900, 'Nov 23'], [3, 'Mila', 3650, 'Nov 20'], [4, 'Anton', 3650, 'Nov 22'],
+  [5, 'Sofie', 3100, 'Nov 19'], [6, 'Luca', 2800, 'Nov 18'], [7, 'Hilde', 2450, 'Nov 12'], [8, 'Nora', 1900, 'Nov 10'],
+];
+const TIMEZONES = ['UTC', 'Europe/Brussels', 'Europe/London', 'America/New_York', 'Asia/Tokyo'];
+
+/* ---------- The app shell: SPA and Admin Console ---------- */
+
+const SPA_NAV = [['Games', 'lists', 'dashboard'], ['My games', 'tasks', 'my-games'], ['My scores', 'status-completed', 'my-scores']];
+const ADMIN_NAV = [['Overview', 'overview', 'admin-overview'], ['Users', 'people', 'admin-users'], ['Games', 'lists', 'admin-games'], ['Tokens', 'sessions', 'admin-tokens'], ['Logs', 'logs', 'admin-logs'], ['Changelog', 'note', 'admin-changelog']];
+const current = (on) => (on ? ' aria-current="page"' : '');
+
+/** The inbox bell: a link to the inbox view, with the unread count in its badge; current while the view shows. */
+function bell(o) {
+  const unread = o.unread ?? UNREAD;
+  const name = unread ? `Inbox, ${unread} unread` : 'Inbox';
+  return `<a class="icon-button app__notifications-button" href="#inbox" aria-label="${name}"${o.current === 'Inbox' ? ' aria-current="page"' : ''}>${icon('bell')}`
+    + `${unread ? `<span class="badge badge--count app__notifications-count" aria-hidden="true">${unread}</span>` : ''}</a>`;
+}
+
+function topBar(o) {
+  const brand = o.admin ? link('Hiscores Admin', 'admin-overview', 'app__brand') : link('Hiscores', 'dashboard', 'app__brand');
+  const toggle = o.nav
+    ? `<button class="app__nav-toggle icon-button" type="button" aria-expanded="true" aria-controls="wf-nav-panel" aria-label="Navigation">${icon('nav-menu')}</button>`
+    : '';
+  const person = o.person ?? ME;
+  let actions;
+  if (!o.user) {
+    actions = button('Sign in', '', 'data-wf-go="dashboard/signed-in"');
+  }
+  else {
+    const entries = o.admin
+      ? [['Back to Hiscores', 'dashboard', 'back'], ['Sign out', 'dashboard/signed-out', '']]
+      : [['Account', 'account', 'user'], ['Recycle bin', 'recycle-bin', 'bin'], ...(o.isAdmin ? [['Admin Console', 'admin-overview', 'settings']] : []), ['Help', 'help', 'help']];
+    actions = (o.admin ? '' : bell(o))
+      + '<div class="account-menu">'
+      + `<button class="account-menu__button" type="button" aria-expanded="false" aria-controls="wf-account" aria-haspopup="menu" aria-label="${person.name}">`
+      + `<span class="avatar avatar--sm avatar--initials" aria-hidden="true">${person.initials}</span></button>`
+      + `<div class="menu account-menu__panel" id="wf-account" role="menu" popover="auto"${o.menuOpen ? ' data-wf-open' : ''}><p class="account-menu__name" aria-hidden="true">${person.name}</p>`
+      + entries.map(([text, go, glyph]) => `<a class="menu__item" role="menuitem" href="#${go}"${current(o.current === text)}>${glyph ? icon(glyph) : ''}${text}</a>`).join('')
+      + '</div></div>';
+  }
+  return `<header class="app__top-bar">${toggle}${brand}<div class="app__top-actions">${actions}</div></header>`;
+}
+
+function sidebar(o) {
+  if (!o.nav) {
+    return '';
+  }
+  const items = o.admin ? ADMIN_NAV : SPA_NAV;
+  return `<nav class="app__sidebar" id="wf-nav-panel" aria-label="Main" popover="auto"><ul class="app__nav-list">`
+    + items.map(([name, glyph, go]) => `<li><a class="app__nav-item" href="#${go}"${current(o.current === name)}>${icon(glyph)}${name}</a></li>`).join('')
+    + '</ul>'
+    + (o.admin ? `<ul class="app__nav-list app__nav-list--end"><li><a class="app__nav-item" href="#dashboard">${icon('back')}Back to Hiscores</a></li></ul>` : '')
+    + '</nav>';
+}
+
+function bottomNav(o) {
+  if (!o.nav || o.admin) {
+    return '';
+  }
+  return `<nav class="app__bottom-nav" aria-label="Main"><ul class="app__nav-list">`
+    + SPA_NAV.map(([name, glyph, go]) => `<li><a class="app__nav-item" href="#${go}"${current(o.current === name)}>${icon(glyph)}${name}</a></li>`).join('')
+    + '</ul></nav>';
+}
+
+/** Assemble a screen. `view` is the main area; `panel` the admin detail panel; `banners` the banner strip above the main area. */
+function shell(o) {
+  const width = o.admin ? '' : ' app--width-content';
+  return `<div class="app app--scroll-main${width}">`
+    + topBar(o) + sidebar(o)
+    + (o.banners ? `<div class="app__banners">${o.banners}</div>` : '')
+    + `<main class="app__main" id="main" tabindex="-1">${o.view}</main>`
+    + (o.panel ? `<aside class="app__side-panel" aria-label="Details">${o.panel}</aside>` : '')
+    + bottomNav(o)
+    + `<div class="app__overlays"><div class="toast-region" role="region" aria-label="Notifications">${o.toast ?? ''}</div>${o.fab ?? ''}</div></div>${o.overlay ?? ''}`;
+}
+
+const spa = (o) => shell({ nav: Boolean(o.user), isAdmin: true, ...o });
+const admin = (o) => shell({ admin: true, user: true, nav: true, ...o });
+
+/* ---------- SPA: Dashboard ---------- */
+
+function gameRows(games) {
+  return `<ul class="list row__list" role="list" aria-label="Games">${games.map((game) => `<li class="row">`
+    + `<span class="row__main">${link(`<strong>${esc(game.name)}</strong>`, 'leaderboard')}${game.description ? meta(esc(game.description)) : ''}</span>`
+    + `<span class="row__actions">${chip(`Top ${game['score-count'] ?? game.count}`)}</span></li>`).join('')}</ul>`;
+}
+
+function dashboard(o) {
+  const state = o.state;
+  const signedIn = state !== 'signed-out' && state !== 'session-expired';
+  const query = { search: 'sn', 'no-match': 'zzz' }[state] ?? '';
+  const create = signedIn && o.wide ? linkButton('New game', 'game-editor/new', 'button') : '';
+  const head = viewHeader('Games', state === 'empty' ? '' : state === 'search' ? '1 game matches' : state === 'no-match' ? '0 games match' : `${GAMES.length} games`);
+  const search = toolbar('Search games', field('Search games', query, { type: 'search', placeholder: 'Game name' }) + create);
+  let body;
+  if (state === 'loading') {
+    body = loading('Loading games…');
+  }
+  else if (state === 'error') {
+    body = banner('danger', 'The games could not be loaded. Check your connection and try again.', button('Retry', 'button--quiet'));
+  }
+  else if (state === 'empty') {
+    body = emptyState('lists', 'No games yet', 'Create the first game and share its leaderboard.', signedIn ? linkButton('Create a game', 'game-editor/new', 'button') : '');
+  }
+  else if (state === 'no-match') {
+    body = emptyState('search', 'No games match', 'No game name contains “zzz”. Try a shorter search.', button('Clear search', 'button--secondary'));
+  }
+  else {
+    body = gameRows(state === 'search' ? GAMES.filter((game) => game.name.toLowerCase().includes('sn')) : GAMES);
+  }
+  const banners = state === 'session-expired' ? banner('danger', 'Your session has expired. Sign in again to continue.', button('Sign in', 'button--quiet')) : '';
+  const showFab = signedIn && !o.wide && !['loading', 'error', 'empty'].includes(state);
+  return spa({ user: signedIn, current: 'Games', banners, view: head + (state === 'loading' || state === 'error' ? '' : search) + body,
+    menuOpen: o.menuOpen, person: o.person, isAdmin: o.isAdmin, fab: showFab ? fab('New game', 'game-editor/new') : '' });
+}
+
+/* ---------- SPA: Leaderboard ---------- */
+
+function leaderboard(o) {
+  const owner = ['owner', 'delete-score', 'score-deleted'].includes(o.state);
+  if (o.state === 'not-found') {
+    return spa({ user: true, current: 'Games', view: viewHeader('Game not found') + emptyState('alert', 'This game does not exist', 'It may have been moved to the recycle bin by its owner.', linkButton('All games', 'dashboard', 'button')) });
+  }
+  const head = viewHeader('Snake', 'Top 25 · Classic arcade snake · by Hilde Example');
+  const actions = owner
+    ? actionsRow(`${linkButton('Edit game', 'game-editor/edit')}${linkButton('Sharing tokens', 'token-manager')}${linkButton('Add score', 'add-score-signed-in', 'button')}`)
+    : '';
+  const limit = toolbar('Leaderboard size', field('Show', 'Top 25', { control: ['Top 10', 'Top 25', 'Top 100'] }));
+  const scores = o.state === 'score-deleted' ? SNAKE_SCORES.filter(([, player]) => player !== 'Anton').map(([, player, score, time], i) => [i + 1, player, score, time]) : SNAKE_SCORES;
+  const rows = scores.map(([rank, player, score, time]) => [String(rank), esc(player), number(score), nowrap(time),
+    ...(owner ? [iconButton('bin', `Delete score ${rank} by ${player}`, 'data-wf-go="leaderboard/delete-score"')] : [])]);
+  const head2 = [['Rank', true], ['Player'], ['Score', true], ['Achieved'], ...(owner ? [['Actions']] : [])];
+  let body;
+  if (o.state === 'empty') {
+    body = emptyState('note', 'No scores yet', 'Scores appear here as soon as the first one is submitted.', owner ? linkButton('Add score', 'add-score-signed-in', 'button') : '');
+  }
+  else {
+    body = table('Snake leaderboard', head2, rows, { headerCell: -1 })
+      + (owner ? '' : meta('Have a sharing link for this game? Open it to submit a score.'));
+  }
+  const overlay = o.state === 'delete-score'
+    ? dialog('Move this score to the recycle bin?', '<p>Anton’s score of 3,650 at rank 4 leaves the leaderboard and the scores below move up one place. You can restore it from the recycle bin for 30 days, as long as it still places.</p>',
+      `${button('Keep', 'button--secondary', 'data-dialog-close="cancel"')}${button('Move to recycle bin', 'button--danger', 'data-dialog-close="delete"')}`)
+    : '';
+  return spa({ user: o.state !== 'visitor', current: 'Games', view: head + actions + (o.state === 'empty' ? '' : limit) + body, overlay,
+    toast: o.state === 'score-deleted' ? toast('Score moved to the recycle bin.', 'Undo') : '' });
+}
+
+/* ---------- SPA: Submit a score ---------- */
+
+function scoreForm(o, { signedIn }) {
+  const s = o.state;
+  const blocked = s === 'invalid-token';
+  const bad = s === 'error';
+  const filled = s === 'filled' || s === 'form';
+  const name = signedIn
+    ? field('Player', ME.name, { readonly: true, hint: 'Your score is saved under your account name.' })
+    : field('Player name', bad ? '' : filled ? 'Hilde' : '', { required: true, disabled: blocked, error: bad ? 'Enter your player name.' : '', hint: bad ? '' : 'Shown on the leaderboard, up to 250 characters.' });
+  const scoreField = field('Score', bad ? 'abc' : (filled || s === 'placed') ? '3650' : '', { type: bad ? 'text' : 'number', required: true, disabled: blocked, error: bad ? 'Enter a whole number.' : '', attrs: 'inputmode="numeric"' });
+  const time = field('Achievement time', '', { type: 'datetime-local', disabled: blocked, hint: 'Optional. Leave empty to use the time of submission.' });
+  const ready = signedIn ? true : filled;
+  const result = {
+    placed: banner('success', 'Your score of <strong>3,650</strong> placed <strong>#3</strong> on the Snake leaderboard.', linkButton('View leaderboard', 'leaderboard', 'button button--quiet')),
+    'not-placed': banner('info', 'Not placed. 25 scores rank above 1,200, so it was not saved.', linkButton('View leaderboard', 'leaderboard', 'button button--quiet')),
+    'invalid-token': banner('danger', 'This sharing link is not valid any more. Ask the game owner for a new one.'),
+  }[s] ?? '';
+  const via = signedIn ? '' : banner('info', 'You are submitting with a sharing link. Sign in to save the score under your account.', button('Sign in', 'button--quiet', 'data-wf-go="add-score-signed-in/form"'));
+  const summary = bad ? errorSummary(['Enter your player name.', 'Enter a whole number.']) : '';
+  const form = `<form class="form wf-score-form" id="form" novalidate>${summary}${name}${scoreField}${time}`
+    + actionsRow(`${linkButton('Cancel', 'leaderboard')}<button class="button" type="submit"${ready && !blocked ? '' : ' disabled'}>Submit score</button>`)
+    + '</form>';
+  return spa({ user: signedIn, current: 'Games', view: viewHeader('Snake', 'Submit a score') + (s === 'invalid-token' ? '' : via) + result + form });
+}
+const addScoreToken = (o) => scoreForm(o, { signedIn: false });
+const addScoreSignedIn = (o) => scoreForm(o, { signedIn: true });
+
+/* ---------- SPA: Game editor ---------- */
+
+function gameEditor(o) {
+  const isNew = o.state === 'new';
+  if (o.state === 'deleted') {
+    return myGames({ ...o, state: 'list', toast: toast('Snake moved to the recycle bin.', 'Undo'), without: 'Snake' });
+  }
+  const dup = o.state === 'duplicate';
+  const invalid = o.state === 'invalid';
+  const shrink = o.state === 'shrink';
+  const name = isNew ? '' : dup ? 'Pong' : 'Snake';
+  const count = invalid ? '2000' : shrink ? '10' : '25';
+  const summary = dup ? errorSummary(['A game named Pong already exists.']) : invalid ? errorSummary(['Score count must be from 3 to 1000.']) : '';
+  const warn = shrink ? banner('warning', 'Saving removes the 15 lowest scores. This cannot be undone.') : '';
+  const form = `<form class="form" id="form" novalidate>${summary}${warn}`
+    + field('Name', name, { required: true, counter: `${name.length} / 100`, error: dup ? 'A game named Pong already exists.' : '', hint: 'Unique across all games.' })
+    + field('Description', isNew ? '' : 'Classic arcade snake', { control: 'textarea', counter: `${isNew ? 0 : 20} / 1000`, hint: 'Optional.' })
+    + field('Score count', count, { type: 'number', required: true, error: invalid ? 'Score count must be from 3 to 1000.' : '', hint: 'How many top scores the leaderboard keeps, 3 to 1000. Lowering it removes the lowest scores.', attrs: 'min="3" max="1000"' })
+    + actionsRow(`${linkButton('Cancel', isNew ? 'dashboard' : 'leaderboard')}${`<button class="button" type="submit"${isNew ? ' disabled' : ''}>${isNew ? 'Create game' : shrink ? 'Save and remove 15 scores' : 'Save game'}</button>`}`)
+    + '</form>';
+  const danger = isNew ? '' : dangerZone('Moves Snake to the recycle bin with its 8 scores and 3 sharing tokens. You can restore it there for 30 days.',
+    button('Delete game', 'button--danger', 'data-wf-go="game-editor/delete"'));
+  const overlay = o.state === 'delete'
+    ? dialog('Move Snake to the recycle bin?', '<p>Snake leaves the games list with its 8 scores and 3 sharing tokens, and its sharing links stop working. You can restore it from the recycle bin for 30 days.</p>',
+      `${button('Keep', 'button--secondary', 'data-dialog-close="cancel"')}${button('Move to recycle bin', 'button--danger', 'data-dialog-close="delete"')}`)
+    : '';
+  return spa({ user: true, current: 'My games', view: viewHeader(isNew ? 'New game' : 'Edit game', isNew ? '' : 'Snake') + form + danger, overlay });
+}
+
+/* ---------- SPA: Sharing tokens ---------- */
+
+const TOKENS = [
+  { id: 249, secret: '9d41e0b7c2a85f36', created: '2026-12-01 08:30', used: 'Never used', expires: 'Never' },
+  { id: 245, secret: '7f3a9c1e5b24d8a0', created: '2026-11-24 10:15', used: '2026-11-30 08:02', expires: 'Never' },
+  { id: 238, secret: 'c05b6e2d8f1a3974', created: '2026-11-10 16:40', used: '2026-11-28 19:21', expires: '2026-12-31 23:59' },
+];
+
+function tokenRows(tokens, confirm) {
+  return `<ul class="list row__list" role="list" aria-label="Sharing tokens">${tokens.map((token) => `<li class="row">`
+    + `<span class="row__main"><strong>Token ${token.id}</strong>${confirm === token.id ? '' : ''}`
+    + `<code class="wf-link">https://hiscores.example/#/games/2?token=${token.secret}</code>`
+    + meta(`Created ${token.created} · Last used ${token.used} · Expires ${token.expires}`) + '</span>'
+    + `<span class="row__actions">${confirm === token.id ? inlineConfirm('Revoke this link?', 'Revoke')
+      : `${button('Copy link', 'button--secondary button--small', 'data-wf-go="token-manager/copied"')}${button('Revoke', 'button--secondary button--danger button--small', 'data-wf-go="token-manager/revoke-one"')}`}</span></li>`).join('')}</ul>`;
+}
+
+function tokenManager(o) {
+  const s = o.state;
+  const tokens = s === 'created' ? TOKENS : s === 'empty' ? [] : TOKENS.slice(1);
+  const head = viewHeader('Sharing tokens', 'Snake · anyone with a link can submit scores to this game');
+  const actions = actionsRow(`${linkButton('Back to leaderboard', 'leaderboard')}${o.wide && tokens.length ? button('Create token', '', 'data-wf-go="token-manager/created"') : ''}`);
+  const body = tokens.length
+    ? tokenRows(tokens, s === 'revoke-one' ? 245 : 0)
+    : emptyState('sessions', 'No sharing tokens', 'Create a token to get a link that lets players without an account submit scores.', button('Create token', '', 'data-wf-go="token-manager/created"'));
+  const danger = tokens.length ? dangerZone(`Revokes all ${tokens.length} sharing links of Snake at once. Scores already submitted stay on the leaderboard.`,
+    button('Revoke all', 'button--danger', 'data-wf-go="token-manager/revoke-all"')) : '';
+  const overlay = s === 'revoke-all'
+    ? dialog('Revoke all 2 tokens?', '<p>Every sharing link for Snake stops working immediately. Scores already submitted stay on the leaderboard.</p>',
+      `${button('Keep', 'button--secondary', 'data-dialog-close="cancel"')}${button('Revoke all', 'button--danger', 'data-dialog-close="revoke"')}`)
+    : '';
+  const toastHtml = s === 'created' ? toast('Token 249 created. Its link is at the top of the list.') : s === 'copied' ? toast('Link copied to the clipboard.') : '';
+  return spa({ user: true, current: 'My games', view: head + actions + body + danger, overlay, toast: toastHtml,
+    fab: !o.wide && tokens.length ? fab('Create token', 'token-manager/created') : '' });
+}
+
+/* ---------- SPA: My games and My scores ---------- */
+
+function myGames(o) {
+  const mine = GAMES.filter((game) => game.owner === ME.name && game.name !== o.without);
+  const head = viewHeader('My games', o.state === 'empty' ? '' : `${mine.length} games`);
+  const create = o.wide ? actionsRow(linkButton('New game', 'game-editor/new', 'button')) : '';
+  if (o.state === 'empty') {
+    return spa({ user: true, current: 'My games', view: head + emptyState('lists', 'You have no games yet', 'Create a game to get a leaderboard and sharing links.', linkButton('Create a game', 'game-editor/new', 'button')) });
+  }
+  const rows = `<ul class="list row__list" role="list" aria-label="My games">${mine.map((game) => `<li class="row">`
+    + `<span class="row__main">${link(`<strong>${esc(game.name)}</strong>`, 'leaderboard')}${meta(`${esc(game.description)} · Top ${game.count}`)}</span>`
+    + `<span class="row__actions">${linkButton('Edit', 'game-editor/edit', 'button button--secondary button--small')}${linkButton('Tokens', 'token-manager', 'button button--secondary button--small')}</span></li>`).join('')}</ul>`;
+  return spa({ user: true, current: 'My games', view: head + create + rows, toast: o.toast ?? '', fab: o.wide ? '' : fab('New game', 'game-editor/new') });
+}
+
+function myScores(o) {
+  const head = viewHeader('My scores', o.state === 'empty' ? '' : '4 scores in 3 games · grouped by game, best rank first');
+  if (o.state === 'empty') {
+    return spa({ user: true, current: 'My scores', view: head + emptyState('status-completed', 'No scores yet', 'Scores you submit while signed in appear here.', linkButton('Browse games', 'dashboard', 'button')) });
+  }
+  const groups = [['Pong', [[2, 2200, 'Nov 21, 2026']]], ['Snake', [[1, 4200, 'Nov 24, 2026'], [7, 2450, 'Nov 12, 2026']]], ['Tetris Clone', [[5, 18400, 'Nov 15, 2026']]]];
+  const view = groups.map(([game, scores]) => `<section aria-label="${game}"><h2>${link(esc(game), 'leaderboard')}</h2>`
+    + table(`${game} scores`, [['Rank', true], ['Score', true], ['Achieved']], scores.map(([rank, score, time]) => [`#${rank}`, number(score), time])) + '</section>').join('');
+  return spa({ user: true, current: 'My scores', view: head + view });
+}
+
+/* ---------- SPA: Account and sign-in ---------- */
+
+function account(o) {
+  const s = o.state;
+  const pending = s === 'pending-deletion';
+  const banners = pending ? banner('warning', 'Your account is marked for deletion and will be removed on <strong>2026-12-24</strong>.', button('Undo deletion', 'button--quiet')) : '';
+  const profile = `<section class="card" aria-labelledby="wf-profile"><h2 class="card__title" id="wf-profile">Profile</h2><form class="form" id="form" novalidate>`
+    + field('Name', ME.name, { readonly: true, hint: 'Managed in your Auth account.' })
+    + field('Email', ME.email, { readonly: true, type: 'email' })
+    + field('Time zone', s === 'saved' ? 'Europe/Brussels' : 'UTC', { control: TIMEZONES, disabled: pending, hint: 'Times are shown in this zone.' })
+    + actionsRow(`<button class="button" type="submit"${s === 'saved' || pending ? ' disabled' : ''}>Save profile</button>`) + '</form></section>';
+  const appearance = `<section class="card" aria-labelledby="wf-theme"><h2 class="card__title" id="wf-theme">Appearance</h2>${segmented('Theme', ['System', 'Light', 'Dark'], 'System')}</section>`;
+  const session = `<section class="card" aria-labelledby="wf-session"><h2 class="card__title" id="wf-session">Session</h2><p>Signed in for up to 30 days on this device.</p>${actionsRow(button('Sign out', 'button--secondary', 'data-wf-go="dashboard/signed-out"'))}</section>`;
+  const text = 'Marks your account for deletion. You have 30 days to undo it before the account is removed with your games and scores.';
+  const danger = pending ? ''
+    : s === 'confirm-delete'
+      ? dangerZone(text, inlineConfirm('Mark your account for deletion?', 'Mark for deletion'), { raw: true })
+      : dangerZone(text, button('Delete account', 'button--danger', 'data-wf-go="account/confirm-delete"'));
+  return spa({ user: true, current: 'Account', banners, view: viewHeader('Account') + `<div class="wf-cards">${profile}${appearance}${session}${danger}</div>`, toast: s === 'saved' ? toast('Profile saved.') : '' });
+}
+
+function authCallback(o) {
+  const s = o.state;
+  const body = s === 'signing-in'
+    ? `<div class="empty-state"><span class="spinner" aria-hidden="true"></span><h1 class="empty-state__title">Signing you in</h1><p class="empty-state__text" role="status">Checking your sign-in with Auth…</p></div>`
+    : emptyState('alert', 'Sign-in failed', 'The sign-in code expired or was already used. Start again to get a new one.',
+      `${button('Try again', '')}${linkButton('Back to games', 'dashboard')}`).replace('<h2 class="empty-state__title">', '<h1 class="empty-state__title">').replace('</h2>', '</h1>');
+  return spa({ user: false, view: body });
+}
+
+/* ---------- SPA: User menu, Recycle bin, Help, Inbox ---------- */
+
+const userMenu = (o) => dashboard({ ...o, state: 'signed-in', menuOpen: true, person: o.state === 'user' ? JONAS : ME, isAdmin: o.state !== 'user' });
+
+/** Example recycle bin entries: the games and scores of the user that were deleted less than 30 days ago. */
+const BIN = [
+  { type: 'Game', name: 'Tetris Clone', deleted: 'Deleted Dec 5', purge: 'Purged on Jan 4' },
+  { type: 'Score', name: 'Hilde · 4,200 in Snake', deleted: 'Deleted Dec 7', purge: 'Purged on Jan 6' },
+  { type: 'Score', name: 'Anton · 3,650 in Snake', deleted: 'Deleted Dec 6', purge: 'Purged on Jan 5' },
+];
+
+function recycleBin(o) {
+  const s = o.state;
+  const items = s === 'restored' ? BIN.slice(1) : BIN;
+  if (s === 'empty') {
+    return spa({ user: true, current: 'Recycle bin', view: viewHeader('Recycle bin') + emptyState('bin', 'The recycle bin is empty', 'Deleted games and scores stay here for 30 days.') });
+  }
+  const games = items.filter((item) => item.type === 'Game').length;
+  const scores = items.length - games;
+  const head = viewHeader('Recycle bin', `${items.length} entries · deleted games and scores stay here for 30 days`);
+  const empty = s === 'confirm-empty'
+    ? inlineConfirm(`Permanently delete ${games} game and ${scores} scores? This cannot be undone.`, 'Delete all')
+    : actionsRow(button('Empty recycle bin', 'button--secondary button--danger', 'data-wf-go="recycle-bin/confirm-empty"'));
+  const failed = s === 'restore-failed' ? banner('warning', 'Anton’s score of 3,650 could not be restored: it no longer places in the top 25 of Snake.') : '';
+  const filter = toolbar('Filter the recycle bin', segmented('Show', ['All', 'Games', 'Scores'], 'All'));
+  const rows = `<ul class="list row__list" role="list" aria-label="Deleted games and scores">${items.map((item) => `<li class="row">`
+    + `<span class="row__main wf-bin-main"><span class="wf-bin-type">${chip(item.type)}</span><strong class="wf-bin-name">${esc(item.name)}</strong><span class="wf-bin-meta">${meta(`${item.deleted} · ${item.purge}`)}</span></span>`
+    + `<span class="row__actions">${button(`Restore${hidden(` ${item.name}`)}`, 'button--secondary button--small')}${button(`${icon('close')}Delete permanently${hidden(` ${item.name}`)}`, 'button--secondary button--danger button--small')}</span></li>`).join('')}</ul>`;
+  return spa({ user: true, current: 'Recycle bin', view: head + empty + failed + filter + rows, toast: s === 'restored' ? toast('Tetris Clone restored. It is back in My games.') : '' });
+}
+
+/** Example releases of CHANGELOG.md, newest first; entries are grouped by area. */
+const RELEASES = [
+  { version: '0.2.0-pre', status: 'in-development', date: null, latest: false, groups: [
+    ['SPA', ['Added the recycle bin, the inbox, and the help screen.']],
+    ['API', ['Added <code>GET /api/recycle-bin</code> and the notification routes.']],
+  ] },
+  { version: '0.1.0', status: 'released', date: '2026-12-01', latest: true, groups: [
+    ['SPA', ['Dashboard, leaderboards, and score submission with sharing links.']],
+    ['BackEnd', ['Score ranking, retention, and the sharing token routes.']],
+    ['DevEx', ['Bootstrap script and the design conformance check.']],
+  ] },
+];
+
+/** Release notes in the markup of the package's release-notes renderer; `level` is the heading level of a version. */
+function releaseNotes(releases, level = 2) {
+  return `<div class="release-notes">${releases.map((release) => {
+    const id = nextId();
+    const state = release.status === 'released' ? ['Released', 'check'] : ['In development', 'clock'];
+    return `<section class="release-notes__release release-notes__release--open" aria-labelledby="${id}"><div class="release-notes__head">`
+      + `<h${level} class="release-notes__version" id="${id}">${esc(release.version)}</h${level}>`
+      + `<span class="chip chip--status" data-release-notes-status="${release.status}">${icon(state[1])}${state[0]}</span>`
+      + `<span class="release-notes__tag">${release.date ?? 'No release date'}</span>${release.latest ? '<span class="badge badge--success">Latest</span>' : ''}</div>`
+      + `<div class="release-notes__panel">${release.groups.map(([area, entries]) => `<div class="release-notes__group"><h${level + 1} class="release-notes__area">${esc(area)}</h${level + 1}>`
+        + `<ul class="release-notes__entries">${entries.map((entry) => `<li class="release-notes__entry"><span class="release-notes__text">${entry}</span></li>`).join('')}</ul></div>`).join('')}</div></section>`;
+  }).join('')}</div>`;
+}
+
+function help(o) {
+  const s = o.state;
+  const topics = ['App info', 'Welcome', 'FAQ', 'Release notes'];
+  const picked = { faq: 'FAQ', 'release-notes': 'Release notes' }[s] ?? 'All topics';
+  const topic = (name) => `<button class="chip chip--filter" type="button" aria-pressed="${name === picked}">${name}</button>`;
+  const card = (id, title, body) => `<section class="card help-page__section" aria-labelledby="help-${id}"><h2 class="card__title" id="help-${id}">${title}</h2>${body}</section>`;
+  const faq = (question, answer, open) => {
+    const id = nextId();
+    return `<div class="collapsible help-page__faq"><button class="collapsible__toggle help-page__faq-question" type="button" aria-expanded="${open}" aria-controls="${id}">`
+      + `<span class="help-page__faq-question-text">${esc(question)}</span>${icon('chevron-down', 'collapsible__icon')}</button>`
+      + `<div class="collapsible__panel" id="${id}"${open ? '' : ' hidden'}><p>${answer}</p></div></div>`;
+  };
+  const cards = {
+    'App info': card('info', 'Application info &amp; support', `<p class="card__text">Version 0.1.0 · Built 1 Dec 2026</p><div class="help-page__actions">${button('Requirements and source code', 'button--secondary')}</div>`),
+    Welcome: card('welcome', 'Welcome to Hiscores', '<p>Hiscores keeps the top scores of your games. Anyone can read a leaderboard; sign in to create games, or use a sharing link to submit a score without an account.</p>'
+      + '<ol class="help-page__steps"><li>Open Games to browse the leaderboards.</li><li>Create a game and choose how many top scores it keeps.</li><li>Create a sharing token and send its link to your players.</li></ol>'),
+    FAQ: card('faq', 'Frequently asked questions', '<div class="help-page__faq-list">'
+      + faq('How are scores ranked?', 'The highest score ranks first. Equal scores rank by the earlier achievement time, then by the earlier submission.', true)
+      + faq('How do I let players without an account submit scores?', 'Open your game, choose Sharing tokens, create a token, and send its link.', false)
+      + faq('Why was my score not saved?', 'A leaderboard keeps only its top scores, 25 by default. A score below the last place is not saved.', false)
+      + faq('How long do deleted games and scores stay in the recycle bin?', 'Thirty days. Restore them from the recycle bin before then; afterwards they are removed for good.', false)
+      + '</div>'),
+    'Release notes': card('release', 'Release notes', releaseNotes(RELEASES, 3)),
+  };
+  const view = viewHeader('Help') + '<div class="help-page"><div class="help-page__toolbar">'
+    + `<div class="help-page__search">${field('Search help', s === 'no-match' ? 'zzz' : '', { type: 'search', placeholder: 'Search guides, FAQ, or release notes' })}</div>`
+    + `<div class="help-page__filters" role="group" aria-label="Help topics">${topic('All topics')}${topics.map(topic).join('')}</div></div>`
+    + (s === 'no-match'
+      ? emptyState('search', 'No help matches', 'Nothing in the help contains “zzz”. Try another word.', button('Clear search', 'button--secondary'))
+      : `<div class="help-page__sections">${(picked === 'All topics' ? topics : [picked]).map((name) => cards[name]).join('')}</div>`)
+    + '</div>';
+  return spa({ user: true, current: 'Help', view });
+}
+
+/** Example notifications, newest first; `source` names what the server generated them for. */
+const NOTIFICATIONS = [
+  { source: 'score-submitted', type: 'info', title: 'New score on Snake', message: 'Nora scored 4,310, rank 1.', time: '10 minutes ago', full: 'Today 08:02', unread: true, go: 'leaderboard' },
+  { source: 'score-removed', type: 'warning', title: 'Score removed', message: 'Your score of 3,100 in Pong was removed by the owner.', time: '2 hours ago', full: 'Today 06:15', unread: true, go: 'my-scores' },
+  { source: 'game-removed', type: 'warning', title: 'Game moved to the recycle bin', message: 'An administrator moved your game Tetris to the recycle bin.', time: 'yesterday', full: 'Yesterday 17:30', unread: false, go: 'recycle-bin' },
+  { source: 'account-deletion-reminder', type: 'warning', title: 'Account deletion in 3 days', message: 'Your account is deleted in 3 days. Restore it in Account.', time: 'last week', full: '1 Dec 2026 10:15', unread: false, go: 'account/pending-deletion' },
+];
+const UNREAD = NOTIFICATIONS.filter((item) => item.unread).length;
+
+function inboxRow(item, checked) {
+  const tone = { warning: 'badge--warning', danger: 'badge--danger' }[item.type] ?? '';
+  return `<li class="row inbox__item${item.unread ? ' inbox__item--unread' : ''}"${item.unread ? ' data-inbox-unread="true"' : ''}>`
+    + `<label class="inbox__select"><input class="selection__control" type="checkbox"${checked ? ' checked' : ''}>${hidden(`Select ${item.title}`)}</label>`
+    + `<span class="row__main inbox__main"><span class="inbox__heading"><span class="inbox__title">${esc(item.title)}</span>`
+    + `<span class="badge${tone ? ` ${tone}` : ''}">${item.type[0].toUpperCase()}${item.type.slice(1)}</span>${item.unread ? '<span class="badge inbox__unread">Unread</span>' : ''}</span>`
+    + `<p class="inbox__message">${esc(item.message)}</p><span class="inbox__meta"><span class="chip" title="${item.full}">${icon('clock')}<time>${item.time}</time></span></span></span>`
+    + `<span class="row__actions inbox__actions"><a class="button button--secondary button--small" href="#${item.go}" aria-label="Open: ${esc(item.title)}">Open</a></span></li>`;
+}
+
+function inbox(o) {
+  const items = o.state === 'empty' ? [] : NOTIFICATIONS;
+  const selected = o.state === 'selected' ? 2 : 0;
+  const unread = items.filter((item) => item.unread).length;
+  const bar = `<div class="wf-inbox-bar"><label class="selection__row"><input class="selection__control" type="checkbox"${selected ? ' aria-checked="mixed"' : ''}> Select all</label>`
+    + `<p class="selection__count inbox__count" role="status">${selected} selected</p>`
+    + `<div class="selection__bar" role="group" aria-label="Bulk actions"${selected ? '' : ' hidden'}>${button('Mark read', 'button--secondary')}${button('Discard', 'button--danger')}</div></div>`;
+  const body = items.length
+    ? (o.state === 'offline' ? meta('Offline. Showing the last inbox.') : '')
+      + `<fieldset class="selection inbox__selection"><legend class="visually-hidden">Inbox</legend>${bar}`
+      + `<ul class="list row__list inbox__list" role="list" aria-label="Inbox">${items.map((item, i) => inboxRow(item, i < selected)).join('')}</ul></fieldset>`
+    : emptyState('bell', 'No notifications', 'Messages about your games and scores show here.');
+  return spa({ user: true, current: 'Inbox', unread, view: viewHeader('Inbox', items.length ? `${unread} unread · ${items.length} total` : '') + `<div class="inbox">${body}</div>` });
+}
+
+/* ---------- Admin Console ---------- */
+
+const USERS = [
+  { id: 1, name: 'Hilde Example', email: 'hilde@example.test', roles: ['admin'], active: '2026-12-08 08:12', state: 'Active', auth: 101, created: '2026-11-01' },
+  { id: 2, name: 'Jonas Example', email: 'jonas@example.test', roles: [], active: '2026-12-07 21:40', state: 'Active', auth: 102, created: '2026-11-03' },
+  { id: 3, name: 'Mila Example', email: 'mila@example.test', roles: [], active: '2026-12-06 17:05', state: 'Active', auth: 103, created: '2026-11-08' },
+  { id: 4, name: 'Anton Example', email: 'anton@example.test', roles: [], active: '2026-11-30 09:30', state: 'Marked for deletion', auth: 104, created: '2026-11-10' },
+  { id: 5, name: 'Sofie Example', email: 'sofie@example.test', roles: [], active: '2026-12-05 12:00', state: 'Active', auth: 105, created: '2026-11-14' },
+  { id: 6, name: 'Luca Example', email: 'luca@example.test', roles: [], active: '2026-12-01 18:45', state: 'Active', auth: 106, created: '2026-11-19' },
+];
+const stateChip = (state) => (state === 'Active' ? status('Active') : status('Marked for deletion', 'warning'));
+
+function adminOverview(o) {
+  const s = o.state;
+  const down = s === 'db-down';
+  const unreachable = s === 'unreachable';
+  const banners = unreachable ? banner('danger', 'The server cannot be reached. Retrying in 30 seconds.', button('Retry now', 'button--quiet'))
+    : down ? banner('danger', 'The server is running but the database is not connected.') : '';
+  const facts = (rows) => `<dl class="list list--facts list--compact">${rows.map(([term, value]) => `<dt class="list__term">${term}</dt><dd class="list__value">${value}</dd>`).join('')}</dl>`;
+  const server = facts([['Status', unreachable ? status('Unreachable', 'danger') : status('Running')], ['Version', link('0.1.0', 'admin-changelog')], ['Environment', 'production'], ['Build time', '2026-12-01T09:00:00Z'], ['Uptime', '3 days'], ['Logged-in sessions', '7']]);
+  const database = facts([['Status', down || unreachable ? status('Not connected', 'danger') : status('Connected')], ['Schema version', '1.0']]);
+  const view = viewHeader('Overview', 'Updated 08:12:40 · refreshes every 30 seconds while this page is visible')
+    + (s === 'loading' ? loading('Loading server status…')
+      : `<section aria-labelledby="wf-server"><h2 id="wf-server">Server</h2>${server}</section><section aria-labelledby="wf-db"><h2 id="wf-db">Database</h2>${database}</section>`);
+  return admin({ current: 'Overview', banners, view });
+}
+
+function detailPanel(user, o) {
+  const own = user.id === 1;
+  const marked = user.state !== 'Active';
+  const facts = `<dl class="list list--facts list--compact"><dt class="list__term">ID</dt><dd class="list__value">${user.id}</dd><dt class="list__term">Auth user ID</dt><dd class="list__value">${user.auth}</dd>`
+    + `<dt class="list__term">Roles</dt><dd class="list__value">${user.roles.length ? user.roles.map(chip).join('') : 'None'}</dd><dt class="list__term">Created</dt><dd class="list__value">${user.created}</dd>`
+    + `<dt class="list__term">Last active</dt><dd class="list__value">${user.active}</dd><dt class="list__term">State</dt><dd class="list__value">${stateChip(user.state)}</dd>`
+    + (marked ? '<dt class="list__term">Removal date</dt><dd class="list__value">2026-12-24</dd>' : '') + '</dl>';
+  const profile = `<form class="form" novalidate>${field('Name', user.name, { required: true })}${field('Email', user.email, { readonly: true, hint: 'Managed in Auth.' })}${field('Time zone', 'UTC', { control: TIMEZONES })}${actionsRow('<button class="button" type="submit">Save profile</button>')}</form>`;
+  const dangerText = 'Mark for deletion starts the 30-day recovery period. Delete permanently removes the account, its games, and its tokens at once.';
+  let dangerBody;
+  if (own) {
+    dangerBody = `<div class="detail-panel__actions"><p>You cannot mark or delete your own account.</p>${button('Mark for deletion', 'button--secondary button--danger', 'disabled')}${button('Delete permanently', 'button--danger', 'disabled')}</div>`;
+  }
+  else if (o.state === 'delete-confirm') {
+    dangerBody = `<div class="detail-panel__actions"><p>${dangerText}</p>${inlineConfirm(`Delete ${user.name} permanently? This cannot be undone.`, 'Delete permanently')}</div>`;
+  }
+  else {
+    dangerBody = `<div class="detail-panel__actions"><p>${dangerText}</p>${marked ? button('Restore account', 'button--secondary') : button('Mark for deletion', 'button--secondary button--danger')}${button('Delete permanently', 'button--danger', 'data-wf-go="admin-users/delete-confirm"')}</div>`;
+  }
+  return `<div class="detail-panel"><header class="detail-panel__header"><h2 class="detail-panel__title" id="wf-detail" tabindex="-1">${esc(user.name)}</h2>${iconButton('close', 'Close user details', 'data-wf-go="admin-users/list"')}</header>`
+    + `<div class="detail-panel__body"><section class="detail-panel__section" aria-labelledby="wf-d1"><h3 id="wf-d1">Profile</h3>${profile}</section>`
+    + `<section class="detail-panel__section" aria-labelledby="wf-d2"><h3 id="wf-d2">Facts</h3>${facts}</section>`
+    + `<section class="detail-panel__section detail-panel__danger" aria-labelledby="wf-d3"><h3 id="wf-d3">Danger zone</h3>${dangerBody}</section></div></div>`;
+}
+
+function adminUsers(o) {
+  const s = o.state;
+  const noMatch = s === 'no-match';
+  const picked = { details: USERS[1], 'delete-confirm': USERS[1], marked: USERS[3], 'own-account': USERS[0] }[s];
+  const tools = toolbar('Filter users',
+    field('Filter users', noMatch ? 'morgan' : '', { type: 'search', placeholder: 'Name or email' })
+    + field('State', 'All states', { control: ['All states', 'Active', 'Marked for deletion'] })
+    + field('Page size', '20', { control: ['20', '50', '100'] }));
+  const rows = USERS.map((user) => [String(user.id), esc(user.name), esc(user.email), user.roles.length ? user.roles.map(chip).join('') : '', nowrap(user.active.slice(0, 10)), stateChip(user.state),
+    button(`Details${hidden(` of ${user.name}`)}`, 'button--secondary button--small', 'data-wf-go="admin-users/details"')]);
+  const selected = picked ? USERS.indexOf(picked) : -1;
+  const body = noMatch
+    ? emptyState('search', 'No users match', 'No name or email contains “morgan”.', button('Clear filter', 'button--secondary'))
+    : table('Users', picked ? [['Name'], ['Email'], ['State'], ['Details']] : [['ID', true], ['Name'], ['Email'], ['Roles'], ['Last active'], ['State'], ['Details']], picked ? rows.map((r) => [r[1], r[2], r[5], r[6]]) : rows, { selected, headerCell: picked ? 0 : 1 }) + pager('Users pages', 'Page 1 · 6 users shown', { first: true, last: true });
+  return admin({ current: 'Users', view: viewHeader('Users', noMatch ? '0 users match' : `${USERS.length} users`) + tools + body, panel: picked ? detailPanel(picked, o) : '' });
+}
+
+function gamePanel(game, o) {
+  const tokens = [['249', 'Never used'], ['245', '2026-11-30'], ['238', '2026-11-28']];
+  const facts = `<dl class="list list--facts list--compact"><dt class="list__term">ID</dt><dd class="list__value">${game.id}</dd><dt class="list__term">Owner</dt><dd class="list__value">${esc(game.owner)}</dd>`
+    + `<dt class="list__term">Score count</dt><dd class="list__value">${game.count}</dd><dt class="list__term">Created</dt><dd class="list__value">${game.created}</dd></dl>`;
+  const list = `<ul class="wf-code-list" aria-label="Add-score tokens">${tokens.map(([id, used]) => `<li>Token ${id} ${meta(`Last used ${used}`)}</li>`).join('')}</ul>`
+    + actionsRow(linkButton('Manage in Tokens', 'admin-tokens'));
+  const text = 'Owners move a game to their recycle bin instead. Delete permanently removes the game with its scores and sharing tokens at once.';
+  const danger = o.state === 'delete-confirm'
+    ? `<div class="detail-panel__actions"><p>${text}</p>${inlineConfirm(`Delete ${game.name} permanently? This cannot be undone.`, 'Delete permanently')}</div>`
+    : `<div class="detail-panel__actions"><p>${text}</p>${button('Delete permanently', 'button--danger', 'data-wf-go="admin-games/delete-confirm"')}</div>`;
+  return `<div class="detail-panel"><header class="detail-panel__header"><h2 class="detail-panel__title" id="wf-detail" tabindex="-1">${esc(game.name)}</h2>${iconButton('close', 'Close game details', 'data-wf-go="admin-games/list"')}</header>`
+    + `<div class="detail-panel__body"><section class="detail-panel__section" aria-labelledby="wf-g1"><h3 id="wf-g1">Facts</h3>${facts}</section>`
+    + `<section class="detail-panel__section" aria-labelledby="wf-g2"><h3 id="wf-g2">Sharing tokens</h3>${list}</section>`
+    + `<section class="detail-panel__section detail-panel__danger" aria-labelledby="wf-g3"><h3 id="wf-g3">Danger zone</h3>${danger}</section></div></div>`;
+}
+
+function adminGames(o) {
+  const s = o.state;
+  const noMatch = s === 'no-match';
+  const picked = s === 'details' || s === 'delete-confirm' ? GAMES[1] : null;
+  const tools = toolbar('Filter games', field('Filter games', noMatch ? 'zzz' : '', { type: 'search', placeholder: 'Game or owner name' }) + field('Page size', '20', { control: ['20', '50', '100'] }));
+  const rows = GAMES.map((game) => [String(game.id), link(esc(game.name), 'leaderboard'), esc(game.owner), String(game.count), nowrap(game.created),
+    button(`Details${hidden(` of ${game.name}`)}`, 'button--secondary button--small', 'data-wf-go="admin-games/details"')]);
+  const body = noMatch
+    ? emptyState('search', 'No games match', 'No game or owner name contains “zzz”.', button('Clear filter', 'button--secondary'))
+    : table('All games', picked ? [['Name'], ['Owner'], ['Score count', true], ['Details']] : [['ID', true], ['Name'], ['Owner'], ['Score count', true], ['Created'], ['Details']], picked ? rows.map((r) => [r[1], r[2], r[3], r[5]]) : rows, { headerCell: picked ? 0 : 1, selected: picked ? GAMES.indexOf(picked) : -1 }) + pager('Games pages', 'Page 1 · 5 games shown', { first: true, last: true });
+  return admin({ current: 'Games', view: viewHeader('Games', noMatch ? '0 games match' : `${GAMES.length} games from all owners`) + tools + body, panel: picked ? gamePanel(picked, o) : '' });
+}
+
+function adminTokens(o) {
+  const s = o.state;
+  const all = [
+    ['311', 'Session', 'Hilde Example', '2026-12-08 07:55', '2026-12-08 08:12', '2026-01-07', 'Active', true],
+    ['298', 'Session', 'Jonas Example', '2026-12-05 20:01', '2026-12-07 21:40', '2026-01-04', 'Active', false],
+    ['245', 'Add-score', 'Snake (game 2)', '2026-11-24 10:15', '2026-11-30 08:02', 'Never', 'Active', false],
+    ['240', 'Session', 'Mila Example', '2026-10-20 14:10', '2026-10-24 09:00', '2026-11-19', 'Expired', false],
+    ['199', 'Add-score', 'Pong (game 3)', '2026-10-02 11:30', 'Never used', '2026-11-02', 'Expired', false],
+  ];
+  const shown = s === 'expired' ? all.filter((row) => row[6] === 'Expired') : all;
+  const tools = toolbar('Filter tokens', field('Type', 'All types', { control: ['All types', 'Session', 'Add-score'] })
+    + field('State', s === 'expired' ? 'Expired' : 'All states', { control: ['All states', 'Active', 'Expired'] }) + field('Page size', '20', { control: ['20', '50', '100'] }));
+  const rows = shown.map(([id, type, who, created, used, expires, state, own]) => [id, chip(type), esc(who) + (own ? ` ${badge('Your session', 'success')}` : ''), nowrap(created.slice(0, 10)), nowrap(used.slice(0, 10)), nowrap(expires),
+    state === 'Active' ? status('Active') : status('Expired', 'warning'),
+    own ? button(`Revoke${hidden(` token ${id}`)}`, 'button--secondary button--danger button--small', 'disabled aria-disabled="true" title="This is your current session"')
+      : button(`Revoke${hidden(` token ${id}`)}`, 'button--secondary button--danger button--small', 'data-wf-go="admin-tokens/revoke-confirm"')]);
+  const overlay = s === 'revoke-confirm'
+    ? dialog('Revoke token 298?', '<p>The session token of Jonas Example stops working immediately and they must sign in again.</p>',
+      `${button('Keep', 'button--secondary', 'data-dialog-close="cancel"')}${button('Revoke token', 'button--danger', 'data-dialog-close="revoke"')}`)
+    : '';
+  return admin({ current: 'Tokens', view: viewHeader('Tokens', 'Session and add-score tokens of all users and games') + tools
+    + table('Tokens', [['ID', true], ['Type'], ['Belongs to'], ['Created'], ['Last used'], ['Expires'], ['State'], ['Action']], rows) + pager('Tokens pages', `Page 1 · ${shown.length} tokens shown`, { first: true, last: true }), overlay,
+  toast: s === 'revoked' ? toast('Token 298 revoked.') : '' });
+}
+
+function adminLogs(o) {
+  const s = o.state;
+  const level = s === 'errors' ? 'Error' : 'All levels';
+  const tools = toolbar('Filter log entries', field('Level', level, { control: ['All levels', 'Debug', 'Info', 'Warn', 'Error'] }) + field('Message contains', s === 'empty' ? 'timeout 9000' : '', { type: 'search', placeholder: 'Text' }));
+  const entries = [
+    ['08:12:03', 'Info', '', 'com.pellicciotta.hiscores.server.ApiHandler', 'POST /api/games/2/scores 201 in 12 ms'],
+    ['08:11:41', 'Warn', 'warning', 'com.pellicciotta.hiscores.server.ApiHandler', 'Rejected add-score token 199: expired'],
+    ['08:05:10', 'Error', 'danger', 'com.pellicciotta.hiscores.server.JdbcDatabaseProbe', 'Database probe failed: Communications link failure'],
+    ['07:55:22', 'Info', '', 'com.pellicciotta.hiscores.server.ApiHandler', 'Session token 311 created for user 1'],
+    ['07:30:00', 'Error', 'danger', 'com.pellicciotta.hiscores.server.ApiHandler', 'GET /api/games/9 failed: connection closed'],
+  ].filter(([, sev]) => s !== 'errors' || sev === 'Error');
+  const list = `<ul class="entry-list" role="list" aria-label="Recent log entries">${entries.map(([time, sev, tone, logger, message]) => `<li class="entry-list__item"><p class="entry-list__message entry-list__message--code">${esc(message)}</p>`
+    + `<div class="entry-list__meta"><span class="chip">${icon('clock')}<time datetime="2026-12-08T${time}Z">2026-12-08 ${time}</time></span>${status(sev, tone)}<span class="chip entry-list__code">${esc(logger)}</span></div></li>`).join('')}</ul>`;
+  const body = s === 'empty' ? emptyState('search', 'No log entries match', 'No entry contains “timeout 9000” at this level.', button('Clear filters', 'button--secondary')) : list;
+  return admin({ current: 'Logs', view: viewHeader('Logs', 'The newest entries the server keeps in memory, newest first') + tools + body });
+}
+
+function adminChangelog(o) {
+  const body = o.state === 'missing'
+    ? emptyState('note', 'This server has no CHANGELOG.md', 'The changelog is built from the file that ships with the server. Without it the server answers 404.')
+    : releaseNotes(RELEASES, 2);
+  return admin({ current: 'Changelog', view: viewHeader('Changelog', o.state === 'missing' ? '' : 'The releases of CHANGELOG.md, newest first') + body });
+}
+
+function adminDenied(o) {
+  const signedOut = o.state === 'signed-out';
+  return `<div class="app" data-admin-console-mode="gate"><main class="app__gate" id="main" tabindex="-1"><h1>${signedOut ? 'Sign in required' : 'Access denied'}</h1>`
+    + `<p>${signedOut ? 'Sign in with an administrator account to use the Admin Console.' : `${ME.name} does not have the admin role, so the Admin Console is not available.`}</p>`
+    + `<div class="app__gate-actions">${signedOut ? button('Sign in', '') : ''}${linkButton('Back to Hiscores', 'dashboard', signedOut ? 'button button--secondary' : 'button')}</div></main></div>`;
+}
+
+/* ---------- Screens ---------- */
+
+const state = (id, label) => ({ id, label });
+const SCREENS = [
+  {
+    id: 'dashboard', group: 'spa', title: 'Dashboard', route: '#/', api: 'GET /api/games?q={name-query}',
+    caption: 'The public list of games with a search; anyone can read it. Signed-in users also get the inbox bell, the round account button, and New game (a floating button on a phone). Search filters by name on the server.',
+    states: [state('signed-out', 'Signed out'), state('signed-in', 'Signed in'), state('search', 'Search'), state('no-match', 'No match'), state('empty', 'No games yet'), state('loading', 'Loading'), state('error', 'Load failed'), state('session-expired', 'Session expired')],
+    render: dashboard,
+  },
+  {
+    id: 'leaderboard', group: 'spa', title: 'Leaderboard', route: '#/games/{game-id}', api: 'GET /api/games/{game-id} · GET /api/games/{game-id}/scores?limit= · DELETE /api/games/{game-id}/scores/{score-id}',
+    caption: 'Scores ordered by score, then earlier achievement time; ranks 3 and 4 tie on score. Owners and admins see Edit game, Sharing tokens, Add score, and a delete button per score; a deleted score moves to the recycle bin with an Undo toast.',
+    states: [state('visitor', 'Visitor'), state('owner', 'Owner'), state('delete-score', 'Delete a score'), state('score-deleted', 'Score deleted'), state('empty', 'No scores yet'), state('not-found', 'Game not found')],
+    render: leaderboard,
+  },
+  {
+    id: 'add-score-token', group: 'spa', title: 'Add score with a sharing link', route: '#/games/{game-id}?token={token}', api: 'POST /api/games/{game-id}/scores (Bearer add-score token)',
+    caption: 'An anonymous player submits with a sharing link: Player name and Score are required; Submit stays disabled until both are filled. On a wide screen all fields share one line. 201 shows the rank, 202 says the score did not place.',
+    states: [state('empty', 'Empty form'), state('filled', 'Filled'), state('placed', 'Placed (201)'), state('not-placed', 'Not placed (202)'), state('error', 'Invalid (400)'), state('invalid-token', 'Link revoked (401)')],
+    render: addScoreToken,
+  },
+  {
+    id: 'add-score-signed-in', group: 'spa', title: 'Add score as signed-in user', route: '#/games/{game-id}/add-score', api: 'POST /api/games/{game-id}/scores (Bearer session token)',
+    caption: 'Owners, admins, and signed-in users with a sharing link submit under their account: the player is the account name and the score is linked to the user.',
+    states: [state('form', 'Form'), state('placed', 'Placed (201)')],
+    render: addScoreSignedIn,
+  },
+  {
+    id: 'game-editor', group: 'spa', title: 'Game editor', route: '#/games/new · #/games/{game-id}/edit', api: 'POST /api/games · GET /api/games/{game-id} · PUT /api/games/{game-id} ({"delete": true} moves the game to the recycle bin)',
+    caption: 'Name, description, and score-count (3 to 1000, default 25). Lowering score-count warns before pruning. A duplicate name returns 409. Delete game sits in the Danger zone and moves the game to the recycle bin.',
+    states: [state('new', 'New game'), state('edit', 'Edit game'), state('invalid', 'Invalid (400)'), state('duplicate', 'Duplicate name (409)'), state('shrink', 'Lowering score-count'), state('delete', 'Delete the game'), state('deleted', 'Game deleted')],
+    render: gameEditor,
+  },
+  {
+    id: 'token-manager', group: 'spa', title: 'Sharing token manager', route: '#/games/{game-id}/tokens', api: 'GET/POST/DELETE /api/games/{game-id}/add-score-tokens · DELETE /api/games/{game-id}/add-score-tokens/{token-id}',
+    caption: 'Owners and admins always see every token with its shareable link and can copy it at any time. Each token shows its creation, last activity, and expiry time (Never when unset). Revoke one, or all in the Danger zone.',
+    states: [state('list', 'Tokens'), state('created', 'Token created'), state('copied', 'Link copied'), state('revoke-one', 'Revoke one'), state('revoke-all', 'Revoke all'), state('empty', 'No tokens')],
+    render: tokenManager,
+  },
+  {
+    id: 'my-games', group: 'spa', title: 'My games', route: '#/my-games', api: 'GET /api/games?owner-id=me',
+    caption: 'The games the signed-in user owns, with shortcuts to edit and to manage sharing tokens. New game is a floating button on a phone and a header action on a wide screen.',
+    states: [state('list', 'My games'), state('empty', 'No games yet')],
+    render: myGames,
+  },
+  {
+    id: 'my-scores', group: 'spa', title: 'My scores', route: '#/my-scores', api: 'GET /api/users/me/scores',
+    caption: 'Personal scores across games, grouped alphabetically by game name and ordered within each game from the highest rank to the lowest.',
+    states: [state('scores', 'Scores'), state('empty', 'No scores yet')],
+    render: myScores,
+  },
+  {
+    id: 'account', group: 'spa', title: 'Account', route: '#/account', api: 'GET/PUT /api/users/me ({"delete": true, "reason": …} marks the account; {"undo-delete": true} undoes it) · DELETE /api/auth-token',
+    caption: 'Profile (the time zone is the one editable field), theme, Sign out (the only place in the web app), and the Danger zone: soft deletion with a 30-day recovery period and an undo.',
+    states: [state('profile', 'Profile'), state('saved', 'Saved'), state('confirm-delete', 'Confirm deletion'), state('pending-deletion', 'Marked for deletion')],
+    render: account,
+  },
+  {
+    id: 'user-menu', group: 'spa', title: 'User menu', route: '#/ (any view)', api: 'GET /api/users/me · DELETE /api/auth-token',
+    caption: 'The round account button opens the menu: Account, Recycle bin, Admin Console (admins only), and Help last. Sign out lives in the Account view only. The inbox bell sits before the button. Signed-out visitors see a Sign in button instead.',
+    states: [state('admin', 'Admin'), state('user', 'Plain user')],
+    render: userMenu,
+  },
+  {
+    id: 'recycle-bin', group: 'spa', title: 'Recycle bin', route: '#/bin', api: 'GET /api/recycle-bin · PUT /api/games/{game-id} ({"undo-delete": true}) · POST /api/games/{game-id}/scores/{score-id}/restore · DELETE /api/recycle-bin/games/{game-id} · DELETE /api/recycle-bin/scores/{score-id} · DELETE /api/recycle-bin',
+    caption: 'The games and the scores of games the user owns that were deleted in the last 30 days. Restore brings an entry back; a score that no longer places in the top score-count returns 409. Delete permanently and Empty recycle bin are final.',
+    states: [state('entries', 'Entries'), state('restored', 'Restored'), state('restore-failed', 'Restore failed (409)'), state('confirm-empty', 'Confirm emptying'), state('empty', 'Empty')],
+    render: recycleBin,
+  },
+  {
+    id: 'help', group: 'spa', title: 'Help', route: '#/help', api: 'GET /api/changelog',
+    caption: 'Application info, a welcome guide, FAQ, and the release notes of the changelog, with a search field and topic chips.',
+    states: [state('all', 'All topics'), state('faq', 'FAQ'), state('release-notes', 'Release notes'), state('no-match', 'No match')],
+    render: help,
+  },
+  {
+    id: 'inbox', group: 'spa', title: 'Inbox', route: '#/inbox', api: 'GET /api/notifications · POST /api/notifications/{notification-id}/read · DELETE /api/notifications/{notification-id} · POST /api/notifications/clear-all',
+    caption: 'Notifications the server creates for the signed-in user, by source: score-submitted (a new score on your game), score-removed, game-removed (by an administrator), and account-deletion-reminder. The bell shows the unread count. Each notification is a card of its own, with a gap between cards.',
+    states: [state('unread', 'With unread'), state('selected', 'Rows selected'), state('empty', 'No notifications'), state('offline', 'Offline')],
+    render: inbox,
+  },
+  {
+    id: 'auth-callback', group: 'spa', title: 'Sign-in callback', route: '#/auth-callback', api: 'GET /api/auth-token/callback · POST /api/auth-token',
+    caption: 'The page Auth returns to: it exchanges the code for a session, then opens the game the user came from.',
+    states: [state('signing-in', 'Signing in'), state('failed', 'Failed')],
+    render: authCallback,
+  },
+  {
+    id: 'admin-overview', group: 'admin', title: 'Overview', route: '/admin#/overview', api: 'GET /api/status (polled every 30 s while visible)',
+    caption: 'Server status, version (a link to the changelog), environment, uptime, database state, and the number of logged-in sessions, which only admin callers receive in the status.',
+    states: [state('running', 'Running'), state('db-down', 'Database down'), state('unreachable', 'Server unreachable'), state('loading', 'Loading')],
+    render: adminOverview,
+  },
+  {
+    id: 'admin-users', group: 'admin', title: 'Users', route: '/admin#/users · /admin#/users/{user-id}', api: 'GET /api/users · GET/PUT/DELETE /api/users/{user-id}',
+    caption: 'Every account, paged, including those marked for deletion. The filter box and the state select filter the loaded rows in the browser. A row opens the detail panel to edit the profile, mark or restore the account, or delete it permanently. Admins cannot mark or delete themselves.',
+    states: [state('list', 'Users'), state('details', 'Details'), state('marked', 'Marked for deletion'), state('own-account', 'Own account'), state('delete-confirm', 'Delete permanently'), state('no-match', 'No match')],
+    render: adminUsers,
+  },
+  {
+    id: 'admin-games', group: 'admin', title: 'Games', route: '/admin#/games', api: 'GET /api/games · GET /api/games/{game-id}/add-score-tokens · DELETE /api/games/{game-id}',
+    caption: 'All games across owners, paged, filtered in the browser. A row opens the detail panel with the facts, the add-score tokens of the game, and a Danger zone with the permanent delete.',
+    states: [state('list', 'Games'), state('details', 'Details'), state('delete-confirm', 'Delete permanently'), state('no-match', 'No match')],
+    render: adminGames,
+  },
+  {
+    id: 'admin-tokens', group: 'admin', title: 'Tokens', route: '/admin#/tokens', api: 'GET /api/tokens · DELETE /api/tokens/{token-id}',
+    caption: 'Active and expired session and add-score tokens, paged. The selects filter the loaded rows in the browser. Your own session is marked and cannot be revoked here; sign out instead.',
+    states: [state('list', 'Tokens'), state('expired', 'Expired only'), state('revoke-confirm', 'Revoke a token'), state('revoked', 'Token revoked')],
+    render: adminTokens,
+  },
+  {
+    id: 'admin-logs', group: 'admin', title: 'Logs', route: '/admin#/logs', api: 'GET /api/logs?level={level}&q={text}',
+    caption: 'Recent in-memory server log entries with a severity chip, filtered on the server by level and text.',
+    states: [state('entries', 'Entries'), state('errors', 'Errors only'), state('empty', 'No match')],
+    render: adminLogs,
+  },
+  {
+    id: 'admin-changelog', group: 'admin', title: 'Changelog', route: '/admin#/changelog', api: 'GET /api/changelog',
+    caption: 'The releases of the CHANGELOG.md that ships with the server, newest first, grouped by area; the overview links its version here. Example releases.',
+    states: [state('releases', 'Releases'), state('missing', 'No CHANGELOG.md (404)')],
+    render: adminChangelog,
+  },
+  {
+    id: 'admin-access-denied', group: 'admin', title: 'Access denied', route: '/admin', api: 'GET /api/users/me',
+    caption: 'What a signed-out visitor or a signed-in user without the admin role sees at /admin.',
+    states: [state('denied', 'Not an admin'), state('signed-out', 'Signed out')],
+    render: adminDenied,
+  },
+];
+const ADMIN_NOTE = 'Admin frames use the bright stylesheet until the neutral look is vendored (T0010).';
+const GROUPS = { spa: 'Web app (SPA)', admin: 'Admin Console' };
+window.wireframes = { screens: SCREENS };
+
+/* ---------- The viewer: routes, controls, and the two previews ---------- */
+
+/* Wireframe-only rules loaded after the app stylesheet in each preview; they use semantic tokens only. */
+const PREVIEW_CSS = `.wf-meta { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm) }
+.wf-nowrap { white-space: nowrap }
+.wf-link { display: block; margin-block: var(--space-1); font-family: var(--font-mono); font-size: var(--text-sm); overflow-wrap: anywhere }
+.account-menu__button > .avatar { background-color: var(--color-primary); color: var(--color-on-primary) }
+.danger-zone { display: grid; gap: var(--space-3); margin-block-start: var(--space-7); padding-block-start: var(--space-5); border-block-start: var(--border-width) solid var(--color-border) }
+.danger-zone > * { margin: 0 }
+.danger-zone__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2) }
+.wf-bin-main { display: grid; grid-template-columns: calc(var(--target-min) * 1.5) minmax(0, 1fr); grid-template-areas: "type name" "type meta"; align-items: center; column-gap: var(--space-3) }
+.wf-bin-type { grid-area: type; justify-self: start }
+.wf-bin-name { grid-area: name; min-inline-size: 0; overflow-wrap: anywhere }
+.wf-bin-meta { grid-area: meta }
+.toolbar .segmented { inline-size: min(100%, 24rem); }
+.toolbar .segmented__options { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.wf-inbox-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-block-size: var(--target-min) }
+.wf-cards { display: grid; gap: var(--space-5); min-inline-size: 0 }
+.wf-cards .segmented__options { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.wf-cards > .danger-zone { margin: 0; padding: var(--space-6); border: var(--border-width) solid var(--color-danger); border-radius: var(--radius-card); background: var(--color-surface) }
+.inbox > .inbox__selection { padding: 0; border: 0; background: none }
+.inbox .inbox__list { display: grid; gap: var(--space-4) }
+.inbox .inbox__list > .inbox__item { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card) }
+.list--facts .list__value { text-align: end }
+.wf-code-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2) }
+@media (min-width: 64rem) {
+  .wf-score-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) auto; align-items: start; gap: var(--space-4) }
+  .wf-score-form > .error-summary { grid-column: 1 / -1 }
+  .wf-score-form > .form__actions { flex-wrap: nowrap; align-self: start; padding-block-start: calc(var(--text-sm) * var(--leading-normal) + var(--space-1) + var(--space-2)) }
+}`;
+
+const nav = document.getElementById('wf-nav');
+for (const [group, label] of Object.entries(GROUPS)) {
+  const heading = document.createElement('h2');
+  heading.textContent = label;
+  const list = document.createElement('ol');
+  for (const screen of SCREENS.filter((entry) => entry.group === group)) {
+    const item = document.createElement('li');
+    item.id = screen.id;
+    item.innerHTML = `<a href="#${screen.id}">${esc(screen.title)}</a>`;
+    list.append(item);
+  }
+  nav.append(heading, list);
+}
+
+const frames = [...document.querySelectorAll('iframe')];
+const frameBox = document.getElementById('wf-frames');
+let theme = 'system';
+let size = 'both';
+let drawing = 0;
+
+function fit(frame) {
+  const box = frame.parentElement;
+  const width = Number(frame.dataset.width);
+  const height = Number(frame.dataset.height);
+  const room = frame.closest('figure').clientWidth;
+  const scale = Math.min(1, room > 2 ? (room - 2) / width : 1);
+  frame.width = width;
+  frame.height = height;
+  frame.style.transform = `scale(${scale})`;
+  box.style.width = `${width * scale + 2}px`;
+  box.style.height = `${height * scale + 2}px`;
+}
+
+/** Links and buttons of a preview switch screens: `href="#screen"` or `data-wf-go="screen/state"`. */
+function listen(doc) {
+  doc.addEventListener('submit', (event) => event.preventDefault());
+  doc.addEventListener('click', (event) => {
+    const go = event.target.closest('[data-wf-go]');
+    const anchor = event.target.closest('a[href]');
+    if (!go && !anchor) {
+      return;
+    }
+    event.preventDefault();
+    const target = go?.dataset.wfGo ?? anchor.getAttribute('href').slice(1);
+    if (SCREENS.some((screen) => screen.id === target.split('/')[0])) {
+      location.hash = `#${target}`;
+    }
+  });
+}
+
+const loaded = Promise.all(frames.map((frame) => new Promise((resolve) => {
+  frame.onload = () => {
+    listen(frame.contentDocument);
+    resolve();
+  };
+  frame.srcdoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Preview</title><meta name="color-scheme" content="light dark">'
+    + `<link rel="stylesheet" href="../../webapp/src/css/style.css"><style>${PREVIEW_CSS}</style></head><body></body></html>`;
+})));
+
+function paint(doc) {
+  if (theme === 'system') {
+    doc.documentElement.removeAttribute('data-theme');
+  }
+  else {
+    doc.documentElement.dataset.theme = theme;
+  }
+}
+
+function positionMenu(menuNode, anchor) {
+  const place = anchor.getBoundingClientRect();
+  const viewport = menuNode.ownerDocument.documentElement;
+  const left = Math.max(8, Math.min(place.right - menuNode.offsetWidth, viewport.clientWidth - menuNode.offsetWidth - 8));
+  Object.assign(menuNode.style, { position: 'fixed', margin: '0', inset: `${place.bottom + 4}px auto auto ${left}px` });
+}
+
+async function draw(frame, screen, stateId) {
+  const doc = frame.contentDocument;
+  ids = 0;
+  paint(doc);
+  doc.body.innerHTML = `<svg aria-hidden="true" style="display:none">${document.getElementById('wf-sprite').content.querySelector('svg').innerHTML}</svg>${screen.render({ state: stateId, wide: Number(frame.dataset.width) >= 1024 })}`;
+  for (const node of doc.querySelectorAll('[data-wf-open]')) {
+    if (node.tagName === 'DIALOG') {
+      node.showModal();
+      continue;
+    }
+    const anchor = doc.querySelector(`[aria-controls="${node.id}"]`);
+    node.showPopover();
+    anchor.setAttribute('aria-expanded', 'true');
+    positionMenu(node, anchor);
+  }
+  doc.activeElement?.blur();
+  await doc.fonts.ready;
+}
+
+function settle() {
+  if (location.hash && matchMedia('(max-width: 800px)').matches) {
+    document.querySelector('.wf-main').scrollIntoView();
+  }
+  else {
+    scrollTo(0, 0);
+  }
+}
+
+async function render() {
+  const [screenId, stateId] = location.hash.slice(1).split('/');
+  const screen = SCREENS.find((entry) => entry.id === screenId) ?? SCREENS[0];
+  const shown = screen.states.find((entry) => entry.id === stateId) ?? screen.states[0];
+  const turn = ++drawing;
+  document.documentElement.removeAttribute('data-wf-ready');
+  document.getElementById('wf-title').textContent = screen.title;
+  document.getElementById('wf-route').innerHTML = `Route ${screen.route.split(' · ').map((route) => `<code>${esc(route)}</code>`).join(' ')}<br>REST ${screen.api.split(' · ').map((call) => `<code>${esc(call)}</code>`).join(' ')}`;
+  document.getElementById('wf-caption').textContent = screen.caption;
+  const note = document.getElementById('wf-note');
+  note.hidden = screen.group !== 'admin';
+  note.textContent = screen.group === 'admin' ? ADMIN_NOTE : '';
+  frameBox.dataset.audience = screen.group;
+  frameBox.dataset.size = size;
+  document.getElementById('wf-states').replaceChildren(...screen.states.map((entry) => {
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.textContent = entry.label;
+    choice.setAttribute('aria-pressed', String(entry === shown));
+    choice.addEventListener('click', () => { location.hash = `#${screen.id}/${entry.id}`; });
+    return choice;
+  }));
+  for (const anchor of document.querySelectorAll('.wf-nav a')) {
+    anchor.toggleAttribute('aria-current', false);
+    if (anchor.getAttribute('href') === `#${screen.id}`) {
+      anchor.setAttribute('aria-current', 'page');
+    }
+  }
+  await loaded;
+  if (turn !== drawing) {
+    return;
+  }
+  frames.forEach(fit);
+  await Promise.all(frames.map((frame) => draw(frame, screen, shown.id)));
+  if (turn === drawing) {
+    settle();
+    document.documentElement.dataset.wfReady = `${screen.id}/${shown.id}/${theme}/${size}`;
+  }
+}
+
+function press(selector, chosen) {
+  for (const choice of document.querySelectorAll(selector)) {
+    choice.setAttribute('aria-pressed', String(choice === chosen));
+  }
+}
+
+for (const choice of document.querySelectorAll('[data-wf-theme]')) {
+  choice.addEventListener('click', () => {
+    theme = choice.dataset.wfTheme;
+    if (theme === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    else {
+      document.documentElement.dataset.theme = theme;
+    }
+    press('[data-wf-theme]', choice);
+    render();
+  });
+}
+for (const choice of document.querySelectorAll('[data-wf-size]')) {
+  choice.addEventListener('click', () => {
+    size = choice.dataset.wfSize;
+    press('[data-wf-size]', choice);
+    render();
+  });
+}
+window.addEventListener('hashchange', render);
+window.addEventListener('resize', () => frames.forEach(fit));
+render();
+</script>
+</body>
+</html>

@@ -32,9 +32,15 @@ Each requirement has a stable identifier (`R1`, `R2`, ...) for specifications an
 
 ### Web User Interfaces
 - R8: Provide a responsive Single-Page Application (SPA) at `/` for all public and player workflows.
-  Include Dashboard, Game Leaderboard, Token Score Submission (`#/games/{{game-id}}?token={{token}}`), Game Create/Edit, Sharing Token Manager, My Games, My Scores, and Account views.
+  Include Dashboard, Game Leaderboard, Token Score Submission (`#/games/{{game-id}}?token={{token}}`), Game Create/Edit, Sharing Token Manager, My Games, My Scores, Account, Recycle Bin, Inbox, and Help views.
 - R9: Provide a desktop Admin Console web UI at `/admin` restricted to `admin` users.
-  Include Overview (server health, version, active sessions), Users, Games and Tokens, and recent Server Logs screens.
+  Include Overview (server health, version, active sessions), Users, Games and Tokens, recent Server Logs, and Changelog screens.
+
+### Notifications and Recycle Bin
+- R17: Notify registered users inside the SPA, through an inbox that lists, marks, and discards notifications.
+  Notify a game owner of a new score on their game, a player of a score removed by someone else, an owner of a game removed by an administrator, and a user of an upcoming account purge.
+- R18: Keep deleted games, scores, and accounts for 30 days before deleting them for good.
+  Let owners restore their deleted games and scores from a recycle bin, or delete them for good at once.
 
 ---
 

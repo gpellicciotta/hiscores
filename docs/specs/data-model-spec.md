@@ -21,12 +21,12 @@ MariaDB relational schema, entity definitions, and leaderboard retention rules f
 | auth-user-id (UK)   |          | owner-user-id (FK)  |          | game-id (FK)        |
 | name                |          | name (UK)           |          | player-id (FK, null)|
 | email (UK)          |          | description         |          | player-name         |
-| realms              |          | hiscore-count       |          | score               |
+| realms              |          | score-count         |          | score               |
 | timezone            |          | creation-time       |          | achievement-time    |
 | creation-time       |          | last-update-time    |          | creation-time       |
 | last-activity-time  |          | deletion-time       |          | deletion-time       |
-| deletion-time       |          +---------------------+          +---------------------+
-+----------+----------+
+| deletion-time       |          | revision            |          +---------------------+
++----------+----------+          +---------------------+
            | 1
            | *
 +----------v----------+
@@ -39,6 +39,20 @@ MariaDB relational schema, entity definitions, and leaderboard retention rules f
 | creation-time       |
 | last-activity-time  |
 | expiry-time         |
++---------------------+
+
++---------------------+
+|    notifications    |   users 1 --- * notifications
+|---------------------+
+| id (PK)             |
+| user-id (FK)        |
+| type                |
+| source              |
+| title               |
+| message             |
+| action-url          |
+| creation-time       |
+| read-time           |
 +---------------------+
 ```
 
@@ -53,17 +67,17 @@ Tracks installed and active schema versions (`version`, `major-version`, `minor-
 Local shadow profiles synchronized from [Auth](https://auth.pellicciotta.com) (`R1`, `R12`).
 New Auth accounts are inserted automatically on their first sign-in callback.
 
-| Column               | Type         | Constraints                                                    | Description                          |
-| :------------------- | :----------- | :------------------------------------------------------------- | :----------------------------------- |
-| `id`                 | BIGINT       | PRIMARY KEY, AUTO_INCREMENT                                    | Internal user identifier.            |
-| `auth-user-id`       | BIGINT       | UNIQUE, NULL                                                   | Subject identifier in Auth.          |
-| `name`               | VARCHAR(250) | NOT NULL                                                       | Display name.                        |
-| `email`              | VARCHAR(250) | UNIQUE, NOT NULL                                               | Primary email address.               |
-| `realms`             | LONGTEXT     | NULL                                                           | JSON array of roles (`["admin"]`).   |
-| `timezone`           | VARCHAR(64)  | NOT NULL DEFAULT 'UTC'                                         | Preferred IANA timezone.             |
-| `creation-time`      | TIMESTAMP    | NOT NULL DEFAULT CURRENT_TIMESTAMP                             | Creation timestamp.                  |
-| `last-activity-time` | TIMESTAMP    | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | Last activity timestamp.             |
-| `deletion-time`      | TIMESTAMP    | NULL                                                           | Soft-deletion marker (30-day grace). |
+| Column               | Type         | Constraints                                                    | Description                                               |
+| :------------------- | :----------- | :------------------------------------------------------------- | :-------------------------------------------------------- |
+| `id`                 | BIGINT       | PRIMARY KEY, AUTO_INCREMENT                                    | Internal user identifier.                                 |
+| `auth-user-id`       | BIGINT       | UNIQUE, NULL                                                   | Subject identifier in Auth.                               |
+| `name`               | VARCHAR(250) | NOT NULL                                                       | Display name.                                             |
+| `email`              | VARCHAR(250) | UNIQUE, NOT NULL                                               | Primary email address.                                    |
+| `realms`             | LONGTEXT     | NULL                                                           | JSON array of realms (`["owner"]`, `["owner", "admin"]`). |
+| `timezone`           | VARCHAR(64)  | NOT NULL DEFAULT 'UTC'                                         | Preferred IANA timezone.                                  |
+| `creation-time`      | TIMESTAMP    | NOT NULL DEFAULT CURRENT_TIMESTAMP                             | Creation timestamp.                                       |
+| `last-activity-time` | TIMESTAMP    | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | Last activity timestamp.                                  |
+| `deletion-time`      | TIMESTAMP    | NULL                                                           | Soft-deletion marker (30-day grace).                      |
 
 ### `tokens`
 Stores session tokens, sign-in one-time passcodes, and game-scoped `add-score` sharing tokens (`R1`, `R4`).
@@ -81,16 +95,17 @@ Stores session tokens, sign-in one-time passcodes, and game-scoped `add-score` s
 ### `games`
 Registered games (`R2`).
 
-| Column             | Type          | Constraints                                                     | Description                       |
-| :----------------- | :------------ | :-------------------------------------------------------------- | :-------------------------------- |
-| `id`               | BIGINT        | PRIMARY KEY, AUTO_INCREMENT                                     | Game identifier.                  |
-| `owner-user-id`    | BIGINT        | NOT NULL, FK `users(id)` ON DELETE CASCADE                      | Owning user identifier.           |
-| `name`             | VARCHAR(100)  | NOT NULL, UNIQUE                                                | Unique game name.                 |
-| `description`      | VARCHAR(1000) | NULL                                                            | Human-readable description.       |
-| `hiscore-count`    | INT           | NOT NULL DEFAULT 25, CHECK (`hiscore-count` BETWEEN 3 AND 1000) | Top scores retained per game.     |
-| `creation-time`    | TIMESTAMP     | NOT NULL DEFAULT CURRENT_TIMESTAMP                              | Creation timestamp.               |
-| `last-update-time` | TIMESTAMP     | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP  | Last update timestamp.            |
-| `deletion-time`    | TIMESTAMP     | NULL                                                            | Optional soft-deletion timestamp. |
+| Column             | Type          | Constraints                                                    | Description                                     |
+| :----------------- | :------------ | :------------------------------------------------------------- | :---------------------------------------------- |
+| `id`               | BIGINT        | PRIMARY KEY, AUTO_INCREMENT                                    | Game identifier.                                |
+| `owner-user-id`    | BIGINT        | NOT NULL, FK `users(id)` ON DELETE CASCADE                     | Owning user identifier.                         |
+| `name`             | VARCHAR(100)  | NOT NULL, UNIQUE                                               | Unique game name.                               |
+| `description`      | VARCHAR(1000) | NULL                                                           | Human-readable description.                     |
+| `score-count`      | INT           | NOT NULL DEFAULT 25, CHECK (`score-count` BETWEEN 3 AND 1000)  | Top scores retained per game.                   |
+| `creation-time`    | TIMESTAMP     | NOT NULL DEFAULT CURRENT_TIMESTAMP                             | Creation timestamp.                             |
+| `last-update-time` | TIMESTAMP     | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | Last update timestamp.                          |
+| `deletion-time`    | TIMESTAMP     | NULL                                                           | Set while the game is in the recycle bin.       |
+| `revision`         | INT           | NOT NULL DEFAULT 1                                             | Increments on every write; the REST `revision`. |
 
 ### `scores`
 Leaderboard entries per game (`R5`, `R6`, `R7`).
@@ -104,7 +119,27 @@ Leaderboard entries per game (`R5`, `R6`, `R7`).
 | `score`            | BIGINT       | NOT NULL                                   | Numeric score value.                         |
 | `achievement-time` | TIMESTAMP(3) | NOT NULL DEFAULT CURRENT_TIMESTAMP(3)      | When the score was achieved.                 |
 | `creation-time`    | TIMESTAMP(3) | NOT NULL DEFAULT CURRENT_TIMESTAMP(3)      | When the score record was created on server. |
-| `deletion-time`    | TIMESTAMP    | NULL                                       | Optional soft-deletion timestamp.            |
+| `deletion-time`    | TIMESTAMP    | NULL                                       | Set while the score is in the recycle bin.   |
+
+### `notifications`
+Messages the server creates for a user, such as a new score on their game (`R17`).
+
+| Column          | Type          | Constraints                                | Description                                                                             |
+| :-------------- | :------------ | :----------------------------------------- | :-------------------------------------------------------------------------------------- |
+| `id`            | BIGINT        | PRIMARY KEY, AUTO_INCREMENT                | Notification identifier.                                                                |
+| `user-id`       | BIGINT        | NOT NULL, FK `users(id)` ON DELETE CASCADE | Recipient.                                                                              |
+| `type`          | ENUM(...)     | NOT NULL                                   | One of `info`, `warning`.                                                               |
+| `source`        | ENUM(...)     | NOT NULL                                   | One of `score-submitted`, `score-removed`, `game-removed`, `account-deletion-reminder`. |
+| `title`         | VARCHAR(250)  | NOT NULL                                   | Short heading.                                                                          |
+| `message`       | VARCHAR(1000) | NOT NULL                                   | Body text.                                                                              |
+| `action-url`    | VARCHAR(250)  | NULL                                       | SPA address that the notification opens.                                                |
+| `creation-time` | TIMESTAMP     | NOT NULL DEFAULT CURRENT_TIMESTAMP         | Creation timestamp.                                                                     |
+| `read-time`     | TIMESTAMP     | NULL                                       | When the recipient read it; `NULL` while unread.                                        |
+
+Each user keeps at most 100 notifications; adding one beyond that deletes the oldest.
+Unread `score-submitted` notifications of the same game merge into one whose `message` counts the new scores.
+
+---
 
 ---
 
@@ -112,11 +147,21 @@ Leaderboard entries per game (`R5`, `R6`, `R7`).
 - Leaderboard ordering for a game places the highest numeric score first.
 - Ties in numeric score are ordered by earliest `achievement-time` first.
 - Remaining ties in both score and `achievement-time` are ordered by earliest `creation-time` first.
-- When inserting a new score for a game with `hiscore-count = N`:
+- When inserting a new score for a game with `score-count = N`:
   - If fewer than `N` scores exist, or the new score ties or beats the `N`-th score, store it and compute its 1-based rank.
   - Prune any stored scores beyond the top `N` (preserving boundary ties or trimming strictly past `N` deterministically per `R6`).
   - If `N` scores already rank strictly above the new score, do not persist it (`202 Accepted`).
-- Changing a game's `hiscore-count` to a smaller value prunes excess lower-ranked scores on update.
+- Changing a game's `score-count` to a smaller value prunes excess lower-ranked scores on update.
+
+## Recycle Bin Retention
+- Deleting a game, a score, or a user account sets its `deletion-time`; it is hidden but kept (`R18`).
+- A background job deletes each item for good once `deletion-time` is 30 days old; the purge time is `deletion-time` plus 30 days.
+- A deleted game keeps its scores and tokens untouched, and deleting it for good deletes them with it.
+- A deleted score neither ranks nor counts. Restoring it ranks it again by the ordering rules and prunes the lowest score beyond `score-count`.
+- A score whose restore would rank beyond `score-count` stays deleted and is reported as not placing.
+- A deleted account keeps its games and scores until it is deleted for good; scores it submitted to other games then keep their `player-name` and lose `player-id`.
+
+---
 
 ---
 
@@ -125,8 +170,8 @@ Leaderboard entries per game (`R5`, `R6`, `R7`).
 - The schema records its version `1.0.0` in `versions`.
 - `HiscoreRepository` implements the ordering and retention rules above; `ScoreRanking` holds the same ordering in Java.
 - The lowest `id` settles ties that remain after the three ordering keys.
-- A new score takes rank `1 + (stored scores that rank before it)`; it is stored only when that rank is at most `hiscore-count`.
+- A new score takes rank `1 + (stored scores that rank before it)`; it is stored only when that rank is at most `score-count`.
   An equal score with a later `achievement-time` ranks after the existing one, so it does not displace the `N`-th score.
-- Pruning deletes scores ranked beyond `hiscore-count`; soft-deleted scores neither rank nor count.
+- Pruning deletes scores ranked beyond `score-count`; soft-deleted scores neither rank nor count.
 - Each change locks the game row first, so concurrent submissions to one game apply one after another.
 - Sessions use UTC (`SET time_zone = '+00:00'`); `achievement-time` and `creation-time` keep millisecond precision.

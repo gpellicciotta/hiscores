@@ -8,7 +8,7 @@ Documentation for the Hiscores service, web application, and Admin Console.
 - [README.md](../README.md): Project overview and quick links.
 - [CHANGELOG.md](../CHANGELOG.md): Versioned release history and change notes.
 - [LICENSE.md](../LICENSE.md): MIT open-source license.
-- [requirements.md](requirements.md): Functional requirements (`R1`-`R9`), technical requirements (`R10`-`R16`), and non-goals.
+- [requirements.md](requirements.md): Functional requirements (`R1`-`R9`, `R17`-`R18`), technical requirements (`R10`-`R16`), and non-goals.
 - [devops.md](devops.md): Development setup, testing, versioning, and deployment procedures.
 
 ---
@@ -18,3 +18,8 @@ Documentation for the Hiscores service, web application, and Admin Console.
 - [rest-api-spec.md](specs/rest-api-spec.md): HTTP REST endpoints, request/response payloads, and status codes.
 - [admin-spec.md](specs/admin-spec.md): Desktop Admin Console routes, layout, and screens.
 - [visual-style-guide.md](specs/visual-style-guide.md): Design system version, look, and local tokens and components of the web app.
+
+---
+
+## Design
+- [ui-wireframes.html](design/ui-wireframes.html): Wireframes of every SPA and Admin Console screen, in light and dark themes at phone and desktop width.

@@ -1,4 +1,5 @@
 {
   "exclude": ["CHANGELOG.md", "webapp/src/vendor/**", "**/node_modules/**", "**/test-results/**", "**/playwright-report/**", ".venv/**"],
-  "github-owners": ["gpellicciotta"]
+  "github-owners": ["gpellicciotta"],
+  "disable": ["MD004"]
 }

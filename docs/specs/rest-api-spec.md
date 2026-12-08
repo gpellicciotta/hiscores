@@ -1,134 +1,1169 @@
 # REST API Specification
 
-HTTP JSON REST API contract between the Hiscores server, SPA, and Admin Console.
+HTTP JSON REST API contract between the Hiscores server, the SPA, and the Admin Console.
+The data model lives in [data-model-spec.md](data-model-spec.md); the screens that call these routes are in [ui-wireframes.html](../design/ui-wireframes.html).
 
 ---
 
-## Conventions and Protocols
-- **Base Path:** `/api` on the same origin as the SPA and Admin Console.
-- **Content Type:** `application/json; charset=utf-8` for all JSON request and response bodies.
-- **Field Naming:** Lowercase `kebab-case` keys across all JSON objects.
-- **Timestamps:** UTC ISO-8601 strings (`YYYY-MM-DDTHH:MM:SSZ`); requests accept any ISO-8601 offset, clamped to server receive time when in the future.
-- **Authentication:** `Authorization: Bearer {{token}}` using either a user session token or a game-scoped `add-score` token.
-- **CORS:** Allow configured origins (from `CORS_ALLOWED_ORIGINS`) with `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`, and `Authorization`, `Content-Type` headers.
+## Summary
+- Authentication and sessions (`R1`, `R12`):
+
+  | Method   | Path                       | State   | Does                                                                |
+  | :------- | :------------------------- | :------ | :------------------------------------------------------------------ |
+  | `GET`    | `/api/auth-token/callback` | planned | Validate an Auth authorization code and return a one-time passcode. |
+  | `POST`   | `/api/auth-token`          | planned | Exchange the one-time passcode for a 30-day session token.          |
+  | `DELETE` | `/api/auth-token`          | planned | Revoke the current session token, which signs the user out.         |
+
+- Users (`R1`, `R9`):
+
+  | Method   | Path                     | State   | Does                                                   |
+  | :------- | :----------------------- | :------ | :----------------------------------------------------- |
+  | `GET`    | `/api/users`             | planned | List user accounts.                                    |
+  | `GET`    | `/api/users/{{user-id}}` | planned | Get one user account.                                  |
+  | `PUT`    | `/api/users/{{user-id}}` | planned | Update an account, mark it for deletion, or undo that. |
+  | `DELETE` | `/api/users/{{user-id}}` | planned | Delete an account permanently.                         |
+
+- Games (`R2`, `R3`):
+
+  | Method   | Path                     | State   | Does                                                      |
+  | :------- | :----------------------- | :------ | :-------------------------------------------------------- |
+  | `GET`    | `/api/games`             | planned | List games.                                               |
+  | `POST`   | `/api/games`             | planned | Create a game.                                            |
+  | `GET`    | `/api/games/{{game-id}}` | planned | Get one game.                                             |
+  | `PUT`    | `/api/games/{{game-id}}` | planned | Update a game, move it to the recycle bin, or restore it. |
+  | `DELETE` | `/api/games/{{game-id}}` | planned | Delete a game permanently.                                |
+
+- Add-score tokens (`R4`):
+
+  | Method   | Path                                                   | State   | Does                                    |
+  | :------- | :----------------------------------------------------- | :------ | :-------------------------------------- |
+  | `GET`    | `/api/games/{{game-id}}/add-score-tokens`              | planned | List the add-score tokens of a game.    |
+  | `POST`   | `/api/games/{{game-id}}/add-score-tokens`              | planned | Create an add-score token.              |
+  | `GET`    | `/api/games/{{game-id}}/add-score-tokens/{{token-id}}` | planned | Get one add-score token.                |
+  | `DELETE` | `/api/games/{{game-id}}/add-score-tokens/{{token-id}}` | planned | Revoke one add-score token.             |
+  | `DELETE` | `/api/games/{{game-id}}/add-score-tokens`              | planned | Revoke every add-score token of a game. |
+
+- Scores (`R3`, `R5`, `R6`, `R7`):
+
+  | Method   | Path                                                 | State   | Does                                      |
+  | :------- | :--------------------------------------------------- | :------ | :---------------------------------------- |
+  | `GET`    | `/api/games/{{game-id}}/scores`                      | planned | List the ranked top scores of a game.     |
+  | `POST`   | `/api/games/{{game-id}}/scores`                      | planned | Submit a score to a game.                 |
+  | `GET`    | `/api/games/{{game-id}}/scores/{{score-id}}`         | planned | Get one score.                            |
+  | `DELETE` | `/api/games/{{game-id}}/scores/{{score-id}}`         | planned | Move a score to the recycle bin.          |
+  | `POST`   | `/api/games/{{game-id}}/scores/{{score-id}}/restore` | planned | Restore a score from the recycle bin.     |
+  | `GET`    | `/api/users/{{user-id}}/scores`                      | planned | List the scores of one user across games. |
+
+- Recycle bin (`R18`):
+
+  | Method   | Path                                   | State   | Does                                               |
+  | :------- | :------------------------------------- | :------ | :------------------------------------------------- |
+  | `GET`    | `/api/recycle-bin`                     | planned | List the deleted games and scores the caller owns. |
+  | `DELETE` | `/api/recycle-bin/games/{{game-id}}`   | planned | Delete a game from the recycle bin for good.       |
+  | `DELETE` | `/api/recycle-bin/scores/{{score-id}}` | planned | Delete a score from the recycle bin for good.      |
+  | `DELETE` | `/api/recycle-bin`                     | planned | Empty the recycle bin.                             |
+
+- Notifications (`R17`):
+
+  | Method   | Path                                          | State   | Does                                      |
+  | :------- | :-------------------------------------------- | :------ | :---------------------------------------- |
+  | `GET`    | `/api/notifications`                          | planned | List the notifications of the caller.     |
+  | `POST`   | `/api/notifications/{{notification-id}}/read` | planned | Mark one notification as read.            |
+  | `DELETE` | `/api/notifications/{{notification-id}}`      | planned | Discard one notification.                 |
+  | `POST`   | `/api/notifications/clear-all`                | planned | Discard every notification of the caller. |
+
+- Operations and diagnostics (`R9`):
+
+  | Method   | Path                       | State   | Does                                        |
+  | :------- | :------------------------- | :------ | :------------------------------------------ |
+  | `GET`    | `/api`                     | planned | List every route with its realms.           |
+  | `GET`    | `/api/version`             | served  | Return the server version.                  |
+  | `GET`    | `/api/status`              | planned | Return health, uptime, and database status. |
+  | `GET`    | `/api/changelog`           | planned | Return the release notes of the server.     |
+  | `DELETE` | `/api/server`              | planned | Shut the server down gracefully.            |
+  | `GET`    | `/api/logs`                | planned | List recent in-memory log entries.          |
+  | `GET`    | `/api/tokens`              | planned | List every session and add-score token.     |
+  | `DELETE` | `/api/tokens/{{token-id}}` | planned | Revoke any token by identifier.             |
 
 ---
 
-## HTTP Status Codes
-- `200 OK`: Request succeeded.
-- `201 Created`: Resource created (including accepted leaderboard scores).
-- `202 Accepted`: Score ignored because it did not place within the game's top `score-count`.
-- `204 No Content`: Deletion succeeded.
-- `400 Bad Request`: Invalid identifier, missing mandatory field, or malformed payload.
-- `401 Unauthorized`: Missing or invalid credentials.
-- `403 Forbidden`: Authenticated user lacks ownership or `admin` role.
-- `404 Not Found`: Target user, game, score, or token does not exist.
-- `409 Conflict`: Unique constraint conflict (such as duplicate game name).
-- `429 Too Many Requests`: Per-IP request throttle exceeded.
-- `503 Service Unavailable`: Server is starting or shutting down.
+## Conventions
+- **Base path:** every route lives under `/api` on the origin that serves the SPA and the Admin Console.
+- **Content type:** `application/json; charset=utf-8` for every request and response body.
+- **Shared contract:** the routes under `/api/auth-token`, `/api/users`, and `/api/tokens` use the request and response shapes of the ToDo's server.
+  Clients written for one server sign in to and administer the other without changes.
+  Hiscores adds only optional fields (`timezone`, `game-id`, `game-name`, `last-activity-time`).
+- **JSON keys and enum values:** lowercase `kebab-case`.
+  An optional field without a value is sent as `null`, never omitted; a request may omit an optional field.
+- **Timestamps:** UTC ISO-8601 with a `Z` suffix and second precision, such as `2026-11-24T10:15:01Z`.
+  `achievement-time` and `creation-time` of a score keep milliseconds (`.SSS`), because they order the leaderboard.
+  Requests accept any UTC offset; a time later than the server receive time is clamped to it.
+- **Identifiers:** positive integers, as in the database.
+  **[Decided]** Keep integer identifiers.
+  Rejected: client-generated UUIDv7, which suits offline creation, but Hiscores has no offline use and the schema already uses `BIGINT`.
+  A malformed identifier returns `400 invalid-identifier`.
+- **Placeholders:** `{{user-id}}` accepts `me` for the authenticated user wherever it appears.
+  `{{game-id}}`, `{{score-id}}`, `{{token-id}}`, and `{{notification-id}}` are integers; `{{token}}` is a secret string.
+- **Roles:** each entry names the role it needs.
+  - Public: no credentials.
+  - Registered: a user session token.
+  - Owner: the registered user who owns the game.
+  - Self: the user the route addresses.
+  - Admin: a registered user whose `realms` contain `admin`.
+  - Token: an `add-score` token of the game.
+- **Realms:** `realms` of an account holds `owner` for every account and `admin` for administrators.
+  The realm `owner` is the ToDo's server name for a registered user; it does not mean the owner of a game.
+- **Authentication:** `Authorization: Bearer {{token}}`, with a session token or an `add-score` token.
+  A signed-in user who submits a score through a sharing link sends the session token in `Authorization` and the game's token in `X-Add-Score-Token`.
+- **Errors:** every error has a body `{"status": "error", "code": "{{error-code}}", "message": "...", "details": "..."}`.
+  `details` is optional; `message` names the failing field or resource and never holds a stack trace.
+  **[Decided]** Add a stable `code` next to `message`.
+  Rejected: message only, which makes clients match English text.
+- **Visibility:** a resource the caller cannot see returns `404`; a visible one without the needed role returns `403`.
+- **Errors every route can give:**
+  - `400 invalid-identifier`, `400 invalid-parameter`, or `400 invalid-body` (malformed syntax or fields).
+  - `401 unauthorized` (missing or invalid credentials).
+  - `403 forbidden` (the caller lacks the role).
+  - `426 upgrade-required` (the `Client-Version` is below the configured minimum; see below).
+  - `429 too-many-requests` (the per-IP throttle is exceeded).
+  - `503 unavailable` (the server is starting or stopping).
+- **Paging:** collections that can grow without bound accept `page`, `page-bookmark`, and `page-size`.
+  - Without `page`, the response is a JSON array of every matching element.
+  - With `page` (`first`, `next`, `prev`, `last`), the response is a [`Page`](#page) envelope.
+  - `page-size` defaults to 50 and has a maximum of 200; a larger value returns `400 invalid-parameter`.
+  - Bookmarks are opaque: clients pass them back unchanged.
+  - Paged routes: users, games, add-score tokens, tokens, logs, and personal scores.
+  - The scores of one game are not paged: a game keeps at most 1000 scores and rank is positional, so `limit` selects the top part.
+  - Notifications and the recycle bin are not paged: the server keeps at most 100 notifications per user, and deleted items leave after 30 days.
+- **Revisions:** games have an integer `revision` that changes on every write, including a move to the recycle bin and a restore.
+  Single-game responses carry it as a strong `ETag`, such as `ETag: "4"`.
+  `PUT` on a game accepts an optional `If-Match`; a stale value changes nothing and returns `412 stale-revision` with the current game and its `ETag`.
+  Accounts follow the ToDo's server and have no revision; scores and tokens are immutable.
+- **Deletion:** games, scores, and accounts are deleted in two steps.
+  - A first delete sets `deletion-time`: the item leaves every listing and its owner can restore it from the recycle bin or, for an account, with `undo-delete`.
+  - A background job deletes the item for good 30 days after `deletion-time` (`purge-time` in the recycle bin).
+  - An owner can delete an item for good at once from the recycle bin; an admin uses the permanent `DELETE` of the resource.
+  **[Decided]** Games and scores get the account's recovery period too.
+  Rejected: immediate deletion, which leaves an owner no way back after a misclick, and a recycle bin that holds games only, since one wrong click on a leaderboard row would still lose a score.
+- **Client version:** clients send `Client-Version: {{client-name}}/{{client-version}}`, such as `hiscores.webapp/0.1.0`.
+  A client below its minimum in `min-client-versions` gets `426 upgrade-required` with an `Upgrade` header.
+  `GET /api`, `GET /api/status`, `GET /api/version`, and `GET /api/changelog` never return `426`.
+- **CORS:** the server allows the origins in `CORS_ALLOWED_ORIGINS`, echoes the request origin, and adds `Vary: Origin`.
+  - Methods: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`.
+  - Request headers: `Authorization`, `Content-Type`, `If-Match`, `Client-Version`, `X-Add-Score-Token`.
+  - Exposed response headers: `ETag`, `Upgrade`.
+  - A preflight `OPTIONS` request needs no credentials and returns `204 No Content`.
 
 ---
 
-## Endpoints
+## Routes
 
-### Authentication and Users (`R1`, `R12`)
-| Method   | Path                       | Access              | Description                                                      |
-| :------- | :------------------------- | :------------------ | :--------------------------------------------------------------- |
-| `GET`    | `/api/auth-token/callback` | Public              | Validate Auth `authorization-code` and return one-time passcode. |
-| `POST`   | `/api/auth-token`          | Basic (`email:opc`) | Exchange one-time passcode for a 30-day Bearer session token.    |
-| `GET`    | `/api/auth-token`          | Bearer token        | Return metadata for the active session or `add-score` token.     |
-| `DELETE` | `/api/auth-token`          | Registered          | Revoke the current Bearer session token.                         |
-| `GET`    | `/api/users/me`            | Registered          | Return the authenticated user profile.                           |
-| `GET`    | `/api/users`               | Admin               | List all user accounts.                                          |
-| `GET`    | `/api/users/{{user-id}}`   | Owner or Admin      | Get user profile (`{{user-id}}` accepts `me`).                   |
-| `PUT`    | `/api/users/{{user-id}}`   | Owner or Admin      | Update profile, mark for deletion, or `undo-delete`.             |
-| `DELETE` | `/api/users/{{user-id}}`   | Admin               | Permanently delete a user account.                               |
+### Authentication and Sessions
 
-### Games (`R2`, `R3`)
-| Method   | Path                     | Access         | Description                                               |
-| :------- | :----------------------- | :------------- | :-------------------------------------------------------- |
-| `GET`    | `/api/games`             | Public         | List active games; supports optional `?q={{name-query}}`. |
-| `POST`   | `/api/games`             | Registered     | Create a game (`201 Created`).                            |
-| `GET`    | `/api/games/{{game-id}}` | Public         | Get game metadata.                                        |
-| `PUT`    | `/api/games/{{game-id}}` | Owner or Admin | Update `name`, `description`, or `score-count`.           |
-| `DELETE` | `/api/games/{{game-id}}` | Owner or Admin | Delete game and cascade its scores and sharing tokens.    |
+#### Complete a Sign-In
+```http
+GET /api/auth-token/callback?authorization-code={{authorization-code}}
+```
+Validates the code that [Auth](https://auth.pellicciotta.com) redirected the browser with, creates the local user on the first sign-in, and returns a one-time passcode; public.
 
-### Sharing Tokens (`R4`)
-| Method   | Path                                                   | Access         | Description                                      |
-| :------- | :----------------------------------------------------- | :------------- | :----------------------------------------------- |
-| `GET`    | `/api/games/{{game-id}}/add-score-tokens`              | Owner or Admin | List all `add-score` tokens for a game.          |
-| `POST`   | `/api/games/{{game-id}}/add-score-tokens`              | Owner or Admin | Create a new `add-score` token (`201 Created`).  |
-| `GET`    | `/api/games/{{game-id}}/add-score-tokens/{{token-id}}` | Owner or Admin | Get one `add-score` token for a game.            |
-| `DELETE` | `/api/games/{{game-id}}/add-score-tokens/{{token-id}}` | Owner or Admin | Revoke one `add-score` token (`204 No Content`). |
-| `DELETE` | `/api/games/{{game-id}}/add-score-tokens`              | Owner or Admin | Revoke all `add-score` tokens for a game.        |
+**Notes**
+- The first sign-in of any Auth account creates its local user without an invitation (`R1`).
+- Each sign-in updates `name` and `email` from Auth and adds the `admin` realm when Auth reports it; sign-in never removes a realm.
+- **[Decided]** This route is a `GET` although it writes, because the SPA receives the code in the page address and the ToDo's server does the same.
+  Rejected: `POST`, which would differ from the shared contract that `R12` requires.
+- A user marked for deletion can sign in, so they can undo the deletion.
 
-### Scores (`R3`, `R5`, `R6`, `R7`)
-| Method   | Path                                         | Access                 | Description                                             |
-| :------- | :------------------------------------------- | :--------------------- | :------------------------------------------------------ |
-| `GET`    | `/api/games/{{game-id}}/scores`              | Public                 | Get ordered top scores for a game (`?limit={{count}}`). |
-| `POST`   | `/api/games/{{game-id}}/scores`              | Owner, Admin, or Token | Submit a score (`201 Created` or `202 Accepted`).       |
-| `GET`    | `/api/games/{{game-id}}/scores/{{score-id}}` | Public                 | Get details of a single score.                          |
-| `DELETE` | `/api/games/{{game-id}}/scores/{{score-id}}` | Owner or Admin         | Delete a single score (`204 No Content`).               |
-| `GET`    | `/api/users/{{user-id}}/scores`              | Self or Admin          | Get personal scores across games (`me` supported).      |
+**Errors**
+- `400 missing-authorization-code`
+- `403 sign-in-failed` (Auth rejected the code)
 
-### Operations and Diagnostics (`R9`)
-| Method   | Path                       | Access | Description                                               |
-| :------- | :------------------------- | :----- | :-------------------------------------------------------- |
-| `GET`    | `/api`                     | Public | Return API version and endpoint directory.                |
-| `GET`    | `/api/version`             | Public | Return server semantic version.                           |
-| `GET`    | `/api/status`              | Public | Return service health, uptime, and database connectivity. |
-| `GET`    | `/api/server`              | Admin  | Return detailed server status and active session count.   |
-| `DELETE` | `/api/server`              | Admin  | Initiate graceful server shutdown using shutdown token.   |
-| `GET`    | `/api/logs`                | Admin  | Return recent in-memory server log entries.               |
-| `GET`    | `/api/tokens`              | Admin  | List all active and expired tokens across users/games.    |
-| `DELETE` | `/api/tokens/{{token-id}}` | Admin  | Revoke any token by ID.                                   |
+**Response**
+`200 OK`
+```jsonc
+{
+  "email": "hilde@example.com",
+  "one-time-passcode": "k7Qp2xYw"
+}
+```
+
+#### Open a Session
+```http
+POST /api/auth-token
+Authorization: Basic {{base64-of-email-and-one-time-passcode}}
+```
+Exchanges a one-time passcode for a Bearer session token valid for 30 days.
+
+**Notes**
+- The passcode works once; it expires after 5 minutes.
+- The reply also sets the cookie `remember-me` to the session token, for 30 days on path `/`.
+- A request that carries a valid Bearer session token instead of Basic credentials gets that session back.
+
+**Errors**
+- `401 invalid-passcode` (unknown, used, or expired passcode)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "id": 91,
+  "user-id": 3,
+  "email": "hilde@example.com",
+  "bearer-token": "{{token}}",
+  "expiration-time": "2026-12-24T10:00:00Z"
+}
+```
+
+#### Sign Out
+```http
+DELETE /api/auth-token
+Authorization: Bearer {{token}}
+```
+Revokes the session token of the request and clears the `remember-me` cookie; requires a Registered caller.
+
+**Response**
+`204 No Content`
 
 ---
 
-## Key Payloads
+### Users
 
-### Create or Update Game
-```json
+#### List Users
+```http
+GET /api/users?page=first&page-size=50
+Authorization: Bearer {{token}}
+```
+Lists every user account, ordered by `id`, including accounts marked for deletion; requires the Admin role.
+
+**Notes**
+- The Admin Console filters the loaded rows in the browser; the route has no filter parameters.
+
+**Response**
+`200 OK`
+```jsonc
+[
+  {
+    "id": 3,
+    "name": "Hilde Jansen",
+    "email": "hilde@example.com",
+    "realms": ["owner", "admin"],
+    "timezone": "Europe/Amsterdam",
+    "creation-time": "2026-11-01T09:00:00Z",
+    "last-activity-time": "2026-11-24T10:15:01Z",
+    "deletion-time": null,
+    "auth-user-id": 912
+  }
+]
+```
+
+#### Get a User
+```http
+GET /api/users/{{user-id}}
+Authorization: Bearer {{token}}
+```
+Returns one [`UserAccount`](#useraccount); requires Self or Admin, and `me` addresses the caller.
+
+**Errors**
+- `404 unknown-user`
+
+**Response**
+`200 OK` with a `UserAccount` object.
+
+#### Update a User
+```http
+PUT /api/users/{{user-id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Hilde J.", // optional
+  "email": "hilde@example.com", // optional
+  "timezone": "Europe/Brussels" // optional
+}
+```
+Changes the given fields of an account; requires Self or Admin.
+
+**Notes**
+- Only the fields in the body change.
+- `name` has 1 to 250 characters, `email` is unique, and `timezone` is an IANA zone.
+- A time zone changes only through this route, never as a side effect of a read.
+- To mark an account for deletion or undo it, send one of these bodies instead:
+  ```jsonc
+  { "delete": true, "reason": "Requested by the user" } // reason is optional
+  ```
+  ```jsonc
+  { "undo-delete": true, "reason": "Deletion was a mistake" } // reason is optional
+  ```
+- Marking sets `deletion-time`, revokes the other sessions of the account, and starts the 30-day recovery period.
+  The account keeps its games and scores until the period ends, when the server deletes it permanently.
+- An admin cannot mark their own account, so the last admin cannot lock the service out.
+
+**Errors**
+- `404 unknown-user`
+- `409 duplicate-email`
+- `409 own-admin-account` (an admin marks their own account)
+- `409 already-marked` (a repeated `delete`)
+- `409 not-marked` (an `undo-delete` of an account that is not marked)
+
+**Response**
+`200 OK` with the updated `UserAccount` object.
+
+#### Delete a User Permanently
+```http
+DELETE /api/users/{{user-id}}
+Authorization: Bearer {{token}}
+```
+Deletes an account at once, with its games, the scores of those games, its notifications, and its tokens; requires the Admin role.
+
+**Notes**
+- Scores the user submitted to other games stay, with `player-id` set to `null` and the `player-name` kept.
+- An admin cannot delete their own account.
+
+**Errors**
+- `404 unknown-user`
+- `409 own-admin-account`
+
+**Response**
+`200 OK` with a [`Result`](#result) object.
+
+---
+
+### Games
+
+#### List Games
+```http
+GET /api/games?q={{text}}&owner-id={{user-id}}&page=first&page-size=50
+```
+Lists games ordered by `name`; public.
+
+**Notes**
+- `q` keeps games whose `name` contains the text, ignoring case.
+- `owner-id` keeps the games of one owner and accepts `me` for a Registered caller.
+- Games in the recycle bin never appear, and neither do games of an account that is permanently deleted.
+
+**Response**
+`200 OK`
+```jsonc
+[
+  {
+    "id": 2,
+    "name": "Snake",
+    "description": "Classic arcade snake", // optional
+    "score-count": 25,
+    "owner-id": 3,
+    "owner-name": "Hilde Jansen",
+    "creation-time": "2026-11-20T08:00:00Z",
+    "last-update-time": "2026-11-24T10:15:01Z",
+    "deletion-time": null,
+    "revision": 4
+  }
+]
+```
+
+#### Create a Game
+```http
+POST /api/games
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
 {
   "name": "Snake",
-  "description": "Classic arcade snake",
+  "description": "Classic arcade snake", // optional
+  "score-count": 25 // optional
+}
+```
+Creates a game owned by the caller; requires a Registered caller.
+
+**Notes**
+- `name` has 1 to 100 characters and is unique across all games, deleted ones included, comparing exactly (`utf8mb4_bin`).
+- `description` has at most 1000 characters; `score-count` runs from 3 to 1000 and defaults to 25.
+
+**Errors**
+- `409 duplicate-game-name`
+
+**Response**
+`201 Created` with a [`Game`](#game) object, an `ETag` header, and `Location: /api/games/{{game-id}}`.
+
+#### Get a Game
+```http
+GET /api/games/{{game-id}}
+```
+Returns one `Game`; public.
+
+**Notes**
+- A game in the recycle bin answers `404` to everyone but its Owner and Admins, who receive it with `deletion-time` set.
+
+**Errors**
+- `404 unknown-game`
+
+**Response**
+`200 OK` with a `Game` object and an `ETag` header.
+
+#### Update a Game
+```http
+PUT /api/games/{{game-id}}
+Authorization: Bearer {{token}}
+If-Match: "4"
+Content-Type: application/json
+
+{
+  "score-count": 10
+}
+```
+Changes the given fields of a game; requires Owner or Admin.
+
+**Notes**
+- Only the fields in the body change; the same limits as on creation apply.
+- A smaller `score-count` deletes the lowest ranked scores at once; the leaderboard then holds the new top.
+- The owner does not change.
+- To move a game to the recycle bin or back, send one of these bodies instead:
+  ```jsonc
+  { "delete": true }
+  ```
+  ```jsonc
+  { "undo-delete": true }
+  ```
+- A deleted game keeps its scores and tokens; its sharing links stop working until it is restored, since submissions to it return `404 unknown-game`.
+
+**Errors**
+- `404 unknown-game`
+- `409 duplicate-game-name`
+- `409 already-deleted` (a repeated `delete`)
+- `409 not-deleted` (an `undo-delete` of a game that is not in the recycle bin)
+- `412 stale-revision`
+
+**Response**
+`200 OK` with the updated `Game` object and its new `ETag`.
+
+#### Delete a Game Permanently
+```http
+DELETE /api/games/{{game-id}}
+Authorization: Bearer {{token}}
+```
+Deletes a game for good with its scores and add-score tokens, whether or not it is in the recycle bin; requires the Admin role.
+
+**Notes**
+- An owner deletes a game for good from the recycle bin; see [Delete a Game from the Recycle Bin](#delete-a-game-from-the-recycle-bin).
+
+**Errors**
+- `404 unknown-game`
+
+**Response**
+`200 OK` with a `Result` object.
+
+---
+
+### Add-Score Tokens
+
+#### List Add-Score Tokens
+```http
+GET /api/games/{{game-id}}/add-score-tokens?page=first
+Authorization: Bearer {{token}}
+```
+Lists the tokens of a game, oldest first; requires Owner or Admin.
+
+**Notes**
+- **[Decided]** Responses always include the `bearer-token` secret, since owners need to copy their sharing link again.
+  Rejected: showing the secret once at creation, which forces a revoke and recreate whenever the link is lost.
+- The secret never appears in logs.
+
+**Response**
+`200 OK`
+```jsonc
+[
+  {
+    "id": 245,
+    "game-id": 2,
+    "bearer-token": "{{token}}",
+    "creation-time": "2026-11-24T10:00:00Z",
+    "last-activity-time": "2026-11-24T10:15:01Z",
+    "expiry-time": null // optional
+  }
+]
+```
+
+#### Create an Add-Score Token
+```http
+POST /api/games/{{game-id}}/add-score-tokens
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "expiry-time": "2027-01-01T00:00:00Z" // optional
+}
+```
+Creates a token that lets its holder submit scores to this game only; requires Owner or Admin.
+
+**Notes**
+- Without `expiry-time` the token never expires; a time in the past returns `400 invalid-body`.
+- The body may be empty.
+
+**Errors**
+- `404 unknown-game`
+
+**Response**
+`201 Created` with an [`AddScoreToken`](#addscoretoken) object.
+
+#### Get an Add-Score Token
+```http
+GET /api/games/{{game-id}}/add-score-tokens/{{token-id}}
+Authorization: Bearer {{token}}
+```
+Returns one `AddScoreToken`; requires Owner or Admin.
+
+**Errors**
+- `404 unknown-game`
+- `404 unknown-token`
+
+**Response**
+`200 OK` with an `AddScoreToken` object.
+
+#### Revoke an Add-Score Token
+```http
+DELETE /api/games/{{game-id}}/add-score-tokens/{{token-id}}
+Authorization: Bearer {{token}}
+```
+Revokes one token at once; requires Owner or Admin.
+
+**Errors**
+- `404 unknown-game`
+- `404 unknown-token`
+
+**Response**
+`204 No Content`
+
+#### Revoke All Add-Score Tokens
+```http
+DELETE /api/games/{{game-id}}/add-score-tokens
+Authorization: Bearer {{token}}
+```
+Revokes every token of the game; requires Owner or Admin.
+
+**Notes**
+- A game without tokens still returns `204 No Content`, so a repeat is safe.
+
+**Errors**
+- `404 unknown-game`
+
+**Response**
+`204 No Content`
+
+---
+
+### Scores
+
+#### List Scores
+```http
+GET /api/games/{{game-id}}/scores?limit={{count}}
+```
+Lists the ranked top scores of a game, best first; public.
+
+**Notes**
+- Ranking follows `R6`: highest score first, then earliest `achievement-time`, then earliest `creation-time`.
+- `limit` runs from 1 to 1000 and defaults to the `score-count` of the game.
+- Scores in the recycle bin neither rank nor appear.
+
+**Errors**
+- `404 unknown-game`
+
+**Response**
+`200 OK`
+```jsonc
+[
+  {
+    "id": 12,
+    "game-id": 2,
+    "game-name": "Snake",
+    "player-id": 3, // null for token submissions
+    "player-name": "Hilde",
+    "score": 400,
+    "rank": 1,
+    "achievement-time": "2026-11-24T10:15:00.000Z",
+    "creation-time": "2026-11-24T10:15:01.250Z",
+    "deletion-time": null
+  }
+]
+```
+
+#### Submit a Score
+```http
+POST /api/games/{{game-id}}/scores
+Authorization: Bearer {{token}}
+X-Add-Score-Token: {{token}}
+Content-Type: application/json
+
+{
+  "player-name": "Hilde", // optional for a signed-in user
+  "score": 400,
+  "achievement-time": "2026-11-24T10:15:00Z" // optional
+}
+```
+Adds a score to the game when it places within the top `score-count`; requires Owner, Admin, or Token.
+
+**Notes**
+- A signed-in user sets `player-id` to their own ID, whether or not an `X-Add-Score-Token` came with the request (`R5`).
+  `player-name` is then optional and defaults to their account name.
+- With only an `add-score` Bearer token, `player-id` is `null` and `player-name` is mandatory.
+- `player-name` has 1 to 250 characters; `score` is an integer within ±9007199254740991, the safe range of JSON numbers.
+- `achievement-time` defaults to the receive time; a later time is clamped to it.
+- A score that ties the lowest kept score and does not rank before it is not kept (`R6`).
+- A kept score notifies the owner of the game, unless the owner submitted it; see [Notifications](#notifications).
+- **[Decided]** A score that does not place returns `202 Accepted` with no stored resource, not an error, since the submit itself is valid.
+  Rejected: `200` or `4xx`, which make well-behaved game clients treat a normal outcome as a failure.
+- A signed-in user who is not the owner and has no valid token gets `403 forbidden`; an unknown token gets `401 unauthorized`.
+
+**Errors**
+- `400 invalid-body` (missing `player-name` without a signed-in user, or `score` out of range)
+- `404 unknown-game` (including a game in the recycle bin)
+
+**Response**
+`201 Created` with a [`Score`](#score) object, `rank` set, when the score is kept.
+
+`202 Accepted` when it is not kept:
+```jsonc
+{
+  "status": "ignored",
+  "rank": 31,
   "score-count": 25
 }
 ```
 
-### Submit Score
-- When authenticated as a signed-in user (even when also using a game sharing token via `X-Add-Score-Token` or URL token exchange), the server sets `player-id` to the authenticated user's ID (`R5`).
-- When authenticated only with an `add-score` Bearer token, `player-id` is `null` and `player-name` is mandatory.
-```json
+#### Get a Score
+```http
+GET /api/games/{{game-id}}/scores/{{score-id}}
+```
+Returns one `Score` with its current `rank`; public.
+
+**Notes**
+- A score in the recycle bin answers `404` to everyone but the Owner of the game and Admins, who receive it with `rank` `null` and `deletion-time` set.
+
+**Errors**
+- `404 unknown-game`
+- `404 unknown-score`
+
+**Response**
+`200 OK` with a `Score` object.
+
+#### Move a Score to the Recycle Bin
+```http
+DELETE /api/games/{{game-id}}/scores/{{score-id}}
+Authorization: Bearer {{token}}
+```
+Sets the `deletion-time` of a score, which moves the lower ranks up; requires Owner or Admin.
+
+**Notes**
+- The score notifies its player when the player is a registered user other than the caller.
+- A score that was pruned earlier does not come back when a higher score is deleted.
+
+**Errors**
+- `404 unknown-game`
+- `404 unknown-score`
+- `409 already-deleted`
+
+**Response**
+`200 OK` with the `Score` object, whose `rank` is `null` and `deletion-time` is set.
+
+#### Restore a Score
+```http
+POST /api/games/{{game-id}}/scores/{{score-id}}/restore
+Authorization: Bearer {{token}}
+```
+Takes a score out of the recycle bin and ranks it again; requires Owner or Admin.
+
+**Notes**
+- The score keeps its `achievement-time` and `creation-time`, so it returns to its earlier place unless other scores took it.
+- A restore pushes the lowest score beyond `score-count` out for good, as any new score does.
+
+**Errors**
+- `404 unknown-game`
+- `404 unknown-score`
+- `409 not-deleted`
+- `409 does-not-place` (`score-count` scores rank above it; it stays in the recycle bin)
+
+**Response**
+`200 OK` with the restored `Score` object, `rank` set.
+
+#### List Scores of a User
+```http
+GET /api/users/{{user-id}}/scores?page=first&page-size=50
+Authorization: Bearer {{token}}
+```
+Lists the registered scores of a user across games; requires Self or Admin, and `me` addresses the caller (`R7`).
+
+**Notes**
+- Elements are grouped alphabetically by `game-name`, then ordered from highest rank to lowest within a game.
+- Only scores that are still kept appear: not pruned scores and not scores in the recycle bin.
+
+**Errors**
+- `404 unknown-user`
+
+**Response**
+`200 OK` with an array of `Score` objects.
+
+---
+
+### Recycle Bin
+
+#### List the Recycle Bin
+```http
+GET /api/recycle-bin
+Authorization: Bearer {{token}}
+```
+Lists the deleted games the caller owns and the deleted scores of the games the caller owns, newest deletion first; requires a Registered caller.
+
+**Notes**
+- An admin sees their own bin here; admins delete other owners' items permanently through the resource routes.
+- A score of a deleted game appears with its game, not on its own.
+
+**Response**
+`200 OK`
+```jsonc
+[
+  {
+    "type": "score",
+    "id": 12,
+    "game-id": 2,
+    "description": "Hilde · 4,200 in Snake",
+    "deletion-time": "2026-11-24T10:20:00Z",
+    "purge-time": "2026-12-24T10:20:00Z"
+  },
+  {
+    "type": "game",
+    "id": 5,
+    "game-id": 5,
+    "description": "Tetris",
+    "deletion-time": "2026-11-20T08:00:00Z",
+    "purge-time": "2026-12-20T08:00:00Z"
+  }
+]
+```
+
+#### Delete a Game from the Recycle Bin
+```http
+DELETE /api/recycle-bin/games/{{game-id}}
+Authorization: Bearer {{token}}
+```
+Deletes a game in the recycle bin for good, with its scores and add-score tokens; requires the Owner of the game.
+
+**Errors**
+- `403 forbidden` (the caller can see the game but does not own it)
+- `404 unknown-game`
+- `409 not-deleted`
+
+**Response**
+`200 OK` with a [`Purged`](#purged) object.
+
+#### Delete a Score from the Recycle Bin
+```http
+DELETE /api/recycle-bin/scores/{{score-id}}
+Authorization: Bearer {{token}}
+```
+Deletes a score in the recycle bin for good; requires the Owner of its game.
+
+**Errors**
+- `403 forbidden`
+- `404 unknown-score`
+- `409 not-deleted`
+
+**Response**
+`200 OK` with a `Purged` object.
+
+#### Empty the Recycle Bin
+```http
+DELETE /api/recycle-bin?before=2026-11-24T10:00:00Z
+Authorization: Bearer {{token}}
+```
+Deletes for good every entry of the caller's recycle bin whose `deletion-time` lies before `before`; requires a Registered caller.
+
+**Notes**
+- `before` is optional, with any UTC offset; it defaults to the receive time, and a later value is clamped to it.
+- A repeat returns zero counts, so clients may retry safely.
+
+**Errors**
+- `400 invalid-parameter` (`before` is malformed)
+
+**Response**
+`200 OK` with a `Purged` object.
+
+---
+
+### Notifications
+The server creates notifications; clients only read and discard them (`R17`).
+Each notification has a `source` that names its cause:
+- `score-submitted`: a score placed in a game by someone else than its owner.
+  Unread notifications of the same game merge into one that counts the new scores.
+- `score-removed`: the owner or an admin moved the caller's score to the recycle bin.
+- `game-removed`: an admin deleted a game of the caller.
+- `account-deletion-reminder`: the caller's account is marked for deletion; sent half-way through the recovery period and one day before it ends.
+
+#### List Notifications
+```http
+GET /api/notifications
+Authorization: Bearer {{token}}
+```
+Lists the notifications of the caller, newest first; requires a Registered caller.
+
+**Response**
+`200 OK`
+```jsonc
+[
+  {
+    "id": 88,
+    "title": "New score on Snake",
+    "message": "Nora scored 4,310 and took rank 1.",
+    "type": "info",
+    "source": "score-submitted",
+    "action-url": "/#/games/2",
+    "creation-time": "2026-11-24T10:15:01Z",
+    "read-time": null,
+    "read": false
+  }
+]
+```
+
+#### Mark a Notification as Read
+```http
+POST /api/notifications/{{notification-id}}/read
+Authorization: Bearer {{token}}
+```
+Sets the `read-time` of one notification; requires the notification's recipient.
+
+**Errors**
+- `404 unknown-notification`
+
+**Response**
+`200 OK` with the updated `Notification` object.
+
+#### Discard a Notification
+```http
+DELETE /api/notifications/{{notification-id}}
+Authorization: Bearer {{token}}
+```
+Deletes one notification at once; requires its recipient.
+
+**Errors**
+- `404 unknown-notification`
+
+**Response**
+`200 OK` with a `Result` object.
+
+#### Discard All Notifications
+```http
+POST /api/notifications/clear-all
+Authorization: Bearer {{token}}
+```
+Deletes every notification of the caller.
+
+**Response**
+`200 OK` with a `Result` object whose `message` reports the discarded count.
+
+---
+
+### Operations and Diagnostics
+
+#### Describe the API
+```http
+GET /api
+```
+Returns the version and every registered route, sorted by `uri-pattern`; public.
+
+**Response**
+`200 OK`
+```jsonc
 {
-  "player-name": "Hilde",
-  "score": 400,
-  "achievement-time": "2026-11-24T10:15:00Z"
+  "version": "0.1.0",
+  "api-end-points": [
+    {
+      "method": "GET",
+      "uri-pattern": "/api/games",
+      "description": "List games",
+      "realms": []
+    }
+  ]
 }
 ```
 
-### Score Response
-```json
+#### Get the Version
+```http
+GET /api/version
+```
+Returns the server version without a `v` prefix; public.
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "version": "0.1.0"
+}
+```
+
+#### Get the Status
+```http
+GET /api/status
+```
+Returns the health of the server and its database; public, with extra detail for Admin callers.
+
+**Notes**
+- `status` is `starting`, `running`, `stopping`, or `stopped`; `environment` is `production`, `test`, or `development`.
+- `repository-status` is `connected` or `not connected`; `repository-version` is the installed schema version.
+- `logged-in-session-count` appears for Admin callers only; the Admin Console overview reads it here.
+- **[Decided]** The status route serves the Admin Console overview; the spec has no separate `GET /api/server`.
+  Rejected: a second route that returns the same object, which clients would have to keep in step.
+- The response never holds secrets, connection strings, or internal host names.
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "name": "Hiscores",
+  "version": "0.1.0",
+  "build-time": "2026-11-24T09:00:00Z",
+  "description": "Top scores across games",
+  "environment": "production",
+  "base-url": "https://hiscores.pellicciotta.com/api",
+  "status": "running",
+  "repository-status": "connected",
+  "repository-version": "1.0.0",
+  "uptime-millis": 86400000,
+  "uptime": "1 day",
+  "min-client-versions": {},
+  "logged-in-session-count": 4 // Admin callers only
+}
+```
+
+#### Get the Changelog
+```http
+GET /api/changelog
+```
+Returns the releases of the `CHANGELOG.md` that ships with the server, newest first; public.
+
+**Notes**
+- The Admin Console changelog and the release notes of the SPA Help screen show it.
+- The response is never paged.
+- `status` is `released` for a heading with `[released: {{date}}]`, `frozen` for one with only a `[{{date}}]` tag, `broken` for one with `[broken]`, and `in-development` for a `-pre` heading without tags.
+- Each bullet splits at its first `: ` into `category` and `text`; a bullet without one has the category `Other`.
+
+**Errors**
+- `404 no-changelog` (the server has no `CHANGELOG.md`)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "releases": [
+    {
+      "version": "0.1.0-pre",
+      "status": "in-development",
+      "date": null,
+      "entries": [
+        {
+          "category": "BackEnd",
+          "text": "Added the MariaDB schema and the `HiscoreRepository`."
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Shut Down the Server
+```http
+DELETE /api/server
+Authorization: Bearer {{token}}
+X-Shutdown-Token: {{shutdown-token}}
+```
+Stops the server gracefully after a short delay; requires the Admin role and the shutdown token the server prints at start-up.
+
+**Notes**
+- The shutdown token travels in a header, since a query string would end up in logs.
+- The server answers `503` to new requests while it stops.
+
+**Errors**
+- `401 unauthorized` (the shutdown token is missing or wrong)
+
+**Response**
+`202 Accepted`
+```jsonc
+{
+  "status": "stopping"
+}
+```
+
+#### List Log Entries
+```http
+GET /api/logs?level=warning&q={{text}}&page=first&page-size=50
+Authorization: Bearer {{token}}
+```
+Lists the recent log entries held in memory, newest first; requires the Admin role.
+
+**Notes**
+- `level` keeps entries at that severity or worse, in the order `debug`, `info`, `warning`, `error`.
+- `q` keeps entries whose `logger` or `message` contains the text, ignoring case.
+- The buffer is fixed in size and old entries drop out; `page=last` returns the oldest entry still held.
+- The server never logs a secret, such as a session token, add-score token, passcode, or shutdown token.
+
+**Response**
+`200 OK`
+```jsonc
+[
+  {
+    "id": 1042,
+    "creation-time": "2026-11-24T10:15:01Z",
+    "severity": "warning",
+    "logger": "hiscores.scores",
+    "message": "Score of game 2 ignored: rank 31 is beyond score-count 25"
+  }
+]
+```
+
+#### List Tokens
+```http
+GET /api/tokens?page=first&page-size=50
+Authorization: Bearer {{token}}
+```
+Lists the session and `add-score` tokens of all users and games, expired ones included, newest first; requires the Admin role.
+
+**Notes**
+- One-time passcodes never appear, and no element carries a secret.
+- `current` is `true` for the token the request uses, so the Admin Console can mark `Your session`.
+- `game-id` and `game-name` are set for `add-score` tokens; `user-*` fields are set for session tokens.
+
+**Response**
+`200 OK`
+```jsonc
+[
+  {
+    "id": 91,
+    "type": "session",
+    "user-id": 3,
+    "user-email": "hilde@example.com",
+    "user-name": "Hilde Jansen",
+    "game-id": null,
+    "game-name": null,
+    "current": true,
+    "creation-time": "2026-11-24T10:00:00Z",
+    "last-activity-time": "2026-11-24T10:15:01Z",
+    "expiry-time": "2026-12-24T10:00:00Z",
+    "expired": false
+  }
+]
+```
+
+#### Revoke a Token
+```http
+DELETE /api/tokens/{{token-id}}
+Authorization: Bearer {{token}}
+```
+Revokes any session or `add-score` token at once; requires the Admin role.
+
+**Notes**
+- An admin who revokes their own session token is signed out by the next request.
+
+**Errors**
+- `404 unknown-token`
+
+**Response**
+`200 OK` with a `Result` object.
+
+---
+
+## Schemas
+
+### Page
+```jsonc
+{
+  "elements": [],
+  "page-size": 50,
+  "start-bookmark": "{{bookmark}}", // null when no earlier page exists
+  "end-bookmark": "{{bookmark}}" // null when no later page exists
+}
+```
+
+### Result
+```jsonc
+{
+  "status": "ok",
+  "message": "Token #91 has been revoked"
+}
+```
+
+### Purged
+```jsonc
+{
+  "games": 1,
+  "scores": 14
+}
+```
+
+### UserAccount
+```jsonc
+{
+  "id": 3,
+  "name": "Hilde Jansen",
+  "email": "hilde@example.com",
+  "realms": ["owner", "admin"],
+  "timezone": "Europe/Amsterdam",
+  "creation-time": "2026-11-01T09:00:00Z",
+  "last-activity-time": "2026-11-24T10:15:01Z",
+  "deletion-time": null, // set while the account is marked for deletion
+  "auth-user-id": 912
+}
+```
+
+### Game
+```jsonc
+{
+  "id": 2,
+  "name": "Snake",
+  "description": "Classic arcade snake", // null when absent
+  "score-count": 25,
+  "owner-id": 3,
+  "owner-name": "Hilde Jansen",
+  "creation-time": "2026-11-20T08:00:00Z",
+  "last-update-time": "2026-11-24T10:15:01Z",
+  "deletion-time": null, // set while the game is in the recycle bin
+  "revision": 4
+}
+```
+
+### Score
+```jsonc
 {
   "id": 12,
   "game-id": 2,
   "game-name": "Snake",
-  "player-id": 3,
+  "player-id": 3, // null for token submissions
   "player-name": "Hilde",
   "score": 400,
-  "rank": 1,
-  "achievement-time": "2026-11-24T10:15:00Z",
-  "creation-time": "2026-11-24T10:15:01Z"
+  "rank": 1, // null while the score is in the recycle bin
+  "achievement-time": "2026-11-24T10:15:00.000Z",
+  "creation-time": "2026-11-24T10:15:01.250Z",
+  "deletion-time": null // set while the score is in the recycle bin
 }
 ```
 
-### Add-Score Token Response
-- The `bearer-token` secret is returned on creation (`POST`); list responses omit or mask the raw secret if hashed, or return the shareable bearer code as configured.
-```json
+### AddScoreToken
+```jsonc
 {
   "id": 245,
-  "game-id": 37,
+  "game-id": 2,
   "bearer-token": "{{token}}",
-  "expiration-time": null
+  "creation-time": "2026-11-24T10:00:00Z",
+  "last-activity-time": "2026-11-24T10:15:01Z",
+  "expiry-time": null // null when it never expires
+}
+```
+
+### Notification
+```jsonc
+{
+  "id": 88,
+  "title": "New score on Snake",
+  "message": "Nora scored 4,310 and took rank 1.",
+  "type": "info", // info or warning
+  "source": "score-submitted",
+  "action-url": "/#/games/2", // null when the notification has no target
+  "creation-time": "2026-11-24T10:15:01Z",
+  "read-time": null,
+  "read": false
 }
 ```
