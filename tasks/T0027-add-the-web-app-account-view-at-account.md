@@ -1,6 +1,7 @@
 ---
 id: T0027
 owner: "@claude"
+session: claude-20261208-12e4b5
 needs: []
 branch: task/T0027-add-the-web-app-account-view-at-account
 worktree: .plan/work/T0027-add-the-web-app-account-view-at-account
@@ -32,14 +33,42 @@ Size estimate: 5 files, 380 lines
 - CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the account screen of the wireframes and the Users entries of docs/specs/rest-api-spec.md.
-- [ ] **[Implement]** Author failing unit and Playwright tests for the behavior in the technical specification.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the view and its routes until the new tests pass.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and compare the screen with its wireframe at phone and desktop width.
-- [ ] **[Doc]**       Update CHANGELOG.md and bump the VERSION of service-worker.js with the new precached files.
+- [x] **[Read]**      Read the account screen of the wireframes and the Users entries of docs/specs/rest-api-spec.md.
+- [x] **[Implement]** Author failing unit and Playwright tests for the behavior in the technical specification.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the view and its routes until the new tests pass.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and compare the screen with its wireframe at phone and desktop width.
+- [x] **[Doc]**       Update CHANGELOG.md and bump the VERSION of service-worker.js with the new precached files.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Implement]**
+  Size note: 9 modified files and 116 lines exceed the 8-file line because shell.js, app.css, the style guide, and the gallery needed small changes beside the declared files.
+
+- [2026-12-08] **[Verify]**
+  Recorded verification in validation-proof.md.
+  - devops check exit 0; Playwright 184 passed.
+  - Files touched: 9.
+  - Lines touched: 116.
+  - Reopenings: 0.
+
+- [2026-12-08] **[Implement]**
+  Added account.js and the #/account route, removed #/settings, moved Sign out to the Session card, and linked the account menu to Account.
+  - Decided: visitors see a sign-in notice; the theme test is signed-in.
+
+- [2026-12-08] **[Read]**
+  Read the account wireframe and the Users entries of the REST specification.
+
+- [2026-12-08] **[Implement]**
+  Authored unit and Playwright tests for the account view before the implementation.
+
+- [2026-12-08] **[Verify]**
+  Confirmed the new unit and Playwright tests failed before the implementation.
+  - 10 Playwright tests failed; unit module missing.
+
+- [2026-12-08] **[Doc]**
+  Updated CHANGELOG.md, the style guide, the gallery, and bumped the service worker VERSION to 5.
+
