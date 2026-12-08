@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 506.9, input: 76, output: 57372, cache_read: 4660924, cache_write: 170994}
+  worker: {turns: 2, duration_s: 816.4, input: 130, output: 68777, cache_read: 10017544, cache_write: 198575}
 work_duration: 521.4
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T13:45:29Z"
 ---
 # T0018: Implement the games repository and the games routes with ETag, If-Match, and soft deletion
 
@@ -59,4 +62,7 @@ Size estimate: 6 files, 450 lines
 
 - [2026-12-08] **[Doc]**
   Updated CHANGELOG.md, the REST specification notes for If-Match, name order, and notifications, and the data model specification; slow Java suite checked on the local MariaDB.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
