@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 999.0, input: 102, output: 32992, cache_read: 5439684, cache_write: 127970}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T22:21:26Z"
 ---
 # T0030: Add the web app Recycle bin view at #/bin to restore or delete games and scores for good
 
@@ -66,4 +71,7 @@ Size estimate: 5 files, 380 lines
   - Files touched: 12.
   - Lines touched: 679.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
