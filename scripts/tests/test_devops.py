@@ -105,40 +105,55 @@ def test_gcp_setup_dry_run_runs_no_command(tmp_path, capsys):
     assert "secrets create HISCORES_DB_PASSWORD" in output
 
 
-def write_manifests(tmp_path, version):
-    for app in ("webapp", "admin"):
+def write_versioned_files(tmp_path, version):
+    release = version.removesuffix("-pre")
+    for app, constants in (("webapp", "src/js/api.js"), ("admin", "js/main.js")):
         (tmp_path / app).mkdir(exist_ok=True)
         (tmp_path / app / "package.json").write_text(
             '{\n  "name": "hiscores-' + app + '",\n  "version": "' + version + '",\n  "private": true\n}\n', encoding="utf-8"
         )
+        path = tmp_path / app / constants
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"import x from './x.js';\nexport const CLIENT_VERSION = '{release}';\n", encoding="utf-8")
 
 
-def test_sync_versions_sets_the_version_of_the_web_app_and_the_admin_console(tmp_path):
-    write_manifests(tmp_path, "0.1.0-pre")
+def test_sync_versions_sets_every_manifest_and_client_version_constant(tmp_path):
+    write_versioned_files(tmp_path, "0.1.0-pre")
 
-    changed = project(tmp_path, Runner()).sync_versions("0.1.0")
+    changed = project(tmp_path, Runner()).sync_versions("0.1.1-pre")
 
-    assert changed == ["webapp/package.json", "admin/package.json"]
+    assert changed == ["webapp/package.json", "admin/package.json", "webapp/src/js/api.js", "admin/js/main.js"]
     for app in ("webapp", "admin"):
         text = (tmp_path / app / "package.json").read_text(encoding="utf-8")
-        assert '"version": "0.1.0"' in text
+        assert '"version": "0.1.1-pre"' in text
         assert f'"name": "hiscores-{app}"' in text
+    for constants in ("webapp/src/js/api.js", "admin/js/main.js"):
+        assert "export const CLIENT_VERSION = '0.1.1';" in (tmp_path / constants).read_text(encoding="utf-8")
 
 
-def test_sync_versions_reports_only_the_manifests_that_changed(tmp_path):
-    write_manifests(tmp_path, "0.1.1-pre")
+def test_sync_versions_keeps_the_released_version_without_pre_in_the_constants(tmp_path):
+    write_versioned_files(tmp_path, "0.1.0-pre")
+
+    project(tmp_path, Runner()).sync_versions("0.1.0")
+
+    assert '"version": "0.1.0"' in (tmp_path / "admin" / "package.json").read_text(encoding="utf-8")
+    assert "CLIENT_VERSION = '0.1.0';" in (tmp_path / "admin" / "js" / "main.js").read_text(encoding="utf-8")
+
+
+def test_sync_versions_reports_only_the_files_that_changed(tmp_path):
+    write_versioned_files(tmp_path, "0.1.1-pre")
 
     assert project(tmp_path, Runner()).sync_versions("0.1.1-pre") == []
 
 
-def test_sync_versions_aborts_when_a_manifest_has_no_version_line(tmp_path):
-    write_manifests(tmp_path, "0.1.0-pre")
-    (tmp_path / "admin" / "package.json").write_text('{"name": "hiscores-admin"}\n', encoding="utf-8")
+def test_sync_versions_aborts_when_a_file_has_no_version_line(tmp_path):
+    write_versioned_files(tmp_path, "0.1.0-pre")
+    (tmp_path / "admin" / "js" / "main.js").write_text("export const OTHER = 1;\n", encoding="utf-8")
 
     try:
         project(tmp_path, Runner()).sync_versions("0.1.0")
     except RuntimeError as error:
-        assert "admin/package.json" in str(error)
+        assert "admin/js/main.js" in str(error)
     else:
         raise AssertionError("expected RuntimeError")
 

@@ -61,18 +61,25 @@ class HiscoresProject(GradleProject):
         self.admin = self.root / "admin"
 
     def sync_versions(self, version: str) -> list[str]:
-        """Set the version of the web app and Admin Console manifests, so every commit of `main` keeps version parity.
+        """Set the version in the web app and Admin Console manifests and in their `Client-Version` constants.
 
         The release pipeline has already edited `CHANGELOG.md` and `gradle.properties`, and stages the returned paths.
+        The constants hold the version without `-pre`, as the unit tests of both apps require.
 
         Raises:
-            RuntimeError: When a manifest holds no version line, which aborts the release.
+            RuntimeError: When a file holds no version line, which aborts the release.
         """
+        release = version.removesuffix("-pre")
+        targets = (
+            (self.webapp / "package.json", r'^(\s*"version"\s*:\s*")[^"]*(")', version),
+            (self.admin / "package.json", r'^(\s*"version"\s*:\s*")[^"]*(")', version),
+            (self.webapp / "src" / "js" / "api.js", r"^(export const CLIENT_VERSION = ')[^']*(')", release),
+            (self.admin / "js" / "main.js", r"^(export const CLIENT_VERSION = ')[^']*(')", release),
+        )
         changed = []
-        for app in (self.webapp, self.admin):
-            path = app / "package.json"
+        for path, pattern, value in targets:
             text = path.read_text(encoding="utf-8")
-            updated, count = re.subn(r'^(\s*"version"\s*:\s*")[^"]*(")', rf"\g<1>{version}\g<2>", text, count=1, flags=re.MULTILINE)
+            updated, count = re.subn(pattern, rf"\g<1>{value}\g<2>", text, count=1, flags=re.MULTILINE)
             if count != 1:
                 raise RuntimeError(f"{path.relative_to(self.root).as_posix()} has no version line")
             if updated != text:

@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { ADMIN, OWNER, mockApi as mockApiWithData, signedInAs, watch } from './support.js';
 
+/** The `Client-Version` header that the console sends: its name and the version of package.json without `-pre`. */
+const CLIENT_VERSION_HEADER = `hiscores.admin/${JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version.replace(/-pre$/u, '')}`;
 const AUTH_SIGN_IN = 'https://auth.pellicciotta.com/sign-in**';
 const NAV = ['Overview', 'Users', 'Games', 'Tokens', 'Logs', 'Changelog'];
 const SCREEN_HOOKS = { overview: '[data-admin-overview]', users: '[data-admin-users]', games: '[data-admin-games]', tokens: '[data-admin-sessions]', logs: '[data-admin-logs]', changelog: '[data-admin-changelog]' };
@@ -115,7 +118,7 @@ test('signs in through Auth, identifies as hiscores.admin, and returns to the ro
     await expect(page.getByRole('button', { name: 'Alex North' })).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/#\/logs$/u);
     expect(requests.map(request => request.line)).toEqual(['GET /api/auth-token/callback', 'POST /api/auth-token', 'GET /api/users/me', 'GET /api/logs']);
-    expect(requests.every(request => request.headers['client-version'] === 'hiscores.admin/0.1.0')).toBe(true);
+    expect(requests.every(request => request.headers['client-version'] === CLIENT_VERSION_HEADER)).toBe(true);
     expect(requests[2].headers.authorization).toBe('Bearer fresh-token');
     expect(seen.urls.some(url => url.includes('authorization-code') && !url.includes('auth.pellicciotta.com') && !url.includes('/api/'))).toBe(false);
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('hiscores.session')));
@@ -153,7 +156,7 @@ test('signs out: revokes the token on the server, forgets it, and shows the sign
     await expect.poll(() => requests.map(request => request.line)).toContain('DELETE /api/auth-token');
     const revoke = requests.find(request => request.line === 'DELETE /api/auth-token');
     expect(revoke.headers.authorization).toBe('Bearer session-token');
-    expect(revoke.headers['client-version']).toBe('hiscores.admin/0.1.0');
+    expect(revoke.headers['client-version']).toBe(CLIENT_VERSION_HEADER);
     expect(await page.evaluate(() => localStorage.getItem('hiscores.session'))).toBeNull();
 });
 

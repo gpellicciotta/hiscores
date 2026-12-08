@@ -9,7 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.1-pre
-- DevOps: Fixed the release pipeline, which left `webapp/package.json` and `admin/package.json` at the old version at the tag so that CI failed: `devops.py release` now syncs both manifests when it freezes and when it opens the next version, and attaches only the JARs of the released version.
+- DevOps: Fixed the release pipeline, which left `webapp/package.json` and `admin/package.json` at the old version at the tag so that CI failed: `devops.py release` now syncs both manifests and their `Client-Version` constants when it freezes and when it opens the next version, and attaches only the JARs of the released version.
 
 ## v0.1.0 [released: 2026-12-08]
 - DevOps: Fixed `devops.py gcp-setup --credentials`, whose `gcloud sql users create --prompt-for-password` failed because only `set-password` has that flag: it now creates the user and then sets the password at a hidden prompt, and treats every wording of an existing resource, including Cloud SQL's `database exists`, as already set up.

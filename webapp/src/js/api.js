@@ -2,7 +2,7 @@
 
 /** Name and version this client reports in `Client-Version`; keep the version equal to the one in package.json. */
 export const CLIENT_NAME = 'hiscores.webapp';
-export const CLIENT_VERSION = '0.1.0';
+export const CLIENT_VERSION = '0.1.1';
 
 /** A failed API call: an error answer of the server, or `status` 0 and code `network` when it cannot be reached. */
 export class ApiError extends Error {
