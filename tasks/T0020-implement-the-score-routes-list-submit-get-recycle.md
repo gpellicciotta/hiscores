@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 622.7, input: 122, output: 75490, cache_read: 10308765, cache_write: 216262}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T14:07:08Z"
 ---
 # T0020: Implement the score routes: list, submit, get, recycle, restore, and the scores of a user
 
@@ -60,4 +65,7 @@ Size estimate: 6 files, 450 lines
   - Files touched: 6.
   - Lines touched: 293.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
