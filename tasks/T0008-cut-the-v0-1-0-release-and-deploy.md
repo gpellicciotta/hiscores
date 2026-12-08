@@ -11,6 +11,12 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 196.5, input: 26, output: 4057, cache_read: 532495, cache_write: 48149}
+work_duration: 211.7
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T20:31:29Z"
 ---
 # T0008: Cut the v0.1.0 release and deploy Hiscores to production on GCP
 
@@ -21,12 +27,12 @@ See [technical-spec.md](T0008-cut-the-v0-1-0-release-and-deploy/technical-spec.m
 
 ## Task Execution Steps
 - [x] **[Read]**      Inspect `CHANGELOG.md`, `docs/devops.md`, and `scripts/devops.py` release and deploy commands.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and `release --dry-run` on clean `main`.
-- [ ] **[Implement]** Cut the `v0.1.0` release using `python scripts/devops.py release --yes` with approval.
-- [ ] **[Verify]**    Preview production deployment with `python scripts/devops.py deploy v0.1.0 --dry-run`.
-- [ ] **[Implement]** Deploy `v0.1.0` to GCP production using `python scripts/devops.py deploy v0.1.0 --yes`.
-- [ ] **[Verify]**    Smoke-test production `/`, `/admin`, `/api/health`, and Auth SSO sign-in flow.
-- [ ] **[Doc]**       Record release tag, production URL, and verification output in `validation-proof.md`.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and `release --dry-run` on clean `main`.
+- [x] **[Implement]** Cut the `v0.1.0` release using `python scripts/devops.py release --yes` with approval.
+- [x] **[Verify]**    Preview production deployment with `python scripts/devops.py deploy v0.1.0 --dry-run`.
+- [x] **[Implement]** Deploy `v0.1.0` to GCP production using `python scripts/devops.py deploy v0.1.0 --yes`.
+- [x] **[Verify]**    Smoke-test production `/`, `/admin`, `/api/health`, and Auth SSO sign-in flow.
+- [x] **[Doc]**       Record release tag, production URL, and verification output in `validation-proof.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -37,4 +43,24 @@ See [technical-spec.md](T0008-cut-the-v0-1-0-release-and-deploy/technical-spec.m
   Check passes in worktree; release dry-run needs branch main and operator approval to cut and deploy.
   - release --yes, tag push, deploy not run.
   - See validation-proof.md.
+
+- [2026-12-08] **[Verify]**
+  Released v0.1.1 and deployed it to production; v0.1.0 was cut but never deployed.
+  - CI green on tag; revision hiscores-00001-wtz serves traffic.
+  - Smoke tests and Auth sign-in passed on hiscores.pellicciotta.com.
+
+- [2026-12-08] **[Doc]**
+  Steps ran for v0.1.1, which replaced v0.1.0 after CI failed on the v0.1.0 tag; see validation-proof.md.
+
+- [2026-12-08] **[Implement]**
+  Cut release v0.1.1 with release --yes; tag on commit 735f6fc, GitHub release created.
+
+- [2026-12-08] **[Implement]**
+  Deployed v0.1.1 with deploy --yes after fixing the Windows env var delimiter; revision hiscores-00001-wtz.
+
+- [2026-12-08] **[Verify]**
+  Production smoke tests on hiscores.pellicciotta.com passed, and operator confirmed Auth sign-in.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
