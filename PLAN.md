@@ -23,7 +23,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0020 Implement the score routes: list, submit, get, recycle, restore, and the scores of a user.
 - [x] T0021 Implement the recycle bin routes under /api/recycle-bin.
 - [x] T0022 Implement the notification routes under /api/notifications.
-- [ ] T0023 Implement the operations routes: full status, changelog, shutdown, and in-memory log entries.
+- [~] T0023 [owner: @claude] Implement the operations routes: full status, changelog, shutdown, and in-memory log entries.
 - [ ] T0024 Add the 30-day account purge and the two account-deletion reminder notifications.
 
 ## Backlog

@@ -1,11 +1,11 @@
 ---
 id: T0023
-owner: ~
-needs: [T0003, T0015]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0023-implement-the-operations-routes-full-status-changelog-shutdown
+worktree: .plan/work/T0023-implement-the-operations-routes-full-status-changelog-shutdown
+status: active
+started_at: "2026-12-08T14:44:02Z"
 ended_at: —
 review: agent
 preview: none
