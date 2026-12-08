@@ -112,13 +112,15 @@ class TokenRepositoryIntegrationTest {
 
   @Test
   void countActiveSessionsCountsOnlySessionsThatHaveNotExpired() {
+    // Other tests of this class leave sessions behind, so assert the increase and not an absolute count.
+    long before = repository.countActiveSessions();
     repository.createSession(userId, inOneHour());
     repository.createSession(userId, null);
     repository.createSession(userId, anHourAgo());
     repository.createAddScore(gameId, inOneHour());
     repository.createOneTimeCode(userId, inOneHour());
 
-    assertEquals(2, repository.countActiveSessions());
+    assertEquals(before + 2, repository.countActiveSessions());
   }
 
   @Test
