@@ -1,11 +1,11 @@
 ---
 id: T0025
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0025-replace-schema-sql-with-setup-db-sql-upgrade
+worktree: .plan/work/T0025-replace-schema-sql-with-setup-db-sql-upgrade
+status: active
+started_at: "2026-12-08T15:17:30Z"
 ended_at: —
 review: agent
 preview: none

@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0025 Replace schema.sql with setup-db.sql, upgrade-db.sql, drop-db.sql, Versions, and an upgrade-repository action, as in Todos and Auth.
+- [~] T0025 [owner: @claude] Replace schema.sql with setup-db.sql, upgrade-db.sql, drop-db.sql, Versions, and an upgrade-repository action, as in Todos and Auth.
 - [x] T0013 Add recycle bin repository operations: soft delete, restore with re-ranking, purge, and 30-day job.
 - [x] T0012 Add the notifications table and repository with merging and the 100-per-user cap.
 - [x] T0011 Rename hiscore-count to score-count and add a revision column to games.
