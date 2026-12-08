@@ -1,11 +1,11 @@
 ---
 id: T0021
-owner: ~
-needs: [T0020]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0021-implement-the-recycle-bin-routes-under-api-recycle
+worktree: .plan/work/T0021-implement-the-recycle-bin-routes-under-api-recycle
+status: active
+started_at: "2026-12-08T14:08:30Z"
 ended_at: —
 review: agent
 preview: none

@@ -21,7 +21,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0018 Implement the games repository and the games routes with ETag, If-Match, and soft deletion.
 - [x] T0019 Implement the add-score token routes under /api/games/{game-id}/add-score-tokens.
 - [x] T0020 Implement the score routes: list, submit, get, recycle, restore, and the scores of a user.
-- [ ] T0021 Implement the recycle bin routes under /api/recycle-bin.
+- [~] T0021 [owner: @claude] Implement the recycle bin routes under /api/recycle-bin.
 - [ ] T0022 Implement the notification routes under /api/notifications.
 - [ ] T0023 Implement the operations routes: full status, changelog, shutdown, and in-memory log entries.
 - [ ] T0024 Add the 30-day account purge and the two account-deletion reminder notifications.
