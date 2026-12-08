@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 797.4, input: 96, output: 31601, cache_read: 5132453, cache_write: 128139}
-review_status: pending
+  review: {turns: 1, duration_s: 341.0, input: 182041, output: 22135, cache_read: 3235053}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-08T21:48:30Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261208-81ad00
+work_duration: 1155.6
 ---
 # T0029: Add the web app sharing token manager at #/games/{game-id}/tokens
 
@@ -74,4 +78,15 @@ Size estimate: 5 files, 360 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 rejected by @gemini: The sharing token manager implementation meets all functional goals, matches the REST API specification, and passes the full `devops.py check`.
+  - Findings: [review-findings-1.md](T0029-add-the-web-app-sharing-token-manager-at/review-findings-1.md).
+
+- [2026-12-08] **[Implement]**
+  Rework: unit test now uses local now; e2e expiry assertion is timezone-neutral; documented token-link and token-meta in style guide and gallery.
+
+- [2026-12-08] **[Verify]**
+  Check passes; token tests pass under America/New_York and Pacific/Kiritimati.
+  - Proof appended to validation-proof.md.
 
