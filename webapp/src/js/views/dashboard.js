@@ -85,8 +85,7 @@ export function showDashboard({ root, api }) {
         h('header', { class: 'view-header' }, title, count),
         h('div', { class: 'toolbar', role: 'search', 'aria-label': 'Search games' },
             h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'game-search' }, 'Search games'), search)),
-        body,
-        h('p', { class: 'app-footer' }, h('a', { href: '#/settings' }, 'Settings')));
+        body);
     load();
     return () => {
         clearTimeout(timer);

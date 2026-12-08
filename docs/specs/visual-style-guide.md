@@ -29,8 +29,17 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
   Use it only for the footer; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#app-footer).
 - `row-meta`: a muted, one-line secondary text under the main text of a list row, such as a game description.
   Use it inside `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#row-meta).
+- `account-cards`: the cards of the Account view in one column with a `--space-5` gap.
+  Use it only for the Account view; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
+- `danger-zone`: a card with a danger border that holds an explanation and right-aligned destructive actions in `danger-zone__actions`.
+  Use it as the last card of a view; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
 
 ---
 
 ## Deviations
 - None: the app overrides no shared token.
+- The Account view follows the Account views of Auth and todos.webapp, with these differences:
+  - Sign out sits only in the Session card, and the account menu offers Account only.
+  - The time zone is a select of the zones the browser knows, and name and email are read-only because Auth manages them.
+  - The Danger zone marks the account for deletion with an inline confirmation and shows the recovery notice with Undo deletion; it is a bordered card like the others and not a ruled section.
+  - The view needs a session, so a visitor sees a sign-in notice and the theme has no separate view.

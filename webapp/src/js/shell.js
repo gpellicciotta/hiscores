@@ -23,10 +23,9 @@ const NAV = [
  * @param {Document} doc the page
  * @param {object} handlers the actions the shell triggers
  * @param {() => void} handlers.onSignIn the Sign in button
- * @param {() => void} handlers.onSignOut the Sign out menu item
  * @returns {{render: (state: {user: object | null, expired: boolean}) => void, setCurrent: (path: string) => void}} the controller
  */
-export function createShell(doc, { onSignIn, onSignOut }) {
+export function createShell(doc, { onSignIn }) {
     const actions = doc.querySelector('[data-top-actions]');
     const banners = doc.querySelector('[data-banners]');
     let menu = null;
@@ -83,18 +82,12 @@ export function createShell(doc, { onSignIn, onSignOut }) {
     function accountMenu(user) {
         const panel = h('div', { class: 'menu account-menu__panel', id: 'account-menu', popover: 'auto' },
             h('p', { class: 'account-menu__name', id: 'account-menu-name', 'data-account-menu-name': '' }),
-            h('a', { class: 'menu__item', role: 'menuitem', href: '#/settings' }, createIcon(doc, 'settings'), 'Settings'),
-            h('button', { class: 'menu__item', role: 'menuitem', type: 'button', 'data-action': 'sign-out' }, createIcon(doc, 'back'), 'Sign out'));
+            h('a', { class: 'menu__item', role: 'menuitem', href: '#/account' }, createIcon(doc, 'user'), 'Account'));
         const root = h('div', { class: 'account-menu' },
             h('button', { class: 'account-menu__button', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'account-menu' }),
             panel);
         menu = attachAccountMenu(root, {
-            account: { name: displayName(user) },
-            onSelect: item => {
-                if (item.dataset.action === 'sign-out') {
-                    onSignOut();
-                }
-            }
+            account: { name: displayName(user) }
         });
         return root;
     }

@@ -34,3 +34,37 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* Cards of the Account view: stacked with a gap, never touching. */
+.account-cards {
+    display: grid;
+    gap: var(--space-5);
+    min-inline-size: 0;
+}
+
+/* The three theme options stay on one row, also on a phone. */
+.account-cards .segmented__options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Danger zone: a card with a danger border, an explanation, and right-aligned destructive actions. */
+.danger-zone {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    padding: var(--space-6);
+    border: var(--border-width) solid var(--color-danger);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+}
+
+.danger-zone > * {
+    margin: 0;
+}
+
+.danger-zone__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+}

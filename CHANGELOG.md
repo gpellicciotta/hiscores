@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.2-pre
+- FrontEnd: Added the web app Account view at `#/account` with Profile (name and email read-only, time zone saved with `PUT /api/users/me`), Appearance (theme), Session (Sign out, now offered only there), and Danger zone cards, with the mark-for-deletion confirmation, the 30-day recovery notice, and Undo deletion; replaced `#/settings`, and the account menu now links to Account.
 - FrontEnd: Fixed the Admin Console tables, where a name link sat below the text line of its row and indented from its column header because the shared link button reserves a 44 px touch target; links in table cells now take no extra padding or height.
 - Docs: Added the Admin Console entry at the bottom of the web app sidebar for administrators to the wireframes.
 - DevOps: Fixed `devops.py deploy` on Windows, where `gcloud.cmd` read the `|` of the `^|^` environment delimiter as a pipe: `--set-env-vars` is now a plain comma-separated list, and a value with a comma or shell metacharacter is refused.

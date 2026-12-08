@@ -7,6 +7,7 @@ import { createApiClient } from './api.js';
 import { CALLBACK_ROUTE, createPendingSignIn, createSessionStore, randomState, signIn, signInUrl } from './auth.js';
 import { matchRoute, parseHash } from './router.js';
 import { createShell } from './shell.js';
+import { showAccount } from './views/account.js';
 import { showAuthCallback } from './views/auth-callback.js';
 import { showSignedInScore, showTokenScore } from './views/add-score.js';
 import { showDashboard } from './views/dashboard.js';
@@ -14,7 +15,6 @@ import { showLeaderboard } from './views/leaderboard.js';
 import { showMyGames } from './views/my-games.js';
 import { showMyScores } from './views/my-scores.js';
 import { showNotFound } from './views/not-found.js';
-import { showSettings } from './views/settings.js';
 
 /** Prefix of the app's stored preferences, which keeps them apart from other apps on the same origin. */
 export const APP_NAME = 'hiscores';
@@ -27,7 +27,7 @@ const ROUTES = [
     { pattern: '/games/{{game-id}}', show: context => (context.query.get('token') ? showTokenScore(context) : showLeaderboard(context)) },
     { pattern: '/my-games', show: showMyGames },
     { pattern: '/my-scores', show: showMyScores },
-    { pattern: '/settings', show: showSettings },
+    { pattern: '/account', show: showAccount },
     { pattern: '/auth-callback', show: showAuthCallback }
 ];
 
@@ -57,8 +57,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
     });
     const root = doc.querySelector('[data-view]');
     const shell = createShell(doc, {
-        onSignIn: () => app.startSignIn(win.location.hash || '#/'),
-        onSignOut: () => app.signOut()
+        onSignIn: () => app.startSignIn(win.location.hash || '#/')
     });
     let leave = null;
 
@@ -93,6 +92,17 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
             expired = false;
             renderShell();
             win.location.replace(result.returnTo.startsWith('#/') ? result.returnTo : '#/');
+        },
+        /**
+         * Keep the account the server returned in the session and refresh the account menu.
+         * @param {object} user the account
+         */
+        updateUser(user) {
+            const saved = session.load();
+            if (saved && token) {
+                session.save({ ...saved, user: { ...saved.user, ...user } });
+                renderShell();
+            }
         },
         /** End the session on the server, forget it here, and show the dashboard. */
         async signOut() {
@@ -131,7 +141,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
         const match = matchRoute(ROUTES, path);
         const show = match?.route.show ?? showNotFound;
         shell.setCurrent(path);
-        const result = show({ root, params: match?.params ?? {}, query, api, app, win, appName: APP_NAME });
+        const result = show({ root, params: match?.params ?? {}, query, api, app, win, toaster, appName: APP_NAME });
         leave = typeof result === 'function' ? result : null;
     }
 

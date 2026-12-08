@@ -53,10 +53,10 @@ test('signs in through Auth and shows the account menu', async ({ page }) => {
 
 test('returns to the route the sign-in started from', async ({ page }) => {
     await mockSignIn(page);
-    await page.goto('/#/settings');
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.goto('/#/account');
+    await page.locator('[data-top-actions]').getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByRole('button', { name: 'Hilde Jansen' })).toBeVisible();
-    await expect(page).toHaveURL(/#\/settings$/u);
+    await expect(page).toHaveURL(/#\/account$/u);
 });
 
 test('refuses a return with a state this tab did not send', async ({ page }) => {
@@ -74,8 +74,9 @@ test('signs out and forgets the session', async ({ page }) => {
     const { requests } = await mockSignIn(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.getByRole('button', { name: 'Hilde Jansen' }).click();
-    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await expect(page.getByRole('button', { name: 'Hilde Jansen' })).toBeVisible();
+    await page.goto('/#/account');
+    await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
     expect(requests).toContain('DELETE /api/auth-token|Bearer session-token');
     expect(await page.evaluate(() => localStorage.getItem('hiscores.session'))).toBeNull();

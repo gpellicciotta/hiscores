@@ -75,14 +75,6 @@ test('leaves the Admin Console to the network, so offline it is not replaced by 
     await expect(other.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
 });
 
-test('switches the theme from the settings view', async ({ page }) => {
-    await page.goto('/#/settings');
-    await page.getByLabel('Dark').check();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.getByLabel('System').check();
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
-});
-
 for (const path of ['/offline.html', '/demo/visual-style-gallery.html']) {
     test(`serves ${path} without errors`, async ({ page }) => {
         const problems = watch(page);
