@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
+- BackEnd: Added the notification routes under `/api/notifications`: list the caller's notifications newest first, mark one as read, discard one, and discard all, where an unknown or foreign id answers `404 unknown-notification`.
 - BackEnd: Added the recycle bin routes under `/api/recycle-bin`: list the deleted games and scores the caller owns with `purge-time`, delete a game or a score for good (`403`, `404`, `409 not-deleted`), and empty the bin in one transaction with an optional `before`.
 - BackEnd: Added the score routes: the ranked list with `limit`, submit with `201` or `202 Accepted` for a score that does not place (by owner, admin, an `add-score` token, or a session plus `X-Add-Score-Token`), get, move to the recycle bin, restore with `409 does-not-place`, and the paged scores of a user, with `score-submitted` (merged per game) and `score-removed` notifications.
 - BackEnd: Added the add-score token routes under `/api/games/{{game-id}}/add-score-tokens`: paged list, create with an optional future `expiry-time`, get, revoke one, and revoke all, for the game owner or an admin, with the `bearer-token` secret in every answer and none in logs.

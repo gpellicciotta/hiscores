@@ -19,6 +19,7 @@ public final class HiscoresServer {
   private final AddScoreTokenRoutes.Store addScoreStore;
   private final ScoreRoutes.Store scoreStore;
   private final RecycleBinRoutes.Store recycleBinStore;
+  private final NotificationRoutes.Store notificationStore;
   private final Notifier notifier;
   private final Clock clock;
   private JdkHttpServerWebServer webServer;
@@ -41,14 +42,16 @@ public final class HiscoresServer {
         AddScoreTokenRoutes.Store.of(new GameRepository(source), new TokenRepository(source)),
         ScoreRoutes.Store.of(new HiscoreRepository(source), new GameRepository(source), new UserRepository(source)),
         RecycleBinRoutes.Store.of(new HiscoreRepository(source), new GameRepository(source)),
+        NotificationRoutes.Store.of(new NotificationRepository(source)),
         Notifier.of(new NotificationRepository(source)), clock);
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, UserRepository users,
       TokenRepository tokens, GameRoutes.Store games, AddScoreTokenRoutes.Store addScoreTokens,
-      ScoreRoutes.Store scores, RecycleBinRoutes.Store recycleBin, Notifier notifier, Clock clock) {
+      ScoreRoutes.Store scores, RecycleBinRoutes.Store recycleBin, NotificationRoutes.Store notifications,
+      Notifier notifier, Clock clock) {
     this(config, probe, gateway, AuthTokenRoutes.Store.of(users, tokens), UserRoutes.Store.of(users, tokens),
-        TokenAdminRoutes.Store.of(tokens), games, addScoreTokens, scores, recycleBin, notifier, clock);
+        TokenAdminRoutes.Store.of(tokens), games, addScoreTokens, scores, recycleBin, notifications, notifier, clock);
   }
 
   /**
@@ -62,7 +65,7 @@ public final class HiscoresServer {
    */
   HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       Clock clock) {
-    this(config, probe, gateway, store, null, null, null, null, null, null, null, clock);
+    this(config, probe, gateway, store, null, null, null, null, null, null, null, null, clock);
   }
 
   /**
@@ -78,13 +81,28 @@ public final class HiscoresServer {
    */
   HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       ScoreRoutes.Store scoreStore, Notifier notifier, Clock clock) {
-    this(config, probe, gateway, store, null, null, null, null, scoreStore, null, notifier, clock);
+    this(config, probe, gateway, store, null, null, null, null, scoreStore, null, null, notifier, clock);
+  }
+
+  /**
+   * Creates a server that is not started yet, with its own sign-in service and in-memory notifications.
+   *
+   * @param config the resolved settings
+   * @param probe the database check that {@code /api/status} reports
+   * @param gateway validates the authorization codes of Auth
+   * @param store the users and tokens that sign-in and authentication use
+   * @param notificationStore the notifications that the notification routes use
+   * @param clock tells the current time, which sets the expiry of passcodes and sessions
+   */
+  HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
+      NotificationRoutes.Store notificationStore, Clock clock) {
+    this(config, probe, gateway, store, null, null, null, null, null, null, notificationStore, null, clock);
   }
 
   private HiscoresServer(ServerConfig config, DatabaseProbe probe, AuthGateway gateway, AuthTokenRoutes.Store store,
       UserRoutes.Store userStore, TokenAdminRoutes.Store tokenStore, GameRoutes.Store gameStore,
       AddScoreTokenRoutes.Store addScoreStore, ScoreRoutes.Store scoreStore, RecycleBinRoutes.Store recycleBinStore,
-      Notifier notifier, Clock clock) {
+      NotificationRoutes.Store notificationStore, Notifier notifier, Clock clock) {
     this.config = config;
     this.probe = probe;
     this.gateway = gateway;
@@ -95,6 +113,7 @@ public final class HiscoresServer {
     this.addScoreStore = addScoreStore;
     this.scoreStore = scoreStore;
     this.recycleBinStore = recycleBinStore;
+    this.notificationStore = notificationStore;
     this.notifier = notifier;
     this.clock = clock;
   }
@@ -131,6 +150,9 @@ public final class HiscoresServer {
     }
     if (recycleBinStore != null) {
       routeGroups.add(new RecycleBinRoutes(recycleBinStore, clock)::register);
+    }
+    if (notificationStore != null) {
+      routeGroups.add(new NotificationRoutes(notificationStore)::register);
     }
     server.add(new ApiHandler(probe, config, authenticator, routeGroups));
     if (Files.isDirectory(config.adminDir())) {

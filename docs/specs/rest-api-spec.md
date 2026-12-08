@@ -67,10 +67,10 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
   | Method   | Path                                          | State   | Does                                      |
   | :------- | :-------------------------------------------- | :------ | :---------------------------------------- |
-  | `GET`    | `/api/notifications`                          | planned | List the notifications of the caller.     |
-  | `POST`   | `/api/notifications/{{notification-id}}/read` | planned | Mark one notification as read.            |
-  | `DELETE` | `/api/notifications/{{notification-id}}`      | planned | Discard one notification.                 |
-  | `POST`   | `/api/notifications/clear-all`                | planned | Discard every notification of the caller. |
+  | `GET`    | `/api/notifications`                          | served  | List the notifications of the caller.     |
+  | `POST`   | `/api/notifications/{{notification-id}}/read` | served  | Mark one notification as read.            |
+  | `DELETE` | `/api/notifications/{{notification-id}}`      | served  | Discard one notification.                 |
+  | `POST`   | `/api/notifications/clear-all`                | served  | Discard every notification of the caller. |
 
 - Operations and diagnostics (`R9`):
 
