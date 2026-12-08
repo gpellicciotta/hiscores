@@ -1,11 +1,11 @@
 ---
 id: T0017
-owner: ~
-needs: [T0015]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0017-implement-the-users-routes-and-the-admin-token
+worktree: .plan/work/T0017-implement-the-users-routes-and-the-admin-token
+status: active
+started_at: "2026-12-08T12:19:04Z"
 ended_at: —
 review: agent
 preview: none

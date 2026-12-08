@@ -17,7 +17,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0014 Add REST request policies: CORS, Client-Version checks with 426, and the per-IP throttle with 429.
 - [x] T0015 Add user and token repositories with Bearer authentication, caller roles, and the me placeholder.
 - [x] T0016 Implement the sign-in routes /api/auth-token callback, POST, and DELETE with auth-client-java.
-- [ ] T0017 Implement the users routes and the admin token routes under /api/users and /api/tokens.
+- [~] T0017 [owner: @claude] Implement the users routes and the admin token routes under /api/users and /api/tokens.
 - [ ] T0018 Implement the games repository and the games routes with ETag, If-Match, and soft deletion.
 - [ ] T0019 [needs: T0018] Implement the add-score token routes under /api/games/{game-id}/add-score-tokens.
 - [ ] T0020 [needs: T0019] Implement the score routes: list, submit, get, recycle, restore, and the scores of a user.
