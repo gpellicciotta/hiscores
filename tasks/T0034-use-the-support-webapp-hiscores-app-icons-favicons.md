@@ -1,6 +1,7 @@
 ---
 id: T0034
 owner: "@gemini"
+session: antigravity-20261209-60ecd7
 needs: []
 branch: task/T0034-use-the-support-webapp-hiscores-app-icons-favicons
 worktree: .plan/work/T0034-use-the-support-webapp-hiscores-app-icons-favicons
@@ -39,14 +40,45 @@ Size estimate: 14 files, 120 lines
 - webapp/tests/e2e/icons.spec.js
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read docs/specs/app-icons.md of support.webapp and how auth and todos.webapp wire their icons.
-- [ ] **[Implement]** Author failing tests for the favicon, logo, manifest icons, and precache list.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Copy the icons, wire up both apps and the wireframes, and remove app-icon.svg.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot both apps and the wireframes in light and dark themes.
-- [ ] **[Doc]**       Update CHANGELOG.md, the visual style guide, and docs/devops.md.
+- [x] **[Read]**      Read docs/specs/app-icons.md of support.webapp and how auth and todos.webapp wire their icons.
+- [x] **[Implement]** Author failing tests for the favicon, logo, manifest icons, and precache list.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Copy the icons, wire up both apps and the wireframes, and remove app-icon.svg.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and screenshot both apps and the wireframes in light and dark themes.
+- [x] **[Doc]**       Update CHANGELOG.md, the visual style guide, and docs/devops.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-09] **[Read]**
+  Reviewed support.webapp app-icons spec, auth and todos.webapp icon wiring, and Hiscores web app, Admin Console, and wireframes.
+
+- [2026-12-09] **[Verify]**
+  Confirmed red-phase failures for new icon unit and browser tests.
+  - webapp precache.test.js: 4 failed.
+  - webapp icons.spec.js: 2 failed.
+  - admin page.test.js: 1 failed.
+
+- [2026-12-09] **[Implement]**
+  Copied v0.6.0 Hiscores icons, wired both apps, static servers, and wireframes, and removed app-icon.svg.
+  - Undeclared files: offline.html, visual-style-gallery.html, serve.mjs (both), page.test.js, serve.test.js, WebAppHandler.java, ServerEndToEndTest.java.
+  - Size note: all icon links and MIME handlers must update together when removing app-icon.svg.
+
+- [2026-12-09] **[Doc]**
+  Updated CHANGELOG.md, docs/specs/visual-style-guide.md, and docs/devops.md with icon wiring and Auth logo URL.
+
+- [2026-12-09] **[Verify]**
+  Passed devops.py check and verified light and dark screenshots of both apps and wireframes.
+  - All linters, 286 unit tests, 612 browser tests, and Gradle build passed.
+  - Web app: [before light](T0034-use-the-support-webapp-hiscores-app-icons-favicons/webapp-before-light.png), [after light](T0034-use-the-support-webapp-hiscores-app-icons-favicons/webapp-after-light.png), [before dark](T0034-use-the-support-webapp-hiscores-app-icons-favicons/webapp-before-dark.png), [after dark](T0034-use-the-support-webapp-hiscores-app-icons-favicons/webapp-after-dark.png).
+  - Admin: [before light](T0034-use-the-support-webapp-hiscores-app-icons-favicons/admin-before-light.png), [after light](T0034-use-the-support-webapp-hiscores-app-icons-favicons/admin-after-light.png), [before dark](T0034-use-the-support-webapp-hiscores-app-icons-favicons/admin-before-dark.png), [after dark](T0034-use-the-support-webapp-hiscores-app-icons-favicons/admin-after-dark.png).
+  - Wireframes: [before light](T0034-use-the-support-webapp-hiscores-app-icons-favicons/wireframes-before-light.png), [after light](T0034-use-the-support-webapp-hiscores-app-icons-favicons/wireframes-after-light.png), [before dark](T0034-use-the-support-webapp-hiscores-app-icons-favicons/wireframes-before-dark.png), [after dark](T0034-use-the-support-webapp-hiscores-app-icons-favicons/wireframes-after-dark.png).
+
+- [2026-12-09] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 16.
+  - Lines touched: 229.
+  - Reopenings: 0.
+
