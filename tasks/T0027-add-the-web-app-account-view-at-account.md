@@ -5,17 +5,22 @@ session: claude-20261208-12e4b5
 needs: []
 branch: task/T0027-add-the-web-app-account-view-at-account
 worktree: .plan/work/T0027-add-the-web-app-account-view-at-account
-status: active
+status: completed
 started_at: "2026-12-08T20:35:56Z"
-ended_at: —
+ended_at: "2026-12-08T20:58:39Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1026.1, input: 110, output: 31065, cache_read: 6020615, cache_write: 130367}
-review_status: pending
+  review: {turns: 1, duration_s: 298.1, input: 16, output: 2847, cache_read: 329951, cache_write: 37612}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T20:53:27Z"
+reviewed_by: "@claude"
+review_session: claude-20261208-b5eb90
+work_duration: 1361.1
+completion-commit: 020d2803c77a3979e7f6f9f83b83cd76bf621759
 ---
 # T0027: Add the web app Account view at #/account with profile, appearance, session, and danger zone cards
 
@@ -44,7 +49,7 @@ Size estimate: 5 files, 380 lines
 - [x] **[Implement]** Implement the view and its routes until the new tests pass.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and compare the screen with its wireframe at phone and desktop width.
 - [x] **[Doc]**       Update CHANGELOG.md and bump the VERSION of service-worker.js with the new precached files.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -79,4 +84,11 @@ Size estimate: 5 files, 380 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @claude: The work meets every goal.
+  - Findings: [review-findings-1.md](T0027-add-the-web-app-account-view-at-account/review-findings-1.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
