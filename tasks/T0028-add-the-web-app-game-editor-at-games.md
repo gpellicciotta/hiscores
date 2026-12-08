@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1159.4, input: 116, output: 40232, cache_read: 6785651, cache_write: 145383}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T21:18:38Z"
 ---
 # T0028: Add the web app game editor at #/games/new and #/games/{game-id}/edit, with a New game button
 
@@ -66,4 +71,7 @@ Size estimate: 6 files, 420 lines
 
 - [2026-12-08] **[Doc]**
   Added CHANGELOG entry under v0.1.2-pre and bumped service worker VERSION to 6 with game-editor.js precached.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
