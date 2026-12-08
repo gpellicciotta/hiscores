@@ -16,6 +16,7 @@ import { showLeaderboard } from './views/leaderboard.js';
 import { showMyGames } from './views/my-games.js';
 import { showMyScores } from './views/my-scores.js';
 import { showNotFound } from './views/not-found.js';
+import { showRecycleBin } from './views/recycle-bin.js';
 import { showTokenManager } from './views/token-manager.js';
 
 /** Prefix of the app's stored preferences, which keeps them apart from other apps on the same origin. */
@@ -34,6 +35,7 @@ const ROUTES = [
     { pattern: '/my-games', show: showMyGames },
     { pattern: '/my-scores', show: showMyScores },
     { pattern: '/account', show: showAccount },
+    { pattern: '/bin', show: showRecycleBin },
     { pattern: '/auth-callback', show: showAuthCallback }
 ];
 

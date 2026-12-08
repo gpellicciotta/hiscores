@@ -35,6 +35,30 @@
     white-space: nowrap;
 }
 
+/* A row of the Recycle bin: the type chip beside the name and the dates, which start at the same position. */
+.bin-main {
+    display: grid;
+    grid-template-columns: calc(var(--target-min) * 1.5) minmax(0, 1fr);
+    grid-template-areas: "type name" "type meta";
+    align-items: center;
+    column-gap: var(--space-3);
+}
+
+.bin-main__type {
+    grid-area: type;
+    justify-self: start;
+}
+
+.bin-main__name {
+    grid-area: name;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.bin-main__meta {
+    grid-area: meta;
+}
+
 /* The sharing link of a token wraps at any character, so a long token never widens the phone screen. */
 .token-link {
     display: block;
@@ -55,8 +79,9 @@
     min-inline-size: 0;
 }
 
-/* The three theme options stay on one row, also on a phone. */
-.account-cards .segmented__options {
+/* The three theme options and the three Recycle bin filters stay on one row, also on a phone. */
+.account-cards .segmented__options,
+[data-bin-filter] .segmented__options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 

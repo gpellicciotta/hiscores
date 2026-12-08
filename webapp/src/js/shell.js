@@ -82,7 +82,8 @@ export function createShell(doc, { onSignIn }) {
     function accountMenu(user) {
         const panel = h('div', { class: 'menu account-menu__panel', id: 'account-menu', popover: 'auto' },
             h('p', { class: 'account-menu__name', id: 'account-menu-name', 'data-account-menu-name': '' }),
-            h('a', { class: 'menu__item', role: 'menuitem', href: '#/account' }, createIcon(doc, 'user'), 'Account'));
+            h('a', { class: 'menu__item', role: 'menuitem', href: '#/account' }, createIcon(doc, 'user'), 'Account'),
+            h('a', { class: 'menu__item', role: 'menuitem', href: '#/bin' }, createIcon(doc, 'bin'), 'Recycle bin'));
         const root = h('div', { class: 'account-menu' },
             h('button', { class: 'account-menu__button', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'account-menu' }),
             panel);

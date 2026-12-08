@@ -65,6 +65,23 @@
                 </li>
             </ul>
         </section>
+        <section id="bin-main" aria-labelledby="bin-main-title">
+            <h2 id="bin-main-title">Recycle bin row</h2>
+            <p>A type chip beside the name and the dates; the second line starts where the first does.</p>
+            <ul class="list row__list" role="list" aria-label="Example deleted entries">
+                <li class="row">
+                    <span class="row__main bin-main">
+                        <span class="chip bin-main__type">Score</span>
+                        <strong class="bin-main__name">Hilde · 4,200 in Snake</strong>
+                        <span class="row-meta bin-main__meta">Deleted Nov 24 · Purged on Dec 24</span>
+                    </span>
+                    <span class="row__actions">
+                        <button class="button button--secondary button--small" type="button">Restore</button>
+                        <button class="button button--secondary button--danger button--small" type="button">Delete permanently</button>
+                    </span>
+                </li>
+            </ul>
+        </section>
         <section id="danger-zone" aria-labelledby="danger-zone-title">
             <h2 id="danger-zone-title">Danger zone</h2>
             <p>The last card of the Account view, below the other cards of an <code>account-cards</code> stack.</p>

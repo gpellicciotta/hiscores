@@ -166,7 +166,8 @@ export function createApiClient({ fetch: fetchImpl, baseUrl = '', clientName = C
         getRecycleBin: () => get('/recycle-bin'),
         purgeBinGame: id => del(`/recycle-bin/games/${encodeURIComponent(id)}`),
         purgeBinScore: id => del(`/recycle-bin/scores/${encodeURIComponent(id)}`),
-        emptyRecycleBin: () => del('/recycle-bin'),
+        /** Empty the bin; `before` limits it to the entries deleted before that UTC timestamp, which defaults to now. */
+        emptyRecycleBin: before => request('DELETE', '/recycle-bin', { query: { before } }),
         // Notifications
         listNotifications: () => get('/notifications'),
         markNotificationRead: id => post(`/notifications/${encodeURIComponent(id)}/read`),

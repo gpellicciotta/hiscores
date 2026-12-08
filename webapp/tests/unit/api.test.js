@@ -177,6 +177,7 @@ describe('createApiClient endpoints', () => {
         ['purgeBinGame', [3], 'DELETE', '/api/recycle-bin/games/3'],
         ['purgeBinScore', [4], 'DELETE', '/api/recycle-bin/scores/4'],
         ['emptyRecycleBin', [], 'DELETE', '/api/recycle-bin'],
+        ['emptyRecycleBin', ['2026-11-24T10:20:01Z'], 'DELETE', '/api/recycle-bin?before=2026-11-24T10%3A20%3A01Z'],
         ['listNotifications', [], 'GET', '/api/notifications'],
         ['markNotificationRead', [5], 'POST', '/api/notifications/5/read'],
         ['discardNotification', [5], 'DELETE', '/api/notifications/5'],

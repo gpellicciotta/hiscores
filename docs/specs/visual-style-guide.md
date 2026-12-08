@@ -31,6 +31,8 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
   Use it inside `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#row-meta).
 - `token-link`: a block of monospace text that wraps at any character, for a long sharing link in a list row.
   `token-meta` lets a `row-meta` line wrap instead of truncating; use both in `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#token-link).
+- `bin-main`: the content of a Recycle bin row: a type chip (`bin-main__type`) beside the name (`bin-main__name`) and the dates (`bin-main__meta`), which start at the same position.
+  Use it with `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#bin-main).
 - `account-cards`: the cards of the Account view in one column with a `--space-5` gap.
   Use it only for the Account view; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
 - `danger-zone`: a card with a danger border that holds an explanation and right-aligned destructive actions in `danger-zone__actions`.
