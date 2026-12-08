@@ -57,10 +57,20 @@ def test_secrets_bind_the_latest_secret_manager_version_by_name():
     }
 
 
-def test_environment_variables_use_the_caret_delimiter_so_values_may_hold_commas():
-    text = cloud_run.format_environment_variables({"A": "1,2", "B": "x"})
+def test_environment_variables_are_comma_separated_without_shell_metacharacters():
+    assert cloud_run.format_environment_variables({"A": "1", "B": "x:y?z=1"}) == "A=1,B=x:y?z=1"
+    assert "|" not in cloud_run.format_environment_variables()
+    assert "^" not in cloud_run.format_environment_variables()
 
-    assert text == "^|^A=1,2|B=x"
+
+def test_environment_variables_reject_values_that_a_shell_or_the_list_would_misread():
+    for value in ("1,2", "a|b", "a^b", "a&b", "a b", "50%"):
+        try:
+            cloud_run.format_environment_variables({"A": value})
+        except ValueError as error:
+            assert "A" in str(error)
+        else:
+            raise AssertionError(value)
 
 
 def test_service_command_deploys_the_image_with_cloud_sql_secrets_and_the_service_port():
@@ -77,7 +87,7 @@ def test_service_command_deploys_the_image_with_cloud_sql_secrets_and_the_servic
     assert option(argv, "--set-secrets=") == (
         "--set-secrets=HISCORES_DB_PASSWORD=HISCORES_DB_PASSWORD:latest,HISCORES_AUTH_APP_SECRET=HISCORES_AUTH_APP_SECRET:latest"
     )
-    assert option(argv, "--set-env-vars=").startswith("--set-env-vars=^|^HISCORES_ENVIRONMENT=production|")
+    assert option(argv, "--set-env-vars=").startswith("--set-env-vars=HISCORES_ENVIRONMENT=production,")
 
 
 def test_job_command_runs_upgrade_repository_with_the_same_image_and_secrets():

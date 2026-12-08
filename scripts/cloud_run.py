@@ -87,10 +87,23 @@ def secret_bindings() -> dict[str, str]:
     return {name: f"{name}:latest" for name in SECRET_NAMES}
 
 
+UNSAFE_ENVIRONMENT_CHARACTERS = frozenset(',|&<>^%" 	')
+
+
 def format_environment_variables(variables: Mapping[str, str] | None = None) -> str:
-    """Format environment variables with the `^|^` delimiter, so that values may contain commas."""
+    """Format environment variables as the comma-separated list of `--set-env-vars`.
+
+    gcloud's custom delimiter (`^|^`) cannot be used: `gcloud.cmd` on Windows hands the argument to `cmd.exe`, which reads
+    `|` as a pipe and `^` as its escape character. So no name or value may hold a comma, a shell metacharacter, or a space.
+
+    Raises:
+        ValueError: When a name or value holds one of those characters.
+    """
     variables = environment_variables() if variables is None else variables
-    return "^|^" + "|".join(f"{name}={value}" for name, value in variables.items())
+    for name, value in variables.items():
+        if UNSAFE_ENVIRONMENT_CHARACTERS & set(f"{name}{value}"):
+            raise ValueError(f"environment variable {name} holds a comma, a shell metacharacter, or a space")
+    return ",".join(f"{name}={value}" for name, value in variables.items())
 
 
 def format_secret_bindings(bindings: Mapping[str, str] | None = None) -> str:
