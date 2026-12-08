@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 387.3, input: 84, output: 33637, cache_read: 3906991, cache_write: 108720}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T11:54:02Z"
 ---
 # T0014: Add REST request policies: CORS, Client-Version checks with 426, and the per-IP throttle with 429
 
@@ -66,4 +71,7 @@ Size estimate: 7 files, 420 lines
 
 - [2026-12-08] **[Read]**
   Read the CORS, Client version, and Errors conventions; the spec lacked throttle details, now added.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
