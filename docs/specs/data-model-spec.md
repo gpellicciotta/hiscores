@@ -168,6 +168,7 @@ Unread `score-submitted` notifications of the same game merge into one whose `me
 ## Implementation Notes
 - The schema lives in [schema.sql](../../server/src/main/resources/schema.sql); `SchemaInstaller` runs it, and running it again changes nothing.
 - The schema records its version `1.0.0` in `versions`.
+- Version `1.0.0` is still pre-release: it already includes `games.score-count` (formerly `hiscore-count`) and `games.revision`, and a development database created earlier must be dropped and recreated.
 - `HiscoreRepository` implements the ordering and retention rules above; `ScoreRanking` holds the same ordering in Java.
 - The lowest `id` settles ties that remain after the three ordering keys.
 - A new score takes rank `1 + (stored scores that rank before it)`; it is stored only when that rank is at most `score-count`.

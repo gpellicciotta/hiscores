@@ -34,25 +34,25 @@ public final class ScoreRanking {
    * Tells whether a rank lies within the cutoff.
    *
    * @param rank the 1-based rank
-   * @param hiscoreCount the number of scores a game retains
+   * @param scoreCount the number of scores a game retains
    * @return {@code true} when the entry is retained
    */
-  public static boolean qualifies(int rank, int hiscoreCount) {
-    return rank <= hiscoreCount;
+  public static boolean qualifies(int rank, int scoreCount) {
+    return rank <= scoreCount;
   }
 
   /**
    * Returns the entries a game retains.
    *
    * @param scores the entries, in any order
-   * @param hiscoreCount the number of scores a game retains
-   * @return the best {@code hiscoreCount} entries, best first
-   * @throws IllegalArgumentException when {@code hiscoreCount} is negative
+   * @param scoreCount the number of scores a game retains
+   * @return the best {@code scoreCount} entries, best first
+   * @throws IllegalArgumentException when {@code scoreCount} is negative
    */
-  public static List<ScoreEntry> retained(List<ScoreEntry> scores, int hiscoreCount) {
-    if (hiscoreCount < 0) {
-      throw new IllegalArgumentException("hiscoreCount must not be negative");
+  public static List<ScoreEntry> retained(List<ScoreEntry> scores, int scoreCount) {
+    if (scoreCount < 0) {
+      throw new IllegalArgumentException("scoreCount must not be negative");
     }
-    return scores.stream().sorted(ORDER).limit(hiscoreCount).toList();
+    return scores.stream().sorted(ORDER).limit(scoreCount).toList();
   }
 }

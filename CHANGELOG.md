@@ -9,7 +9,8 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.0-pre
-- BackEnd: Added the MariaDB schema (`schema.sql`, `SchemaInstaller`) and `HiscoreRepository` with score ranking, cutoff pruning, and `hiscore-count` shrinking.
+- BackEnd: Renamed the `games.hiscore-count` column and its Java names to `score-count`, and added the `games.revision` column, default 1, for `ETag` and `If-Match`.
+- BackEnd: Added the MariaDB schema (`schema.sql`, `SchemaInstaller`) and `HiscoreRepository` with score ranking, cutoff pruning, and `score-count` shrinking.
 - Docs: Added project requirements, MariaDB data model, REST API, and Admin Console specifications.
 - BackEnd: Added the `server/` Gradle module with `ServerConfig`, a command line, `GET /api/version`, `GET /api/status`, and static serving of the web app at `/` and the Admin Console at `/admin`.
 - DevOps: Added `scripts/devops.py` with `lint`, `test`, `check`, `db`, and `server` actions, and `scripts/bootstrap-dev-environment.py`.

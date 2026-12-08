@@ -45,14 +45,15 @@ CREATE TABLE IF NOT EXISTS `games` (
   `owner-user-id`    BIGINT        NOT NULL,
   `name`             VARCHAR(100)  NOT NULL,
   `description`      VARCHAR(1000) NULL,
-  `hiscore-count`    INT           NOT NULL DEFAULT 25,
+  `score-count`      INT           NOT NULL DEFAULT 25,
   `creation-time`    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `last-update-time` TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deletion-time`    TIMESTAMP     NULL,
+  `revision`         INT           NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `games-name` (`name`),
   KEY `games-owner-user-id` (`owner-user-id`),
-  CONSTRAINT `games-hiscore-count-range` CHECK (`hiscore-count` BETWEEN 3 AND 1000),
+  CONSTRAINT `games-score-count-range` CHECK (`score-count` BETWEEN 3 AND 1000),
   CONSTRAINT `games-owner-fk` FOREIGN KEY (`owner-user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 

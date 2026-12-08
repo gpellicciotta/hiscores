@@ -49,9 +49,9 @@ class HiscoreRepositoryIntegrationTest {
     return insert("INSERT INTO `users` (`name`, `email`) VALUES (?, ?)", "user-" + unique, unique + "@example.com");
   }
 
-  private long insertGame(int hiscoreCount) throws SQLException {
-    return insert("INSERT INTO `games` (`owner-user-id`, `name`, `hiscore-count`) VALUES (?, ?, ?)", userId,
-        "game-" + UUID.randomUUID(), hiscoreCount);
+  private long insertGame(int scoreCount) throws SQLException {
+    return insert("INSERT INTO `games` (`owner-user-id`, `name`, `score-count`) VALUES (?, ?, ?)", userId,
+        "game-" + UUID.randomUUID(), scoreCount);
   }
 
   private long insert(String sql, Object... parameters) throws SQLException {
@@ -188,14 +188,27 @@ class HiscoreRepositoryIntegrationTest {
   }
 
   @Test
+  void newGamesStartAtRevisionOne() throws SQLException {
+    long gameId = insertGame(10);
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement("SELECT `revision` FROM `games` WHERE `id` = ?")) {
+      statement.setLong(1, gameId);
+      try (ResultSet rows = statement.executeQuery()) {
+        assertTrue(rows.next());
+        assertEquals(1, rows.getInt(1));
+      }
+    }
+  }
+
+  @Test
   void loweringTheCutoffPrunesExcessScores() throws SQLException {
     long gameId = insertGame(10);
     for (int i = 1; i <= 6; i++) {
       repository.addScore(gameId, null, "p" + i, i * 10L, T0);
     }
-    assertEquals(3, repository.setHiscoreCount(gameId, 3));
+    assertEquals(3, repository.setScoreCount(gameId, 3));
     assertEquals(List.of(60L, 50L, 40L), scoresOf(gameId));
-    assertEquals(0, repository.setHiscoreCount(gameId, 3));
+    assertEquals(0, repository.setScoreCount(gameId, 3));
   }
 
   @Test
@@ -204,7 +217,7 @@ class HiscoreRepositoryIntegrationTest {
     for (int i = 1; i <= 3; i++) {
       repository.addScore(gameId, null, "p" + i, i * 10L, T0);
     }
-    assertEquals(0, repository.setHiscoreCount(gameId, 5));
+    assertEquals(0, repository.setScoreCount(gameId, 5));
     assertTrue(repository.addScore(gameId, null, "low", 1, T0).stored());
     assertEquals(4, scoresOf(gameId).size());
   }
@@ -212,10 +225,10 @@ class HiscoreRepositoryIntegrationTest {
   @Test
   void invalidCutoffAndUnknownGameAreRejected() throws SQLException {
     long gameId = insertGame(3);
-    assertThrows(IllegalArgumentException.class, () -> repository.setHiscoreCount(gameId, 2));
-    assertThrows(IllegalArgumentException.class, () -> repository.setHiscoreCount(gameId, 1001));
+    assertThrows(IllegalArgumentException.class, () -> repository.setScoreCount(gameId, 2));
+    assertThrows(IllegalArgumentException.class, () -> repository.setScoreCount(gameId, 1001));
     assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.addScore(-1, null, "x", 1, T0));
-    assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.setHiscoreCount(-1, 5));
+    assertThrows(HiscoreRepository.GameNotFoundException.class, () -> repository.setScoreCount(-1, 5));
   }
 
   @Test

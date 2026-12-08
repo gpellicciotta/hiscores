@@ -19,14 +19,14 @@ import java.util.TimeZone;
  *
  * <p>Ordering and retention follow {@link ScoreRanking}. Every change runs in a transaction that first locks the
  * game row, so concurrent submissions to one game apply one after another and never leave more than
- * {@code hiscore-count} scores. Soft-deleted scores neither rank nor count against the cutoff.</p>
+ * {@code score-count} scores. Soft-deleted scores neither rank nor count against the cutoff.</p>
  */
 public final class HiscoreRepository {
   /** The smallest cutoff a game may have. */
-  public static final int MIN_HISCORE_COUNT = 3;
+  public static final int MIN_SCORE_COUNT = 3;
 
   /** The largest cutoff a game may have. */
-  public static final int MAX_HISCORE_COUNT = 1000;
+  public static final int MAX_SCORE_COUNT = 1000;
 
   private static final String ORDER_BY =
       "ORDER BY `score` DESC, `achievement-time` ASC, `creation-time` ASC, `id` ASC";
@@ -87,13 +87,13 @@ public final class HiscoreRepository {
     Instant achieved = achievementTime.truncatedTo(ChronoUnit.MILLIS);
     Instant created = Instant.now().truncatedTo(ChronoUnit.MILLIS);
     return inTransaction(connection -> {
-      int hiscoreCount = lockGame(connection, gameId);
+      int scoreCount = lockGame(connection, gameId);
       int rank = rankOf(connection, gameId, score, achieved, created);
-      if (!ScoreRanking.qualifies(rank, hiscoreCount)) {
+      if (!ScoreRanking.qualifies(rank, scoreCount)) {
         return new AddScoreResult(false, rank, null);
       }
       long id = insert(connection, gameId, playerId, playerName, score, achieved, created);
-      prune(connection, gameId, hiscoreCount);
+      prune(connection, gameId, scoreCount);
       return new AddScoreResult(true, rank, id);
     });
   }
@@ -102,26 +102,26 @@ public final class HiscoreRepository {
    * Changes a game's cutoff and removes the scores that fall beyond a lowered one.
    *
    * @param gameId the game
-   * @param hiscoreCount the new cutoff, from {@value #MIN_HISCORE_COUNT} to {@value #MAX_HISCORE_COUNT}
+   * @param scoreCount the new cutoff, from {@value #MIN_SCORE_COUNT} to {@value #MAX_SCORE_COUNT}
    * @return the number of scores removed
    * @throws IllegalArgumentException when the cutoff is out of range
    * @throws GameNotFoundException when the game does not exist
    * @throws RepositoryException when the database fails
    */
-  public int setHiscoreCount(long gameId, int hiscoreCount) {
-    if (hiscoreCount < MIN_HISCORE_COUNT || hiscoreCount > MAX_HISCORE_COUNT) {
+  public int setScoreCount(long gameId, int scoreCount) {
+    if (scoreCount < MIN_SCORE_COUNT || scoreCount > MAX_SCORE_COUNT) {
       throw new IllegalArgumentException(
-          "hiscore-count must be from " + MIN_HISCORE_COUNT + " to " + MAX_HISCORE_COUNT + ": " + hiscoreCount);
+          "score-count must be from " + MIN_SCORE_COUNT + " to " + MAX_SCORE_COUNT + ": " + scoreCount);
     }
     return inTransaction(connection -> {
       lockGame(connection, gameId);
       try (PreparedStatement statement =
-          connection.prepareStatement("UPDATE `games` SET `hiscore-count` = ? WHERE `id` = ?")) {
-        statement.setInt(1, hiscoreCount);
+          connection.prepareStatement("UPDATE `games` SET `score-count` = ? WHERE `id` = ?")) {
+        statement.setInt(1, scoreCount);
         statement.setLong(2, gameId);
         statement.executeUpdate();
       }
-      return prune(connection, gameId, hiscoreCount);
+      return prune(connection, gameId, scoreCount);
     });
   }
 
@@ -186,7 +186,7 @@ public final class HiscoreRepository {
 
   private static int lockGame(Connection connection, long gameId) throws SQLException {
     try (PreparedStatement statement = connection.prepareStatement(
-        "SELECT `hiscore-count` FROM `games` WHERE `id` = ? AND `deletion-time` IS NULL FOR UPDATE")) {
+        "SELECT `score-count` FROM `games` WHERE `id` = ? AND `deletion-time` IS NULL FOR UPDATE")) {
       statement.setLong(1, gameId);
       try (ResultSet rows = statement.executeQuery()) {
         if (!rows.next()) {
@@ -240,13 +240,13 @@ public final class HiscoreRepository {
   }
 
   /** Deletes the scores ranked beyond the cutoff and returns how many it deleted. */
-  private static int prune(Connection connection, long gameId, int hiscoreCount) throws SQLException {
+  private static int prune(Connection connection, long gameId, int scoreCount) throws SQLException {
     List<Long> excess = new ArrayList<>();
     String select = "SELECT `id` FROM `scores` WHERE `game-id` = ? AND `deletion-time` IS NULL " + ORDER_BY
         + " LIMIT 9223372036854775807 OFFSET ?";
     try (PreparedStatement statement = connection.prepareStatement(select)) {
       statement.setLong(1, gameId);
-      statement.setInt(2, hiscoreCount);
+      statement.setInt(2, scoreCount);
       try (ResultSet rows = statement.executeQuery()) {
         while (rows.next()) {
           excess.add(rows.getLong(1));

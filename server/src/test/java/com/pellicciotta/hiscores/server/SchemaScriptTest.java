@@ -59,7 +59,14 @@ class SchemaScriptTest {
 
   @Test
   void gamesCutoffIsConstrainedAndScoresHaveARankingIndex() {
-    assertTrue(script().contains("CHECK (`hiscore-count` BETWEEN 3 AND 1000)"));
+    assertTrue(script().contains("CHECK (`score-count` BETWEEN 3 AND 1000)"));
+    assertTrue(script().contains("CONSTRAINT `games-score-count-range` CHECK"));
+    assertFalse(script().contains("hiscore-count"));
     assertTrue(script().contains("KEY `scores-ranking` (`game-id`, `score`, `achievement-time`, `creation-time`)"));
+  }
+
+  @Test
+  void gamesHaveARevisionColumnDefaultingToOne() {
+    assertTrue(script().contains("`revision`         INT           NOT NULL DEFAULT 1"));
   }
 }
