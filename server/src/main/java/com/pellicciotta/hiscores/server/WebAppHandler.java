@@ -15,8 +15,8 @@ import java.util.Set;
 /**
  * Serves a static web app: its files, {@code index.html} for extensionless routes, and a real 404 for unknown
  * paths with a file extension, so a service worker never caches the HTML fallback as CSS or JavaScript.
- * Entry files and extensionless routes carry {@code Cache-Control: no-cache}, and the MIME types of {@code woff2}
- * and {@code webmanifest} files, which the base handler does not know, are set explicitly.
+ * Entry files and extensionless routes carry {@code Cache-Control: no-cache}, and the MIME types of {@code ico},
+ * {@code woff2}, and {@code webmanifest} files, which the base handler does not know, are set explicitly.
  */
 public final class WebAppHandler implements HttpRequestHandler {
   private static final Set<String> NO_CACHE_FILES = Set.of("service-worker.js", "index.html", "manifest.webmanifest");
@@ -71,6 +71,7 @@ public final class WebAppHandler implements HttpRequestHandler {
 
   private static String mimeTypeOf(String extension) {
     return switch (extension) {
+      case "ico" -> "image/x-icon";
       case "woff2" -> "font/woff2";
       case "webmanifest" -> "application/manifest+json";
       default -> null;

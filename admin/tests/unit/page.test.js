@@ -21,10 +21,17 @@ describe('the vendored design system', () => {
 describe('the page', () => {
     const html = read('index.html');
 
-    it('loads its files by absolute /admin URLs, so /admin without a slash works too', () => {
+    it('loads its files by absolute root URLs, with admin assets under /admin/, so /admin without a slash works too', () => {
         const urls = [...html.matchAll(/(?:src|href)="([^"]+)"/gu)].map(match => match[1]);
         expect(urls.length).toBeGreaterThan(0);
         for (const url of urls) {
+            expect(url.startsWith('/')).toBe(true);
+        }
+        const sharedIcons = ['/favicon.ico', '/img/hiscores-icon.svg', '/img/install/hiscores-apple-touch-icon.png'];
+        for (const iconUrl of sharedIcons) {
+            expect(urls).toContain(iconUrl);
+        }
+        for (const url of urls.filter(value => !sharedIcons.includes(value))) {
             expect(url.startsWith('/admin/')).toBe(true);
         }
     });

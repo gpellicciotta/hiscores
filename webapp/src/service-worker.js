@@ -11,7 +11,7 @@
  * tests/unit/precache.test.js fails when a file under src/, outside src/demo/ and src/vendor/, is missing here.
  */
 
-const VERSION = '11';
+const VERSION = '12';
 const PREFIX = 'hiscores-shell-';
 const CACHE = `${PREFIX}${VERSION}`;
 const LOOK = 'bright';
@@ -27,7 +27,14 @@ const PRECACHE = [
     'css/style.css',
     'css/tokens.css',
     'css/app.css',
-    'img/app-icon.svg',
+    'favicon.ico',
+    'img/hiscores-icon.svg',
+    'img/hiscores-icon-256.png',
+    'img/install/hiscores-apple-touch-icon.png',
+    'img/install/hiscores-icon-192.png',
+    'img/install/hiscores-icon-512.png',
+    'img/install/hiscores-icon-maskable-192.png',
+    'img/install/hiscores-icon-maskable-512.png',
     'js/api.js',
     'js/auth.js',
     'js/format.js',

@@ -49,3 +49,12 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
   - The time zone is a select of the zones the browser knows, and name and email are read-only because Auth manages them.
   - The Danger zone marks the account for deletion with an inline confirmation and shows the recovery notice with Undo deletion; it is a bordered card like the others and not a ruled section.
   - The view needs a session, so a visitor sees a sign-in notice and the theme has no separate view.
+
+---
+
+## App Icons
+- Both apps use the shared Hiscores hexagon icons from the support.webapp [app icons spec](https://github.com/gpellicciotta/support.webapp/blob/main/docs/specs/app-icons.md) at v0.6.0.
+- Favicons and in-app logos use `blue-flat`: [favicon.ico](../../webapp/src/favicon.ico), [hiscores-icon.svg](../../webapp/src/img/hiscores-icon.svg), and [hiscores-icon-256.png](../../webapp/src/img/hiscores-icon-256.png).
+- The web app places the 32 px logo before its brand name using the shared `app__brand-logo` shell class.
+- Install icons under [install/](../../webapp/src/img/install/) use `blue-dimensional` PNGs for Apple touch and the 192/512 px manifest entries.
+- The Admin Console links the shared root icon URLs and adds no icon copies of its own.

@@ -36,6 +36,7 @@ describe('contentType', () => {
         expect(contentType('a.js')).toContain('text/javascript');
         expect(contentType('a.css')).toContain('text/css');
         expect(contentType('a.woff2')).toBe('font/woff2');
+        expect(contentType('favicon.ico')).toBe('image/x-icon');
         expect(contentType('a.unknown')).toBe('application/octet-stream');
     });
 });

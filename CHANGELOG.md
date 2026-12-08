@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.1.2-pre
+- FrontEnd: Adopted the support.webapp Hiscores hexagon favicons, 32 px top-bar logo, install icons, theme-color, and manifest.
 - FrontEnd: Added the web app user menu, admin-only sidebar link, right-aligned top bar actions, and unread notification bell.
 - FrontEnd: Added the web app Help view at `#/help` with usage guides, FAQ, version info, and per-release changelog cards.
 - FrontEnd: Added the web app Inbox at `#/inbox` on the design system inbox pattern: each notification is a card with a gap between cards, showing its title, message, relative time, and an Unread mark; Open marks it read with `POST /api/notifications/{{notification-id}}/read` and follows its `action-url`, Mark read, Discard, and bulk selection act on cards, and Clear all sits in a Danger zone behind a confirmation; `notifications.js` exports the unread count helpers for the bell of the shell.

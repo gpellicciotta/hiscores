@@ -45,6 +45,7 @@ class ServerEndToEndTest {
     Files.writeString(webapp.resolve("index.html"), "<html><body>WEBAPP</body></html>");
     Files.writeString(webapp.resolve("app.js"), "export const x = 1;");
     Files.writeString(webapp.resolve("font.woff2"), "font");
+    Files.writeString(webapp.resolve("favicon.ico"), "ico");
     Files.writeString(webapp.resolve("manifest.webmanifest"), "{}");
     Path admin = Files.createDirectories(tempDir.resolve("admin"));
     Files.writeString(admin.resolve("index.html"), "<html><body>ADMIN</body></html>");
@@ -352,6 +353,7 @@ class ServerEndToEndTest {
 
   @Test
   void setsMimeTypesThatTheBaseHandlerDoesNotKnow() throws Exception {
+    assertEquals("image/x-icon", get("/favicon.ico").headers().firstValue("Content-Type").orElse(""));
     assertEquals("font/woff2", get("/font.woff2").headers().firstValue("Content-Type").orElse(""));
     assertEquals("application/manifest+json", get("/manifest.webmanifest").headers().firstValue("Content-Type").orElse(""));
     assertEquals("no-cache", get("/manifest.webmanifest").headers().firstValue("Cache-Control").orElse(""));

@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../src');
+const adminRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../admin');
+const ADMIN_PREFIX = '/admin';
 const types = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
@@ -13,6 +15,7 @@ const types = {
     '.json': 'application/json',
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
+    '.ico': 'image/x-icon',
     '.webmanifest': 'application/manifest+json',
     '.woff2': 'font/woff2'
 };
@@ -46,7 +49,18 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
                 response.writeHead(405, { Allow: 'GET, HEAD' }).end();
                 return;
             }
-            const path = resolveRequest(root, request.url);
+            let pathname;
+            try {
+                pathname = decodeURIComponent(request.url.split('?')[0]);
+            }
+            catch {
+                response.writeHead(403).end();
+                return;
+            }
+            const underAdmin = pathname === ADMIN_PREFIX || pathname.startsWith(`${ADMIN_PREFIX}/`);
+            const targetRoot = underAdmin ? adminRoot : root;
+            const localUrl = underAdmin ? (pathname.slice(ADMIN_PREFIX.length) || '/') : request.url;
+            const path = resolveRequest(targetRoot, localUrl);
             if (!path) {
                 response.writeHead(403).end();
                 return;

@@ -98,10 +98,15 @@ Exit codes: `0` success, `1` operational error, `2` invalid arguments.
 - `webapp/`: vanilla ES module SPA generated from support.webapp v0.6.0 with the `bright` look; `src/` is the web root and `src/vendor/design/` the vendored design system.
 - `admin/`: Admin Console web root, served at `/admin`, with its own `package.json`, tests, and `design.json`.
   It vendors the `neutral` look of support.webapp v0.6.0 into `vendor/design/` and imports the sign-in and API modules of the web app from `/js/`, so it needs the web app at the site root.
-  Its page loads files by absolute `/admin/...` URLs, because the server answers both `/admin` and `/admin/`.
+  Its page loads admin files from `/admin/` and shared icons from `/`, so `/admin` works without a trailing slash.
   `npm run serve` in `admin/` serves both apps like the server does, at `http://127.0.0.1:4174/admin/`.
 - `server/Dockerfile`: the Cloud Run image, built from the `dockerBuildContext` Gradle task.
 - `scripts/`: Python devops and bootstrap scripts with their tests in `scripts/tests/`; `cloud_run.py` holds the Cloud Run commands.
+
+### App Icons
+The icons come from the support.webapp [app icons spec](https://github.com/gpellicciotta/support.webapp/blob/main/docs/specs/app-icons.md) at tag v0.6.0; never edit them here.
+- `blue-flat`: [favicon.ico](../webapp/src/favicon.ico), [hiscores-icon.svg](../webapp/src/img/hiscores-icon.svg), and [hiscores-icon-256.png](../webapp/src/img/hiscores-icon-256.png) (registered as the Auth relying-party logo).
+- `blue-dimensional`: [install/](../webapp/src/img/install/) holds the Apple touch icon and the manifest `any` and `maskable` PNGs.
 
 ---
 
@@ -201,7 +206,7 @@ python scripts/devops.py gcp-setup --credentials
 - With `--credentials`, it creates the database user with `gcloud sql users create`, sets its password with `gcloud sql users set-password --prompt-for-password`, and stores the two secret values that you type at hidden prompts.
   Type the same database password at both prompts; no password ever appears on a command line.
 - The dry run lists every `gcloud` command and runs none.
-- Afterwards, register the relying party `hiscores` in Auth with the base URL and redirect URL `https://hiscores.pellicciotta.com` and the logo URL `https://hiscores.pellicciotta.com/img/app-icon.svg`, and map the domain `hiscores.pellicciotta.com` to the service.
+- Afterwards, register the relying party `hiscores` in Auth with the base URL and redirect URL `https://hiscores.pellicciotta.com` and the logo URL `https://hiscores.pellicciotta.com/img/hiscores-icon-256.png`, and map the domain `hiscores.pellicciotta.com` to the service.
   Auth compares only the origin of a return address, so one registration covers both the web app and `/admin/`.
 
 ---
