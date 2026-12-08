@@ -328,14 +328,14 @@ class SetupStep:
     Attributes:
         name: Short name shown in the plan.
         command: The command; it never holds a secret value.
-        tolerated: Text in the output of a failed command that counts as success, such as `ALREADY_EXISTS`.
+        tolerated: Text, or several alternatives, in the output of a failed command that counts as success, such as `ALREADY_EXISTS`.
         secret_prompt: When set, the operator types a secret at this prompt, and it reaches the command through stdin.
         interactive: The command prompts the operator itself, so it runs with inherited input and output.
     """
 
     name: str
     command: tuple[str, ...]
-    tolerated: str | None = None
+    tolerated: str | tuple[str, ...] | None = None
     secret_prompt: str | None = None
     interactive: bool = False
 
@@ -359,7 +359,7 @@ def build_setup_steps(
     With `credentials`, they also create the database user and store the typed secrets as secret versions.
     """
 
-    def step(name: str, *command: str, tolerated: str | None = ALREADY_EXISTS, **kwargs) -> SetupStep:
+    def step(name: str, *command: str, tolerated: str | tuple[str, ...] | None = ALREADY_EXISTS, **kwargs) -> SetupStep:
         return SetupStep(name, tuple(command), tolerated=tolerated, **kwargs)
 
     member = f"serviceAccount:{SERVICE_ACCOUNT}"
@@ -411,6 +411,7 @@ def build_setup_steps(
             "--charset=utf8mb4",
             "--collation=utf8mb4_bin",
             f"--project={project}",
+            tolerated=(ALREADY_EXISTS, "database exists"),
         ),
     ]
     for secret in SECRET_NAMES:
@@ -526,6 +527,7 @@ def build_setup_steps(
                 instance,
                 "--host=%",
                 f"--project={project}",
+                tolerated=(ALREADY_EXISTS, "user exists", "Error 1396"),
             )
         )
         steps.append(
@@ -563,6 +565,14 @@ def build_setup_steps(
 
 
 Runner = Callable[..., tuple[int, str]]
+
+
+def _tolerates(step: SetupStep, output: str) -> bool:
+    """Tell whether the output of a failed step holds one of the texts that the step tolerates."""
+    if not step.tolerated:
+        return False
+    texts = (step.tolerated,) if isinstance(step.tolerated, str) else step.tolerated
+    return any(_squash(text) in _squash(output) for text in texts)
 
 
 def _squash(text: str) -> str:
@@ -613,7 +623,7 @@ def run_setup(
             code, output = runner(step.command, input_text=secret)
         if code == 0:
             continue
-        if step.tolerated and _squash(step.tolerated) in _squash(output):
+        if _tolerates(step, output):
             logger.info(f"Already set up: {step.name}")
             continue
         logger.error(f"Setup step failed: {step.name}\n{output}")

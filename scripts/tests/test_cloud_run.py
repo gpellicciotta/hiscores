@@ -201,7 +201,9 @@ def test_setup_tolerates_resources_that_already_exist():
     creates = [step for step in steps if "create" in step.command]
 
     assert creates
-    assert all(step.tolerated == "ALREADY_EXISTS" for step in creates)
+    assert all(
+        "ALREADY_EXISTS" in ((step.tolerated,) if isinstance(step.tolerated, str) else step.tolerated or ()) for step in creates
+    )
 
 
 def test_setup_never_puts_a_password_on_a_command_line():
@@ -292,6 +294,20 @@ def test_run_setup_accepts_every_wording_of_an_existing_database_user():
         )
 
         assert ok is True, wording
+
+
+def test_run_setup_accepts_the_wording_that_cloud_sql_uses_for_an_existing_database():
+    message = "ERROR: (gcloud.sql.databases.create) HTTPError 400: Invalid request: couldn't create database: Error 1007 (HY000): Can't create database 'hiscores'; database exists."
+    calls = []
+
+    def runner(argv, input_text=None):
+        calls.append(list(argv))
+        return (1, message) if "databases" in argv else (0, "")
+
+    ok = cloud_run.run_setup(cloud_run.build_setup_steps(GCLOUD), runner=runner, prompt=lambda text: "", logger=Logger())
+
+    assert ok is True
+    assert any("secrets" in argv for argv in calls)
 
 
 def test_setting_the_database_password_is_interactive_and_never_tolerated():
