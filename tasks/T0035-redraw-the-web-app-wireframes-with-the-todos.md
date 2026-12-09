@@ -1,6 +1,7 @@
 ---
 id: T0035
 owner: "@claude"
+session: claude-20261209-c42eb9
 needs: []
 branch: task/T0035-redraw-the-web-app-wireframes-with-the-todos
 worktree: .plan/work/T0035-redraw-the-web-app-wireframes-with-the-todos
