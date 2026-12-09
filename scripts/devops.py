@@ -88,6 +88,24 @@ class HiscoresProject(GradleProject):
                 changed.append(path.relative_to(self.root).as_posix())
         return changed
 
+    def set_version(self, version: str, *, dry_run: bool = False) -> bool:
+        """Set the version file and CHANGELOG.md heading, then the web app and Admin Console manifests and constants.
+
+        A dry run changes no file. A failure of the base step leaves the manifests untouched.
+        """
+        if not super().set_version(version, dry_run=dry_run):
+            return False
+        if dry_run:
+            return True
+        try:
+            changed = self.sync_versions(read_version(self.root))
+        except RuntimeError as error:
+            self.logger.error(str(error))
+            return False
+        for path in changed:
+            self.logger.info(f"Set the version in {path}.")
+        return True
+
     def release_assets(self) -> list[Path]:
         """Return the server JAR, sources JAR, and Javadoc JAR of the version being released, and no older build output."""
         version = read_version(self.root)

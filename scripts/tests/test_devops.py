@@ -175,3 +175,38 @@ def test_release_assets_hold_only_the_jars_of_the_version_being_released(tmp_pat
     assets = [path.name for path in project(tmp_path, Runner()).release_assets()]
 
     assert assets == ["hiscores-server-0.1.0-javadoc.jar", "hiscores-server-0.1.0-sources.jar", "hiscores-server-0.1.0.jar"]
+
+
+def write_project_versions(tmp_path, version):
+    (tmp_path / "gradle.properties").write_text(f"group=x\nversion={version}\n", encoding="utf-8")
+    (tmp_path / "CHANGELOG.md").write_text(f"# Versioned Changes\n\n---\n\n## v{version}\n- Docs: Example.\n", encoding="utf-8")
+    write_versioned_files(tmp_path, version)
+
+
+def test_set_version_also_sets_the_manifests_and_client_version_constants(tmp_path):
+    write_project_versions(tmp_path, "0.1.2-pre")
+
+    assert project(tmp_path, Runner()).set_version("0.2.0-pre") is True
+
+    assert "version=0.2.0-pre" in (tmp_path / "gradle.properties").read_text(encoding="utf-8")
+    assert '"version": "0.2.0-pre"' in (tmp_path / "webapp" / "package.json").read_text(encoding="utf-8")
+    assert '"version": "0.2.0-pre"' in (tmp_path / "admin" / "package.json").read_text(encoding="utf-8")
+    assert "CLIENT_VERSION = '0.2.0';" in (tmp_path / "webapp" / "src" / "js" / "api.js").read_text(encoding="utf-8")
+    assert "CLIENT_VERSION = '0.2.0';" in (tmp_path / "admin" / "js" / "main.js").read_text(encoding="utf-8")
+
+
+def test_set_version_dry_run_changes_no_file(tmp_path):
+    write_project_versions(tmp_path, "0.1.2-pre")
+
+    assert project(tmp_path, Runner()).set_version("0.2.0-pre", dry_run=True) is True
+
+    assert '"version": "0.1.2-pre"' in (tmp_path / "webapp" / "package.json").read_text(encoding="utf-8")
+    assert "CLIENT_VERSION = '0.1.2';" in (tmp_path / "admin" / "js" / "main.js").read_text(encoding="utf-8")
+
+
+def test_set_version_leaves_the_manifests_alone_when_the_version_is_invalid(tmp_path):
+    write_project_versions(tmp_path, "0.1.2-pre")
+
+    assert project(tmp_path, Runner()).set_version("not-a-version") is False
+
+    assert '"version": "0.1.2-pre"' in (tmp_path / "webapp" / "package.json").read_text(encoding="utf-8")
