@@ -8,7 +8,7 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v0.2.0-pre
+## v0.2.0 [released: 2026-12-09]
 - FrontEnd: Adopted the support.webapp Hiscores hexagon favicons, 32 px top-bar logo, install icons, theme-color, and manifest.
 - FrontEnd: Added the web app user menu, admin-only sidebar link, right-aligned top bar actions, and unread notification bell.
 - FrontEnd: Added the web app Help view at `#/help` with usage guides, FAQ, version info, and per-release changelog cards.

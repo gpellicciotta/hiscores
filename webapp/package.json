@@ -1,6 +1,6 @@
 {
   "name": "hiscores-webapp",
-  "version": "0.2.0-pre",
+  "version": "0.2.0",
   "description": "Hiscores, built on the support.webapp design system.",
   "private": true,
   "type": "module",
