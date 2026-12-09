@@ -1,6 +1,6 @@
 {
   "name": "hiscores-admin",
-  "version": "0.1.2-pre",
+  "version": "0.2.0-pre",
   "description": "The Hiscores Admin Console, built on the support.webapp design system.",
   "private": true,
   "type": "module",
