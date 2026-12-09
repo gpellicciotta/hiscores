@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.2.1-pre
+- BackEnd: Allowed players to delete and restore their own scores, and added batch recycle bin and notification routes.
 - DevOps: Fixed `devops.py versions {{version}}`, which left the web app and Admin Console manifests and `Client-Version` constants at the old version, so the next release check failed: it now sets them too.
 
 ## v0.2.0 [released: 2026-12-09]

@@ -14,6 +14,10 @@ public final class Versions {
   public static final Version V0_1 = new Version("0.1",
       "Initial schema with users, tokens, games, scores, and notifications");
 
+  /** Adds {@code scores.deleted-by-user-id} so players can restore only scores they deleted themselves. */
+  public static final Version V0_2 = new Version("0.2",
+      "Record the deleting user on soft-deleted scores");
+
   private Versions() {
   }
 
@@ -23,7 +27,7 @@ public final class Versions {
    * @return the versions, oldest first
    */
   public static Version[] getSupportedVersions() {
-    return new Version[] {V0_1};
+    return new Version[] {V0_1, V0_2};
   }
 
   /**

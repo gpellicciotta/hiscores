@@ -65,7 +65,7 @@ class VersionsSqlTagCoverageTest {
   void codebaseVersionIsTheNewestSupportedAndTaggedVersion() throws IOException {
     Version newestTag = taggedVersions(SchemaManager.UPGRADE_SCRIPT).stream().max(Version::compareTo).orElseThrow();
     assertEquals(newestTag, Versions.getCodebaseVersion());
-    assertEquals(new Version("0.1"), Versions.getCodebaseVersion());
+    assertEquals(new Version("0.2"), Versions.getCodebaseVersion());
   }
 
   @Test

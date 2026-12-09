@@ -107,3 +107,16 @@ UPDATE `versions` SET `deletion-time` = CURRENT_TIMESTAMP WHERE `version` NOT IN
 -- <0.1> Recording version 0.1.0
 INSERT IGNORE INTO `versions` (`version`, `major-version`, `minor-version`, `patch-version`, `label`, `info`)
 VALUES ('0.1.0', 0, 1, 0, NULL, '["Initial schema with users, tokens, games, scores, and notifications"]');
+
+-- <0.2> Adding deleting user column to table `scores`
+ALTER TABLE `scores`
+  ADD COLUMN `deleted-by-user-id` BIGINT NULL AFTER `deletion-time`,
+  ADD KEY `scores-deleted-by-user-id` (`deleted-by-user-id`),
+  ADD CONSTRAINT `scores-deleted-by-fk` FOREIGN KEY (`deleted-by-user-id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+-- <0.2> Retiring other versions
+UPDATE `versions` SET `deletion-time` = CURRENT_TIMESTAMP WHERE `version` NOT IN ('0.2.0') AND `deletion-time` IS NULL;
+
+-- <0.2> Recording version 0.2.0
+INSERT IGNORE INTO `versions` (`version`, `major-version`, `minor-version`, `patch-version`, `label`, `info`)
+VALUES ('0.2.0', 0, 2, 0, NULL, '["Record the deleting user on soft-deleted scores"]');

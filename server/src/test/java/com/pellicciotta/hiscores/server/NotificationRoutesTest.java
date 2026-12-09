@@ -103,7 +103,11 @@ class NotificationRoutesTest {
   }
 
   private Answer call(String method, String path, Token as) {
-    return fixture.call(method, path, null, as == null ? Map.of() : RouteFixture.bearer(as), null);
+    return call(method, path, as, null);
+  }
+
+  private Answer call(String method, String path, Token as, String body) {
+    return fixture.call(method, path, null, as == null ? Map.of() : RouteFixture.bearer(as), body);
   }
 
   private void assertError(Answer answer, int status, String code) {
@@ -342,5 +346,66 @@ class NotificationRoutesTest {
 
     assertEquals(401, call("GET", "/api/notifications", share).status);
     assertEquals(401, call("POST", "/api/notifications/clear-all", share).status);
+    assertEquals(401, call("POST", "/api/notifications/read", share, "{\"ids\": []}").status);
+    assertEquals(401, call("POST", "/api/notifications/discard", share, "{\"ids\": []}").status);
+  }
+
+  @Test
+  void batchMarkReadMarksOwnNotificationsAndReportsUnknownOrForeign() {
+    Notification first = store.add(hilde, Source.SCORE_SUBMITTED, "First", RouteFixture.START);
+    Notification second = store.add(hilde, Source.SCORE_REMOVED, "Second", RouteFixture.START);
+    Notification foreign = store.add(otto, Source.GAME_REMOVED, "Foreign", RouteFixture.START);
+    fixture.clock.advance(Duration.ofMinutes(5));
+
+    String body = "{\"ids\": [" + first.id() + ", " + second.id() + ", " + foreign.id() + ", 999, " + first.id() + "]}";
+    Answer answer = call("POST", "/api/notifications/read", hildeSession, body);
+
+    assertEquals(200, answer.status, answer.body.toString());
+    JsonArray read = answer.json().getAsJsonArray("read");
+    JsonArray failed = answer.json().getAsJsonArray("failed");
+    assertEquals(2, read.size());
+    assertEquals(first.id(), read.get(0).getAsJsonObject().get("id").getAsLong());
+    assertTrue(read.get(0).getAsJsonObject().get("read").getAsBoolean());
+    assertEquals("2026-12-01T10:05:00Z", read.get(0).getAsJsonObject().get("read-time").getAsString());
+    assertEquals(second.id(), read.get(1).getAsJsonObject().get("id").getAsLong());
+    assertEquals(2, failed.size());
+    assertEquals(foreign.id(), failed.get(0).getAsJsonObject().get("id").getAsLong());
+    assertEquals("unknown-notification", failed.get(0).getAsJsonObject().get("code").getAsString());
+    assertEquals(999L, failed.get(1).getAsJsonObject().get("id").getAsLong());
+    assertEquals("unknown-notification", failed.get(1).getAsJsonObject().get("code").getAsString());
+    assertEquals(null, store.rows.stream().filter(n -> n.id() == foreign.id()).findFirst().orElseThrow().readTime());
+  }
+
+  @Test
+  void batchDiscardDiscardsOwnNotificationsAndReportsUnknownOrForeign() {
+    Notification first = store.add(hilde, Source.SCORE_SUBMITTED, "First", RouteFixture.START);
+    Notification kept = store.add(hilde, Source.SCORE_REMOVED, "Kept", RouteFixture.START);
+    Notification foreign = store.add(otto, Source.GAME_REMOVED, "Foreign", RouteFixture.START);
+
+    String body = "{\"ids\": [" + first.id() + ", " + foreign.id() + ", 999]}";
+    Answer answer = call("POST", "/api/notifications/discard", hildeSession, body);
+
+    assertEquals(200, answer.status, answer.body.toString());
+    JsonArray discarded = answer.json().getAsJsonArray("discarded");
+    JsonArray failed = answer.json().getAsJsonArray("failed");
+    assertEquals(1, discarded.size());
+    assertEquals(first.id(), discarded.get(0).getAsLong());
+    assertEquals(2, failed.size());
+    assertEquals(foreign.id(), failed.get(0).getAsJsonObject().get("id").getAsLong());
+    assertEquals("unknown-notification", failed.get(0).getAsJsonObject().get("code").getAsString());
+    assertEquals(999L, failed.get(1).getAsJsonObject().get("id").getAsLong());
+    assertEquals(List.of(kept, foreign), store.rows);
+  }
+
+  @Test
+  void batchRoutesValidateCredentialsAndBody() {
+    for (String path : List.of("/api/notifications/read", "/api/notifications/discard")) {
+      assertError(call("POST", path, null, "{\"ids\": []}"), 401, "unauthorized");
+      assertError(call("POST", path, hildeSession, "{}"), 400, "invalid-body");
+      assertError(call("POST", path, hildeSession, "{\"ids\": [0]}"), 400, "invalid-body");
+      assertError(call("POST", path, hildeSession, "{\"ids\": [\"1\"]}"), 400, "invalid-body");
+      assertError(call("POST", path, hildeSession, "{\"ids\": [], \"extra\": true}"), 400, "invalid-body");
+      assertEquals(200, call("POST", path, hildeSession, "{\"ids\": []}").status);
+    }
   }
 }

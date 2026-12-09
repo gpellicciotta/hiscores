@@ -56,21 +56,25 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
 - Recycle bin (`R18`):
 
-  | Method   | Path                                   | State   | Does                                               |
-  | :------- | :------------------------------------- | :------ | :------------------------------------------------- |
-  | `GET`    | `/api/recycle-bin`                     | served  | List the deleted games and scores the caller owns. |
-  | `DELETE` | `/api/recycle-bin/games/{{game-id}}`   | served  | Delete a game from the recycle bin for good.       |
-  | `DELETE` | `/api/recycle-bin/scores/{{score-id}}` | served  | Delete a score from the recycle bin for good.      |
-  | `DELETE` | `/api/recycle-bin`                     | served  | Empty the recycle bin.                             |
+  | Method   | Path                                   | State  | Does                                                                |
+  | :------- | :------------------------------------- | :----- | :------------------------------------------------------------------ |
+  | `GET`    | `/api/recycle-bin`                     | served | List the deleted games and scores the caller may restore.           |
+  | `POST`   | `/api/recycle-bin/restore`             | served | Restore several recycle bin entries.                                |
+  | `POST`   | `/api/recycle-bin/purge`               | served | Delete several recycle bin entries for good.                        |
+  | `DELETE` | `/api/recycle-bin/games/{{game-id}}`   | served | Delete a game from the recycle bin for good.                        |
+  | `DELETE` | `/api/recycle-bin/scores/{{score-id}}` | served | Delete a score from the recycle bin for good.                       |
+  | `DELETE` | `/api/recycle-bin`                     | served | Empty the recycle bin.                                              |
 
 - Notifications (`R17`):
 
-  | Method   | Path                                          | State   | Does                                      |
-  | :------- | :-------------------------------------------- | :------ | :---------------------------------------- |
-  | `GET`    | `/api/notifications`                          | served  | List the notifications of the caller.     |
-  | `POST`   | `/api/notifications/{{notification-id}}/read` | served  | Mark one notification as read.            |
-  | `DELETE` | `/api/notifications/{{notification-id}}`      | served  | Discard one notification.                 |
-  | `POST`   | `/api/notifications/clear-all`                | served  | Discard every notification of the caller. |
+  | Method   | Path                                          | State  | Does                                      |
+  | :------- | :-------------------------------------------- | :----- | :---------------------------------------- |
+  | `GET`    | `/api/notifications`                          | served | List the notifications of the caller.     |
+  | `POST`   | `/api/notifications/read`                     | served | Mark several notifications as read.       |
+  | `POST`   | `/api/notifications/discard`                  | served | Discard several notifications.            |
+  | `POST`   | `/api/notifications/{{notification-id}}/read` | served | Mark one notification as read.            |
+  | `DELETE` | `/api/notifications/{{notification-id}}`      | served | Discard one notification.                 |
+  | `POST`   | `/api/notifications/clear-all`                | served | Discard every notification of the caller. |
 
 - Operations and diagnostics (`R9`):
 
@@ -665,8 +669,8 @@ GET /api/games/{{game-id}}/scores/{{score-id}}
 Returns one `Score` with its current `rank`; public.
 
 **Notes**
-- A score in the recycle bin answers `404` to everyone but the Owner of the game and Admins, who receive it with `rank` `null` and `deletion-time` set.
-- The same holds for a game in the recycle bin: only its Owner and Admins see it and its scores.
+- A score in the recycle bin answers `404` to everyone except the Owner of the game, Admins, and the player who submitted and deleted it (while its game is not in the recycle bin), who receive it with `rank` `null` and `deletion-time` set.
+- A game in the recycle bin is visible only to its Owner and Admins, along with its scores.
 
 **Errors**
 - `404 unknown-game`
@@ -680,10 +684,11 @@ Returns one `Score` with its current `rank`; public.
 DELETE /api/games/{{game-id}}/scores/{{score-id}}
 Authorization: Bearer {{token}}
 ```
-Sets the `deletion-time` of a score, which moves the lower ranks up; requires Owner or Admin.
+Sets the `deletion-time` and deleting user of a score, which moves the lower ranks up; requires the submitting player, Owner, or Admin.
 
 **Notes**
-- The score notifies its player when the player is a registered user other than the caller.
+- A signed-in player may delete a score they submitted; deleting your own score notifies nobody.
+- When an owner or admin deletes a score of another registered player, that player receives a `score-removed` notification.
 - A score that was pruned earlier does not come back when a higher score is deleted.
 
 **Errors**
@@ -699,9 +704,10 @@ Sets the `deletion-time` of a score, which moves the lower ranks up; requires Ow
 POST /api/games/{{game-id}}/scores/{{score-id}}/restore
 Authorization: Bearer {{token}}
 ```
-Takes a score out of the recycle bin and ranks it again; requires Owner or Admin.
+Takes a score out of the recycle bin and ranks it again; requires the player who deleted it, Owner, or Admin.
 
 **Notes**
+- A player may restore a score only when they both submitted and deleted it themselves; a score deleted by the owner or an admin answers `403 forbidden` to the player.
 - The score keeps its `achievement-time` and `creation-time`, so it returns to its earlier place unless other scores took it.
 - A restore pushes the lowest score beyond `score-count` out for good, as any new score does.
 
@@ -742,10 +748,10 @@ Lists the registered scores of a user across games; requires Self or Admin, and 
 GET /api/recycle-bin
 Authorization: Bearer {{token}}
 ```
-Lists the deleted games the caller owns and the deleted scores of the games the caller owns, newest deletion first; requires a Registered caller.
+Lists the deleted games the caller owns, the deleted scores of the live games the caller owns, and any score the caller submitted and deleted themselves on another owner's live game, newest deletion first; requires a Registered caller.
 
 **Notes**
-- An admin sees their own bin here; admins delete other owners' items permanently through the resource routes.
+- An admin sees their own bin here; admins manage other owners' items through the resource routes.
 - A score of a deleted game appears with its game, not on its own.
 
 **Response**
@@ -771,6 +777,103 @@ Lists the deleted games the caller owns and the deleted scores of the games the 
 ]
 ```
 
+#### Restore Recycle Bin Entries
+```http
+POST /api/recycle-bin/restore
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "entries": [
+    { "type": "game", "id": 5 },
+    { "type": "score", "id": 12 }
+  ]
+}
+```
+Restores several games and scores from the caller's recycle bin in request order; requires a Registered caller.
+
+**Notes**
+- Each entry needs `type` (`game` or `score`) and a positive integer `id`; `entries` holds at most 200 items, and duplicates are processed once.
+- Each entry applies independently with the caller's bin permissions; failures (`does-not-place`, `not-deleted`, `game-deleted`, `forbidden`, `unknown-game`, `unknown-score`) appear in `failed` without rolling back restored entries.
+
+**Errors**
+- `400 invalid-body` (malformed body, unknown field, invalid `type` or `id`, or more than 200 entries)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "games": 1,
+  "scores": 1,
+  "restored": [
+    {
+      "type": "game",
+      "id": 5
+    },
+    {
+      "type": "score",
+      "id": 12
+    }
+  ],
+  "failed": [
+    {
+      "type": "score",
+      "id": 14,
+      "code": "does-not-place",
+      "message": "The score no longer ranks within the top 25 of the game and stays in the recycle bin"
+    }
+  ]
+}
+```
+
+#### Delete Recycle Bin Entries for Good
+```http
+POST /api/recycle-bin/purge
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "entries": [
+    {
+      "type": "game",
+      "id": 5
+    },
+    {
+      "type": "score",
+      "id": 12
+    }
+  ]
+}
+```
+Deletes several games and scores from the caller's recycle bin for good in request order; requires a Registered caller.
+
+**Notes**
+- `entries` follows the same rules as `POST /api/recycle-bin/restore`; `scores` counts both directly purged scores and scores deleted with their purged games.
+- Failures (`not-deleted`, `forbidden`, `unknown-game`, `unknown-score`) appear in `failed` without rolling back purged entries.
+
+**Errors**
+- `400 invalid-body` (malformed body, unknown field, invalid `type` or `id`, or more than 200 entries)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "games": 1,
+  "scores": 4,
+  "purged": [
+    {
+      "type": "game",
+      "id": 5
+    },
+    {
+      "type": "score",
+      "id": 12
+    }
+  ],
+  "failed": []
+}
+```
+
 #### Delete a Game from the Recycle Bin
 ```http
 DELETE /api/recycle-bin/games/{{game-id}}
@@ -791,7 +894,7 @@ Deletes a game in the recycle bin for good, with its scores and add-score tokens
 DELETE /api/recycle-bin/scores/{{score-id}}
 Authorization: Bearer {{token}}
 ```
-Deletes a score in the recycle bin for good; requires the Owner of its game.
+Deletes a score in the recycle bin for good; requires the Owner of its game or the player who submitted and deleted it (while its game is live).
 
 **Errors**
 - `403 forbidden`
@@ -806,7 +909,7 @@ Deletes a score in the recycle bin for good; requires the Owner of its game.
 DELETE /api/recycle-bin?before=2026-11-24T10:00:00Z
 Authorization: Bearer {{token}}
 ```
-Deletes for good every entry of the caller's recycle bin whose `deletion-time` lies before `before`; requires a Registered caller.
+Deletes for good every entry of the caller's recycle bin (owned deleted games, deleted scores of owned live games, and self-deleted scores on live games) whose `deletion-time` lies before `before`; requires a Registered caller.
 
 **Notes**
 - `before` is optional, with any UTC offset; it defaults to the receive time, and a later value is clamped to it.
@@ -852,6 +955,87 @@ Lists the notifications of the caller, newest first; requires a Registered calle
     "read": false
   }
 ]
+```
+
+#### Mark Notifications as Read
+```http
+POST /api/notifications/read
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ids": [88, 89, 999]
+}
+```
+Sets the `read-time` of several notifications of the caller in request order; requires a Registered caller.
+
+**Notes**
+- `ids` holds at most 200 positive integers; duplicates are processed once.
+- Notifications already read keep their original `read-time`.
+- Unknown identifiers and notifications of other users appear in `failed` with `unknown-notification`, without revealing which exist.
+
+**Errors**
+- `400 invalid-body` (missing or malformed `ids`, unknown field, non-positive identifier, or more than 200 identifiers)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "read": [
+    {
+      "id": 88,
+      "title": "New score on Snake",
+      "message": "Nora scored 4,310 and took rank 1.",
+      "type": "info",
+      "source": "score-submitted",
+      "action-url": "/#/games/2",
+      "creation-time": "2026-11-24T10:15:01Z",
+      "read-time": "2026-11-24T10:30:00Z",
+      "read": true
+    }
+  ],
+  "failed": [
+    {
+      "id": 999,
+      "code": "unknown-notification",
+      "message": "No such notification"
+    }
+  ]
+}
+```
+
+#### Discard Notifications
+```http
+POST /api/notifications/discard
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ids": [88, 89, 999]
+}
+```
+Deletes several notifications of the caller at once in request order; requires a Registered caller.
+
+**Notes**
+- `ids` holds at most 200 positive integers; duplicates are processed once.
+- Unknown identifiers and notifications of other users appear in `failed` with `unknown-notification`, without revealing which exist.
+
+**Errors**
+- `400 invalid-body` (missing or malformed `ids`, unknown field, non-positive identifier, or more than 200 identifiers)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "discarded": [88, 89],
+  "failed": [
+    {
+      "id": 999,
+      "code": "unknown-notification",
+      "message": "No such notification"
+    }
+  ]
+}
 ```
 
 #### Mark a Notification as Read

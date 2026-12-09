@@ -98,18 +98,34 @@ class SchemaScriptTest {
   }
 
   @Test
-  void upgradeBaselineCreatesExactlyTheTablesOfSetup() throws java.io.IOException {
-    List<String> setup = createStatements(SchemaManager.SETUP_SCRIPT);
-    List<String> upgrade = createStatements(SchemaManager.UPGRADE_SCRIPT);
+  void scoresRecordTheDeletingUserWithSetNullForeignKey() {
+    String scores = script().split("CREATE TABLE IF NOT EXISTS `scores`")[1].split("ENGINE=InnoDB")[0];
 
-    assertEquals(6, setup.size());
-    assertEquals(setup, upgrade, "setup-db.sql and the <0.1> block of upgrade-db.sql must create the same tables");
+    assertTrue(scores.contains("`deleted-by-user-id`"), scores);
+    assertTrue(scores.contains("KEY `scores-deleted-by-user-id` (`deleted-by-user-id`)"), scores);
+    assertTrue(scores.contains(
+        "CONSTRAINT `scores-deleted-by-fk` FOREIGN KEY (`deleted-by-user-id`) REFERENCES `users` (`id`) ON DELETE SET NULL"),
+        scores);
   }
 
-  private static List<String> createStatements(String resource) throws java.io.IOException {
+  @Test
+  void upgradeBaselineCreatesTheSameTablesAsSetup() throws java.io.IOException {
+    List<String> setup = createTables(SchemaManager.SETUP_SCRIPT);
+    List<String> upgrade = createTables(SchemaManager.UPGRADE_SCRIPT);
+
+    assertEquals(6, setup.size());
+    assertEquals(setup, upgrade, "setup-db.sql and upgrade-db.sql must create the same tables");
+  }
+
+  private static List<String> createTables(String resource) throws java.io.IOException {
     return new SqlScriptFileReader().readResource(resource).stream()
         .map(VersionedSqlStatement::getSqlStatement)
         .filter(statement -> statement.startsWith("CREATE TABLE"))
+        .map(statement -> {
+          Matcher matcher = TABLE.matcher(statement);
+          assertTrue(matcher.find(), statement);
+          return matcher.group(1);
+        })
         .toList();
   }
 }

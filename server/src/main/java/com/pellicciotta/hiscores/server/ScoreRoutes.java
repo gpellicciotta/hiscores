@@ -84,12 +84,13 @@ public final class ScoreRoutes {
     Optional<ScoreDetail> findScore(long gameId, long scoreId);
 
     /**
-     * Moves a score to the recycle bin.
+     * Moves a score to the recycle bin and records who deleted it.
      *
      * @param scoreId the score
+     * @param deletedByUserId the user who deleted the score
      * @throws HiscoreRepository.ScoreNotFoundException when the score does not exist or is in the recycle bin already
      */
-    void softDeleteScore(long scoreId);
+    void softDeleteScore(long scoreId, Long deletedByUserId);
 
     /**
      * Takes a score out of the recycle bin when it still places, and deletes the scores beyond the cutoff.
@@ -149,8 +150,8 @@ public final class ScoreRoutes {
         }
 
         @Override
-        public void softDeleteScore(long scoreId) {
-          scores.softDeleteScore(scoreId);
+        public void softDeleteScore(long scoreId, Long deletedByUserId) {
+          scores.softDeleteScore(scoreId, deletedByUserId);
         }
 
         @Override
@@ -214,7 +215,7 @@ public final class ScoreRoutes {
     for (int index = 0; index < entries.size(); index++) {
       ScoreEntry entry = entries.get(index);
       scores.add(toJson(new ScoreDetail(entry.id(), entry.gameId(), game.name(), entry.playerId(), entry.playerName(),
-          entry.score(), index + 1, entry.achievementTime(), entry.creationTime(), null)));
+          entry.score(), index + 1, entry.achievementTime(), entry.creationTime(), null, null)));
     }
     ApiRouter.writeJson(response, 200, scores);
   }
@@ -253,9 +254,10 @@ public final class ScoreRoutes {
     }
     long scoreId = result.scoreId();
     ScoreDetail stored = store.findScore(game.id(), scoreId).orElseGet(() -> new ScoreDetail(scoreId, game.id(),
-        game.name(), playerId, playerName, score, result.rank(), achievementTime, clock.instant(), null));
+        game.name(), playerId, playerName, score, result.rank(), achievementTime, clock.instant(), null, null));
     ScoreDetail created = new ScoreDetail(stored.id(), stored.gameId(), stored.gameName(), stored.playerId(),
-        stored.playerName(), stored.score(), result.rank(), stored.achievementTime(), stored.creationTime(), null);
+        stored.playerName(), stored.score(), result.rank(), stored.achievementTime(), stored.creationTime(), null,
+        null);
     if (playerId == null || playerId != game.ownerId()) {
       notifyOwner(game, playerName, score, result.rank());
     }
@@ -268,7 +270,7 @@ public final class ScoreRoutes {
     Game game = visibleGame(request.identifier("game-id"), caller);
     ScoreDetail score = store.findScore(game.id(), request.identifier("score-id"))
         .orElseThrow(ScoreRoutes::unknownScore);
-    if (score.deletionTime() != null && !managesGame(caller, game)) {
+    if (score.deletionTime() != null && !managesGame(caller, game) && !deletedBySelf(caller, score)) {
       throw unknownScore();
     }
     ApiRouter.writeJson(response, 200, toJson(score));
@@ -278,14 +280,19 @@ public final class ScoreRoutes {
     Caller caller = request.caller();
     Authenticator.requireRegistered(caller);
     Game game = visibleGame(request.identifier("game-id"), caller);
-    Authenticator.requireOwnerOrAdmin(caller, game.ownerId());
     ScoreDetail score = store.findScore(game.id(), request.identifier("score-id"))
         .orElseThrow(ScoreRoutes::unknownScore);
     if (score.deletionTime() != null) {
+      if (!managesGame(caller, game) && !deletedBySelf(caller, score)) {
+        throw forbidden();
+      }
       throw alreadyDeleted();
     }
+    if (!managesGame(caller, game) && !isOwnScore(caller, score)) {
+      throw forbidden();
+    }
     try {
-      store.softDeleteScore(score.id());
+      store.softDeleteScore(score.id(), caller.userId());
     }
     catch (HiscoreRepository.ScoreNotFoundException e) {
       throw alreadyDeleted();
@@ -301,11 +308,16 @@ public final class ScoreRoutes {
     Caller caller = request.caller();
     Authenticator.requireRegistered(caller);
     Game game = visibleGame(request.identifier("game-id"), caller);
-    Authenticator.requireOwnerOrAdmin(caller, game.ownerId());
     ScoreDetail score = store.findScore(game.id(), request.identifier("score-id"))
         .orElseThrow(ScoreRoutes::unknownScore);
     if (score.deletionTime() == null) {
+      if (!managesGame(caller, game) && !isOwnScore(caller, score)) {
+        throw forbidden();
+      }
       throw new ApiException(409, "not-deleted", "The score is not in the recycle bin");
+    }
+    if (!managesGame(caller, game) && !deletedBySelf(caller, score)) {
+      throw forbidden();
     }
     if (game.deletionTime() != null) {
       throw gameDeleted();
@@ -413,6 +425,14 @@ public final class ScoreRoutes {
 
   private static boolean managesGame(Caller caller, Game game) {
     return caller.isAdmin() || caller.isRegistered() && caller.userId() == game.ownerId();
+  }
+
+  private static boolean isOwnScore(Caller caller, ScoreDetail score) {
+    return caller.isRegistered() && score.playerId() != null && score.playerId() == caller.userId();
+  }
+
+  private static boolean deletedBySelf(Caller caller, ScoreDetail score) {
+    return isOwnScore(caller, score) && score.deletedByUserId() != null && score.deletedByUserId() == caller.userId();
   }
 
   private void notifyOwner(Game game, String playerName, long score, int rank) {

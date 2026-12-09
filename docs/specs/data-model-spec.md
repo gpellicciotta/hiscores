@@ -25,8 +25,8 @@ MariaDB relational schema, entity definitions, and leaderboard retention rules f
 | timezone            |          | creation-time       |          | achievement-time    |
 | creation-time       |          | last-update-time    |          | creation-time       |
 | last-activity-time  |          | deletion-time       |          | deletion-time       |
-| deletion-time       |          | revision            |          +---------------------+
-+----------+----------+          +---------------------+
+| deletion-time       |          | revision            |          | deleted-by-user-id  |
++----------+----------+          +---------------------+          +---------------------+
            | 1
            | *
 +----------v----------+
@@ -117,16 +117,17 @@ Registered games (`R2`).
 ### `scores`
 Leaderboard entries per game (`R5`, `R6`, `R7`).
 
-| Column             | Type         | Constraints                                | Description                                  |
-| :----------------- | :----------- | :----------------------------------------- | :------------------------------------------- |
-| `id`               | BIGINT       | PRIMARY KEY, AUTO_INCREMENT                | Score identifier.                            |
-| `game-id`          | BIGINT       | NOT NULL, FK `games(id)` ON DELETE CASCADE | Target game identifier.                      |
-| `player-id`        | BIGINT       | NULL, FK `users(id)` ON DELETE SET NULL    | Authenticated submitter, if signed in.       |
-| `player-name`      | VARCHAR(250) | NOT NULL                                   | Displayed player name.                       |
-| `score`            | BIGINT       | NOT NULL                                   | Numeric score value.                         |
-| `achievement-time` | TIMESTAMP(3) | NOT NULL DEFAULT CURRENT_TIMESTAMP(3)      | When the score was achieved.                 |
-| `creation-time`    | TIMESTAMP(3) | NOT NULL DEFAULT CURRENT_TIMESTAMP(3)      | When the score record was created on server. |
-| `deletion-time`    | TIMESTAMP    | NULL                                       | Set while the score is in the recycle bin.   |
+| Column               | Type         | Constraints                                | Description                                   |
+| :------------------- | :----------- | :----------------------------------------- | :-------------------------------------------- |
+| `id`                 | BIGINT       | PRIMARY KEY, AUTO_INCREMENT                | Score identifier.                             |
+| `game-id`            | BIGINT       | NOT NULL, FK `games(id)` ON DELETE CASCADE | Target game identifier.                       |
+| `player-id`          | BIGINT       | NULL, FK `users(id)` ON DELETE SET NULL    | Authenticated submitter, if signed in.        |
+| `player-name`        | VARCHAR(250) | NOT NULL                                   | Displayed player name.                        |
+| `score`              | BIGINT       | NOT NULL                                   | Numeric score value.                          |
+| `achievement-time`   | TIMESTAMP(3) | NOT NULL DEFAULT CURRENT_TIMESTAMP(3)      | When the score was achieved.                  |
+| `creation-time`      | TIMESTAMP(3) | NOT NULL DEFAULT CURRENT_TIMESTAMP(3)      | When the score record was created on server.  |
+| `deletion-time`      | TIMESTAMP    | NULL                                       | Set while the score is in the recycle bin.    |
+| `deleted-by-user-id` | BIGINT       | NULL, FK `users(id)` ON DELETE SET NULL    | User who moved the score to the recycle bin.  |
 
 ### `notifications`
 Messages the server creates for a user, such as a new score on their game (`R17`).
@@ -164,7 +165,8 @@ Unread `score-submitted` notifications of the same game merge into one whose `me
 - Deleting a game, a score, or a user account sets its `deletion-time`; it is hidden but kept (`R18`).
 - A background job deletes each item for good once `deletion-time` is 30 days old; the purge time is `deletion-time` plus 30 days.
 - A deleted game keeps its scores and tokens untouched, and deleting it for good deletes them with it.
-- A deleted score neither ranks nor counts. Restoring it ranks it again by the ordering rules and prunes the lowest score beyond `score-count`.
+- A deleted score neither ranks nor counts, and records `deleted-by-user-id`. Restoring it clears both `deletion-time` and `deleted-by-user-id`, ranks it again by the ordering rules, and prunes the lowest score beyond `score-count`.
+- A signed-in player may delete a score they submitted; they see it in their recycle bin and may restore or purge it only when they are `deleted-by-user-id` and its game is not in the recycle bin.
 - A score whose restore would rank beyond `score-count` stays deleted and is reported as not placing.
 - A deleted account keeps its games and scores until it is deleted for good; scores it submitted to other games then keep their `player-name` and lose `player-id`.
 
@@ -184,17 +186,18 @@ Unread `score-submitted` notifications of the same game merge into one whose `me
 - To change the schema, add a new `Versions` entry, a `-- <X.Y>` block to `upgrade-db.sql`, and the same change to `setup-db.sql`.
 - Version `0.1` is the baseline: it folds every schema change made before the first release, including `games.score-count` (formerly `hiscore-count`) and `games.revision`.
   A development database created earlier records version `1.0.0`, which is newer than `0.1`, so `upgrade-repository` refuses it; drop and recreate it.
+- Version `0.2` adds `scores.deleted-by-user-id` (`BIGINT NULL`, index `scores-deleted-by-user-id`, foreign key `scores-deleted-by-fk` with `ON DELETE SET NULL`).
 - `HiscoreRepository` implements the ordering and retention rules above; `ScoreRanking` holds the same ordering in Java.
 - The lowest `id` settles ties that remain after the three ordering keys.
 - A new score takes rank `1 + (stored scores that rank before it)`; it is stored only when that rank is at most `score-count`.
   An equal score with a later `achievement-time` ranks after the existing one, so it does not displace the `N`-th score.
 - Pruning deletes scores ranked beyond `score-count`; soft-deleted scores neither rank nor count.
 - Each change locks the game row first, so concurrent submissions to one game apply one after another.
-- `HiscoreRepository` moves games and scores to the recycle bin (`softDeleteGame`, `softDeleteScore`), restores them (`restoreGame`, `restoreScore`), and deletes them for good (`purgeGame`, `purgeScore`, `purgeExpired`). Soft-deleting and restoring a game increment its `revision`.
+- `HiscoreRepository` moves games and scores to the recycle bin (`softDeleteGame`, `softDeleteScore`), restores them (`restoreGame`, `restoreScore`), and deletes them for good (`purgeGame`, `purgeScore`, `purgeExpired`). Soft-deleting and restoring a game increment its `revision`; `softDeleteScore` records `deleted-by-user-id` and `restoreScore` clears it.
 - `restoreScore` ranks the score again by the ordering rules, with the lowest `id` settling remaining ties; it returns `placed = false` and the rank when that rank exceeds `score-count`, and the score stays deleted. A score of a deleted game cannot be restored until the game is.
 - `findScore` returns one score of a game with its game name and current rank, which is `null` in the recycle bin; `scoresOfUser` lists the kept scores of a user, ranked per game with `ROW_NUMBER()` and ordered by game name and rank, and leaves out scores of a game in the recycle bin.
 - `Notifier` turns a placed score into a `score-submitted` notification for the game owner (merged per game while unread) and a score moved to the recycle bin into a `score-removed` notification for its registered player; the score routes log a failure and carry on.
-- `HiscoreRepository.emptyRecycleBin` deletes the games of one owner whose `deletion-time` lies before a time, then the deleted scores of the owner's other games, in one transaction; a score of a deleted game leaves with its game and counts in the result.
+- `HiscoreRepository.deletedScores` and `HiscoreRepository.emptyRecycleBin` cover both the deleted scores of the caller's live games and any score on another owner's live game that the caller submitted and deleted (`player-id = userId` and `deleted-by-user-id = userId`); a score of a deleted game leaves with its game and counts in the result.
 - Purging a game also deletes its scores and its `add-score` tokens (those whose `data` holds its `game-id`); other token types are untouched.
 - `RecycleBinPurger` runs hourly, from the start of the server until it stops.
   It runs `purgeExpired`, deleting games and scores whose `deletion-time` is 30 days old, and then handles the accounts marked for deletion.

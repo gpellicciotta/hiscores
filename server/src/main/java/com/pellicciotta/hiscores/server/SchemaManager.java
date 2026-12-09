@@ -92,7 +92,19 @@ public final class SchemaManager {
    *     or when a statement fails
    */
   public Version upgrade() {
-    Version target = Versions.getCodebaseVersion();
+    return upgradeTo(Versions.getCodebaseVersion());
+  }
+
+  /**
+   * Upgrades the schema to a specific version and keeps its data. An empty database runs every block up to
+   * {@code target}.
+   *
+   * @param target the target schema version
+   * @return the active version afterwards
+   * @throws SchemaException when the database is not empty and records no active version, when it is newer than
+   *     {@code target}, or when a statement fails
+   */
+  Version upgradeTo(Version target) {
     Version active = activeVersion();
     if (active == null) {
       if (tableCount() > 0) { // Running every block over an existing schema would damage its data

@@ -38,6 +38,7 @@ class ScoreRoutesTest {
       Instant achieved;
       Instant created;
       Instant deleted;
+      Long deletedBy;
     }
 
     final List<Game> games = new ArrayList<>();
@@ -90,7 +91,7 @@ class ScoreRoutesTest {
 
     private ScoreDetail detail(Row row) {
       return new ScoreDetail(row.id, row.gameId, game(row.gameId).name(), row.playerId, row.playerName, row.score,
-          row.deleted == null ? rankOf(row) : null, row.achieved, row.created, row.deleted);
+          row.deleted == null ? rankOf(row) : null, row.achieved, row.created, row.deleted, row.deletedBy);
     }
 
     private int prune(long gameId) {
@@ -133,10 +134,11 @@ class ScoreRoutesTest {
     }
 
     @Override
-    public void softDeleteScore(long scoreId) {
+    public void softDeleteScore(long scoreId, Long deletedByUserId) {
       Row row = rows.stream().filter(found -> found.id == scoreId && found.deleted == null).findFirst()
           .orElseThrow(() -> new HiscoreRepository.ScoreNotFoundException(scoreId));
       row.deleted = clock.instant();
+      row.deletedBy = deletedByUserId;
     }
 
     @Override
@@ -152,6 +154,7 @@ class ScoreRoutesTest {
         return new RestoreResult(false, rank, 0);
       }
       row.deleted = null;
+      row.deletedBy = null;
       return new RestoreResult(true, rank, prune(game.id()));
     }
 
@@ -624,14 +627,31 @@ class ScoreRoutesTest {
   }
 
   @Test
-  void deleteNeedsTheOwnerOrAnAdmin() {
-    FakeScoreStore.Row row = store.seed(snake, otto.id(), "Otto", 5, EARLY);
-    String path = scores(snake) + "/" + row.id;
+  void aPlayerDeletesTheirOwnScoreAndNotifiesNobody() {
+    FakeScoreStore.Row own = store.seed(snake, otto.id(), "Otto", 500, EARLY);
+    store.seed(snake, null, "Low", 100, EARLY);
 
-    assertError(call("DELETE", path, null, null, null), 401, "unauthorized");
-    assertError(call("DELETE", path, null, shareOf(snake), null), 401, "unauthorized");
-    assertError(call("DELETE", path, null, ottoSession, null), 403, "forbidden");
-    assertEquals(1, store.live(snake.id()).size());
+    Answer answer = call("DELETE", scores(snake) + "/" + own.id, null, ottoSession, null);
+
+    assertEquals(200, answer.status, answer.body.toString());
+    assertTrue(answer.json().get("rank").isJsonNull());
+    assertEquals("2026-12-01T10:00:00Z", answer.json().get("deletion-time").getAsString());
+    assertEquals(List.of("Low"), names(call("GET", scores(snake), null, null, null).array()));
+    assertEquals(List.of(), notifier.events);
+  }
+
+  @Test
+  void deleteNeedsThePlayerTheOwnerOrAnAdmin() {
+    FakeScoreStore.Row foreign = store.seed(snake, hilde.id(), "Hilde", 5, EARLY);
+    FakeScoreStore.Row anonymous = store.seed(snake, null, "Anon", 5, EARLY);
+    String foreignPath = scores(snake) + "/" + foreign.id;
+    String anonPath = scores(snake) + "/" + anonymous.id;
+
+    assertError(call("DELETE", foreignPath, null, null, null), 401, "unauthorized");
+    assertError(call("DELETE", foreignPath, null, shareOf(snake), null), 401, "unauthorized");
+    assertError(call("DELETE", foreignPath, null, ottoSession, null), 403, "forbidden");
+    assertError(call("DELETE", anonPath, null, ottoSession, null), 403, "forbidden");
+    assertEquals(2, store.live(snake.id()).size());
   }
 
   @Test
@@ -709,7 +729,7 @@ class ScoreRoutesTest {
   }
 
   @Test
-  void restoreNeedsTheOwnerOrAnAdmin() {
+  void restoreNeedsTheDeletingPlayerTheOwnerOrAnAdmin() {
     FakeScoreStore.Row row = store.seed(snake, null, "A", 5, EARLY);
     row.deleted = RouteFixture.START;
     String path = scores(snake) + "/" + row.id + "/restore";
@@ -718,6 +738,48 @@ class ScoreRoutesTest {
     assertError(call("POST", path, null, shareOf(snake), null), 401, "unauthorized");
     assertError(call("POST", path, null, ottoSession, null), 403, "forbidden");
     assertEquals(200, call("POST", path, null, adminSession, null).status);
+  }
+
+  @Test
+  void aPlayerRestoresAndReadsAScoreTheyDeletedThemselves() {
+    FakeScoreStore.Row own = store.seed(snake, otto.id(), "Otto", 500, EARLY);
+    store.seed(snake, null, "Low", 100, EARLY);
+    String path = scores(snake) + "/" + own.id;
+
+    assertEquals(200, call("DELETE", path, null, ottoSession, null).status);
+    Answer recycled = call("GET", path, null, ottoSession, null);
+    assertEquals(200, recycled.status, recycled.body.toString());
+    assertTrue(recycled.json().get("rank").isJsonNull());
+
+    Answer restored = call("POST", path + "/restore", null, ottoSession, null);
+    assertEquals(200, restored.status, restored.body.toString());
+    assertEquals(1, restored.json().get("rank").getAsInt());
+    assertTrue(restored.json().get("deletion-time").isJsonNull());
+  }
+
+  @Test
+  void aPlayerCannotRestoreAScoreDeletedByTheOwnerOrAnAdmin() {
+    FakeScoreStore.Row byOwner = store.seed(snake, otto.id(), "Otto", 500, EARLY);
+    FakeScoreStore.Row byAdmin = store.seed(snake, otto.id(), "Otto", 400, EARLY);
+    assertEquals(200, call("DELETE", scores(snake) + "/" + byOwner.id, null, hildeSession, null).status);
+    assertEquals(200, call("DELETE", scores(snake) + "/" + byAdmin.id, null, adminSession, null).status);
+
+    assertError(call("POST", scores(snake) + "/" + byOwner.id + "/restore", null, ottoSession, null), 403, "forbidden");
+    assertError(call("POST", scores(snake) + "/" + byAdmin.id + "/restore", null, ottoSession, null), 403, "forbidden");
+    assertError(call("GET", scores(snake) + "/" + byOwner.id, null, ottoSession, null), 404, "unknown-score");
+    assertEquals(200, call("POST", scores(snake) + "/" + byOwner.id + "/restore", null, hildeSession, null).status);
+    assertEquals(200, call("POST", scores(snake) + "/" + byAdmin.id + "/restore", null, adminSession, null).status);
+  }
+
+  @Test
+  void theOwnerAndAdminCanRestoreAScoreDeletedByItsPlayer() {
+    FakeScoreStore.Row first = store.seed(snake, otto.id(), "Otto", 500, EARLY);
+    FakeScoreStore.Row second = store.seed(snake, otto.id(), "Otto", 400, EARLY);
+    assertEquals(200, call("DELETE", scores(snake) + "/" + first.id, null, ottoSession, null).status);
+    assertEquals(200, call("DELETE", scores(snake) + "/" + second.id, null, ottoSession, null).status);
+
+    assertEquals(200, call("POST", scores(snake) + "/" + first.id + "/restore", null, hildeSession, null).status);
+    assertEquals(200, call("POST", scores(snake) + "/" + second.id + "/restore", null, adminSession, null).status);
   }
 
   // --- scores of a user ---

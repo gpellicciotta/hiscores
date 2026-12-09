@@ -8,6 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.pellicciotta.hiscores.server.GameRepository.Game;
 import com.pellicciotta.hiscores.server.HiscoreRepository.PurgeResult;
+import com.pellicciotta.hiscores.server.HiscoreRepository.RestoreResult;
 import com.pellicciotta.hiscores.server.HiscoreRepository.ScoreDetail;
 import com.pellicciotta.hiscores.server.RouteFixture.Answer;
 import com.pellicciotta.hiscores.server.ScoreRoutesTest.FakeNotifier;
@@ -49,15 +50,36 @@ class RecycleBinRoutesTest {
     }
 
     @Override
-    public List<ScoreDetail> deletedScores(long ownerId) {
+    public List<ScoreDetail> deletedScores(long userId) {
       List<ScoreDetail> found = new ArrayList<>();
       for (FakeScoreStore.Row row : scores.rows) {
         Game game = scores.findGame(row.gameId).orElseThrow();
-        if (row.deleted != null && game.ownerId() == ownerId && game.deletionTime() == null) {
+        boolean ownGame = game.ownerId() == userId;
+        boolean selfDeleted = row.playerId != null && row.playerId == userId
+            && row.deletedBy != null && row.deletedBy == userId;
+        if (row.deleted != null && game.deletionTime() == null && (ownGame || selfDeleted)) {
           found.add(scores.findScore(row.gameId, row.id).orElseThrow());
         }
       }
       return found;
+    }
+
+    @Override
+    public void restoreGame(long gameId) {
+      for (int i = 0; i < scores.games.size(); i++) {
+        Game game = scores.games.get(i);
+        if (game.id() == gameId && game.deletionTime() != null) {
+          scores.games.set(i, new Game(game.id(), game.ownerId(), game.ownerName(), game.name(), game.description(),
+              game.scoreCount(), game.creationTime(), game.lastUpdateTime(), null, game.revision() + 1));
+          return;
+        }
+      }
+      throw new HiscoreRepository.GameNotFoundException(gameId);
+    }
+
+    @Override
+    public RestoreResult restoreScore(long scoreId) {
+      return scores.restoreScore(scoreId);
     }
 
     @Override
@@ -128,7 +150,11 @@ class RecycleBinRoutesTest {
   }
 
   private Answer call(String method, String path, String query, Token as) {
-    return fixture.call(method, path, query, as == null ? Map.of() : RouteFixture.bearer(as), null);
+    return call(method, path, query, as, null);
+  }
+
+  private Answer call(String method, String path, String query, Token as, String body) {
+    return fixture.call(method, path, query, as == null ? Map.of() : RouteFixture.bearer(as), body);
   }
 
   private Answer list(Token as) {
@@ -458,5 +484,143 @@ class RecycleBinRoutesTest {
     assertPurged(empty(null, hildeSession), 0, 1);
     assertEquals(List.of(other), store.rows);
     assertError(call("DELETE", "/api/recycle-bin/scores/" + row.id, null, hildeSession), 404, "unknown-score");
+  }
+
+  // --- player self-deleted scores ---
+
+  @Test
+  void listsAndPurgesScoresThePlayerDeletedThemselvesOnly() {
+    FakeScoreStore.Row selfDeleted = store.seed(snake, otto.id(), "Otto", 500, EARLY);
+    FakeScoreStore.Row ownerDeleted = store.seed(snake, otto.id(), "Otto", 400, EARLY);
+    assertEquals(200, call("DELETE", "/api/games/" + snake.id() + "/scores/" + selfDeleted.id, null, ottoSession).status);
+    assertEquals(200, call("DELETE", "/api/games/" + snake.id() + "/scores/" + ownerDeleted.id, null, hildeSession).status);
+
+    JsonArray ottoBin = list(ottoSession).array();
+    assertEquals(1, ottoBin.size());
+    assertEquals(selfDeleted.id, ottoBin.get(0).getAsJsonObject().get("id").getAsLong());
+    assertEquals(2, list(hildeSession).array().size());
+
+    assertError(call("DELETE", "/api/recycle-bin/scores/" + ownerDeleted.id, null, ottoSession), 404, "unknown-score");
+    assertPurged(call("DELETE", "/api/recycle-bin/scores/" + selfDeleted.id, null, ottoSession), 0, 1);
+    assertEquals(0, list(ottoSession).array().size());
+    assertEquals(1, list(hildeSession).array().size());
+  }
+
+  @Test
+  void emptyingTheBinPurgesOnlyTheScoresThePlayerDeletedThemselves() {
+    FakeScoreStore.Row selfDeleted = store.seed(snake, otto.id(), "Otto", 500, EARLY);
+    FakeScoreStore.Row ownerDeleted = store.seed(snake, otto.id(), "Otto", 400, EARLY);
+    assertEquals(200, call("DELETE", "/api/games/" + snake.id() + "/scores/" + selfDeleted.id, null, ottoSession).status);
+    assertEquals(200, call("DELETE", "/api/games/" + snake.id() + "/scores/" + ownerDeleted.id, null, hildeSession).status);
+    fixture.clock.advance(Duration.ofMinutes(1));
+
+    assertPurged(empty(null, ottoSession), 0, 1);
+    assertEquals(0, list(ottoSession).array().size());
+    assertEquals(1, list(hildeSession).array().size());
+  }
+
+  // --- batch restore ---
+
+  @Test
+  void batchRestoreRestoresGamesAndScoresWithMixedOutcomes() {
+    Game pong = binGame(hilde, "Pong", EARLY);
+    FakeScoreStore.Row placing = binScore(snake, null, "Hilde", 4200, EARLY);
+    Game small = store.addGame(hilde, "Small", null, 3);
+    FakeScoreStore.Row low = binScore(small, null, "Low", 5, EARLY);
+    store.seed(small, null, "A", 30, EARLY);
+    store.seed(small, null, "B", 20, EARLY);
+    store.seed(small, null, "C", 10, EARLY);
+    FakeScoreStore.Row live = store.seed(snake, null, "Live", 100, EARLY);
+    Game foreign = binGame(otto, "Other", EARLY);
+
+    String body = "{\"entries\": ["
+        + "{\"type\": \"game\", \"id\": " + pong.id() + "},"
+        + "{\"type\": \"score\", \"id\": " + placing.id + "},"
+        + "{\"type\": \"score\", \"id\": " + low.id + "},"
+        + "{\"type\": \"score\", \"id\": " + live.id + "},"
+        + "{\"type\": \"game\", \"id\": " + foreign.id() + "},"
+        + "{\"type\": \"score\", \"id\": 999}"
+        + "]}";
+    Answer answer = call("POST", "/api/recycle-bin/restore", null, hildeSession, body);
+
+    assertEquals(200, answer.status, answer.body.toString());
+    JsonObject json = answer.json();
+    assertEquals(1, json.get("games").getAsInt());
+    assertEquals(1, json.get("scores").getAsInt());
+    assertEquals(2, json.getAsJsonArray("restored").size());
+    JsonArray failed = json.getAsJsonArray("failed");
+    assertEquals(4, failed.size());
+    assertEquals("does-not-place", failed.get(0).getAsJsonObject().get("code").getAsString());
+    assertEquals("not-deleted", failed.get(1).getAsJsonObject().get("code").getAsString());
+    assertEquals("unknown-game", failed.get(2).getAsJsonObject().get("code").getAsString());
+    assertEquals("unknown-score", failed.get(3).getAsJsonObject().get("code").getAsString());
+    assertTrue(store.findGame(pong.id()).orElseThrow().deletionTime() == null);
+    assertTrue(placing.deleted == null);
+    assertTrue(low.deleted != null);
+  }
+
+  @Test
+  void batchRestoreAllowsPlayerSelfDeletedScoreOnlyAndValidatesBody() {
+    FakeScoreStore.Row selfDeleted = store.seed(snake, otto.id(), "Otto", 500, EARLY);
+    FakeScoreStore.Row ownerDeleted = store.seed(snake, otto.id(), "Otto", 400, EARLY);
+    assertEquals(200, call("DELETE", "/api/games/" + snake.id() + "/scores/" + selfDeleted.id, null, ottoSession).status);
+    assertEquals(200, call("DELETE", "/api/games/" + snake.id() + "/scores/" + ownerDeleted.id, null, hildeSession).status);
+
+    String body = "{\"entries\": [{\"type\": \"score\", \"id\": " + selfDeleted.id + "}, "
+        + "{\"type\": \"score\", \"id\": " + ownerDeleted.id + "}]}";
+    Answer answer = call("POST", "/api/recycle-bin/restore", null, ottoSession, body);
+
+    assertEquals(200, answer.status, answer.body.toString());
+    assertEquals(0, answer.json().get("games").getAsInt());
+    assertEquals(1, answer.json().get("scores").getAsInt());
+    assertEquals(1, answer.json().getAsJsonArray("restored").size());
+    assertEquals(1, answer.json().getAsJsonArray("failed").size());
+    assertEquals("unknown-score", answer.json().getAsJsonArray("failed").get(0).getAsJsonObject().get("code").getAsString());
+
+    assertError(call("POST", "/api/recycle-bin/restore", null, null, "{\"entries\": []}"), 401, "unauthorized");
+    assertError(call("POST", "/api/recycle-bin/restore", null, hildeSession, "{}"), 400, "invalid-body");
+    assertError(call("POST", "/api/recycle-bin/restore", null, hildeSession,
+        "{\"entries\": [{\"type\": \"other\", \"id\": 1}]}"), 400, "invalid-body");
+    assertError(call("POST", "/api/recycle-bin/restore", null, hildeSession,
+        "{\"entries\": [{\"type\": \"score\", \"id\": 0}]}"), 400, "invalid-body");
+  }
+
+  // --- batch purge ---
+
+  @Test
+  void batchPurgeDeletesGamesAndScoresWithMixedOutcomes() {
+    Game pong = binGame(hilde, "Pong", EARLY);
+    store.seed(pong, null, "A", 1, EARLY);
+    binScore(pong, null, "B", 2, EARLY);
+    FakeScoreStore.Row binned = binScore(snake, null, "Gone", 10, EARLY);
+    FakeScoreStore.Row live = store.seed(snake, null, "Live", 20, EARLY);
+    Game foreign = binGame(otto, "Other", EARLY);
+
+    String body = "{\"entries\": ["
+        + "{\"type\": \"game\", \"id\": " + pong.id() + "},"
+        + "{\"type\": \"score\", \"id\": " + binned.id + "},"
+        + "{\"type\": \"score\", \"id\": " + live.id + "},"
+        + "{\"type\": \"game\", \"id\": " + foreign.id() + "}"
+        + "]}";
+    Answer answer = call("POST", "/api/recycle-bin/purge", null, hildeSession, body);
+
+    assertEquals(200, answer.status, answer.body.toString());
+    JsonObject json = answer.json();
+    assertEquals(1, json.get("games").getAsInt());
+    assertEquals(3, json.get("scores").getAsInt());
+    assertEquals(2, json.getAsJsonArray("purged").size());
+    JsonArray failed = json.getAsJsonArray("failed");
+    assertEquals(2, failed.size());
+    assertEquals("not-deleted", failed.get(0).getAsJsonObject().get("code").getAsString());
+    assertEquals("unknown-game", failed.get(1).getAsJsonObject().get("code").getAsString());
+    assertTrue(store.findGame(pong.id()).isEmpty());
+    assertEquals(List.of(live), store.rows);
+
+    Answer adminTry = call("POST", "/api/recycle-bin/purge", null, adminSession,
+        "{\"entries\": [{\"type\": \"game\", \"id\": " + foreign.id() + "}]}");
+    assertEquals(200, adminTry.status, adminTry.body.toString());
+    assertEquals("forbidden", adminTry.json().getAsJsonArray("failed").get(0).getAsJsonObject().get("code").getAsString());
+    assertError(call("POST", "/api/recycle-bin/purge", null, null, "{\"entries\": []}"), 401, "unauthorized");
+    assertError(call("POST", "/api/recycle-bin/purge", null, hildeSession, "{\"entries\": \"bad\"}"), 400, "invalid-body");
   }
 }

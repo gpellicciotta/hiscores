@@ -334,9 +334,11 @@ class ServerEndToEndTest {
         "/api/games/{{game-id}}/add-score-tokens/{{token-id}}", "/api/games/{{game-id}}/scores",
         "/api/games/{{game-id}}/scores", "/api/games/{{game-id}}/scores/{{score-id}}",
         "/api/games/{{game-id}}/scores/{{score-id}}", "/api/games/{{game-id}}/scores/{{score-id}}/restore",
-        "/api/logs", "/api/notifications", "/api/notifications/clear-all", "/api/notifications/{{notification-id}}",
+        "/api/logs", "/api/notifications", "/api/notifications/clear-all", "/api/notifications/discard",
+        "/api/notifications/read", "/api/notifications/{{notification-id}}",
         "/api/notifications/{{notification-id}}/read", "/api/recycle-bin", "/api/recycle-bin",
-        "/api/recycle-bin/games/{{game-id}}", "/api/recycle-bin/scores/{{score-id}}", "/api/server", "/api/status",
+        "/api/recycle-bin/games/{{game-id}}", "/api/recycle-bin/purge", "/api/recycle-bin/restore",
+        "/api/recycle-bin/scores/{{score-id}}", "/api/server", "/api/status",
         "/api/tokens",
         "/api/tokens/{{token-id}}", "/api/users", "/api/users/{{user-id}}", "/api/users/{{user-id}}",
         "/api/users/{{user-id}}", "/api/users/{{user-id}}/scores", "/api/version"), patterns);

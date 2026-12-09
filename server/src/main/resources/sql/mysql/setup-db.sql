@@ -69,19 +69,22 @@ CREATE TABLE IF NOT EXISTS `games` (
 
 -- <0.1> Creating table `scores`
 CREATE TABLE IF NOT EXISTS `scores` (
-  `id`               BIGINT       NOT NULL AUTO_INCREMENT,
-  `game-id`          BIGINT       NOT NULL,
-  `player-id`        BIGINT       NULL,
-  `player-name`      VARCHAR(250) NOT NULL,
-  `score`            BIGINT       NOT NULL,
-  `achievement-time` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  `creation-time`    TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  `deletion-time`    TIMESTAMP    NULL,
+  `id`                 BIGINT       NOT NULL AUTO_INCREMENT,
+  `game-id`            BIGINT       NOT NULL,
+  `player-id`          BIGINT       NULL,
+  `player-name`        VARCHAR(250) NOT NULL,
+  `score`              BIGINT       NOT NULL,
+  `achievement-time`   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `creation-time`      TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `deletion-time`      TIMESTAMP    NULL,
+  `deleted-by-user-id` BIGINT       NULL,
   PRIMARY KEY (`id`),
   KEY `scores-ranking` (`game-id`, `score`, `achievement-time`, `creation-time`),
   KEY `scores-player-id` (`player-id`),
+  KEY `scores-deleted-by-user-id` (`deleted-by-user-id`),
   CONSTRAINT `scores-game-fk` FOREIGN KEY (`game-id`) REFERENCES `games` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `scores-player-fk` FOREIGN KEY (`player-id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+  CONSTRAINT `scores-player-fk` FOREIGN KEY (`player-id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `scores-deleted-by-fk` FOREIGN KEY (`deleted-by-user-id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- <0.1> Creating table `notifications`
@@ -100,9 +103,9 @@ CREATE TABLE IF NOT EXISTS `notifications` (
   CONSTRAINT `notifications-user-fk` FOREIGN KEY (`user-id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
--- <0.1> Retiring other versions
-UPDATE `versions` SET `deletion-time` = CURRENT_TIMESTAMP WHERE `version` NOT IN ('0.1.0') AND `deletion-time` IS NULL;
+-- <0.2> Retiring other versions
+UPDATE `versions` SET `deletion-time` = CURRENT_TIMESTAMP WHERE `version` NOT IN ('0.2.0') AND `deletion-time` IS NULL;
 
--- <0.1> Recording version 0.1.0
+-- <0.2> Recording version 0.2.0
 INSERT IGNORE INTO `versions` (`version`, `major-version`, `minor-version`, `patch-version`, `label`, `info`)
-VALUES ('0.1.0', 0, 1, 0, NULL, '["Initial schema with users, tokens, games, scores, and notifications"]');
+VALUES ('0.2.0', 0, 2, 0, NULL, '["Record the deleting user on soft-deleted scores"]');
