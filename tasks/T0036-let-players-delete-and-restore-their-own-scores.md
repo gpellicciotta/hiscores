@@ -1,6 +1,7 @@
 ---
 id: T0036
 owner: "@gemini"
+session: antigravity-20261209-730e8a
 needs: []
 branch: task/T0036-let-players-delete-and-restore-their-own-scores
 worktree: .plan/work/T0036-let-players-delete-and-restore-their-own-scores
@@ -35,14 +36,39 @@ Size estimate: 14 files, 350 lines
 - CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
-- [ ] **[Implement]** Author failing tests for the new behavior.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the permissions, the column with its upgrade, and the batch routes.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
-- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [x] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [x] **[Implement]** Author failing tests for the new behavior.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the permissions, the column with its upgrade, and the batch routes.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [x] **[Doc]**       Update CHANGELOG.md and the affected documents.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-09] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-09] **[Implement]**
+  Implemented schema 0.2 deleting-user tracking, player score delete/restore permissions, and four batch routes.
+  - Added deleted-by-user-id column and 0.1-to-0.2 upgrade script.
+  - Added batch restore, purge, read, and discard routes.
+  - Updated 7 existing server test files for TDD coverage.
+
+- [2026-12-09] **[Doc]**
+  Updated REST API spec, data model spec, and CHANGELOG.md for schema 0.2 and new routes.
+
+- [2026-12-09] **[Verify]**
+  Passed full devops.py check and Gradle build; no UI files changed so screenshots do not apply.
+  - Java tests, Checkstyle, Spotless, and Gradle build passed.
+  - Webapp 185+548, Admin 38+64, scripts 66, and lint-markdown passed.
+  - MariaDB slow tests skipped without HISCORES_TEST_DB_JDBC_URL.
+
+- [2026-12-09] **[Verify]**
+  Size note: 10 declared server/SQL/spec files plus 7 test files cannot merge separately. Recorded task outcomes.
+  - Files touched: 17.
+  - Lines touched: 1385.
+  - Reopenings: 0.
+
+- [2026-12-09] **[Read]**
+  Reviewed UI review decisions, Todos recycle bin and inbox baselines, and existing Hiscores server code and specifications.
+
