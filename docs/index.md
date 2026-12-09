@@ -23,3 +23,4 @@ Documentation for the Hiscores service, web application, and Admin Console.
 
 ## Design
 - [ui-wireframes.html](design/ui-wireframes.html): Wireframes of every SPA and Admin Console screen, in light and dark themes at phone and desktop width.
+- [ui-review-2026-12-09.md](design/ui-review-2026-12-09.md): Owner decisions of the web app review against the wireframes.
