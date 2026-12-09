@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1183.4, input: 490367, output: 99388, cache_read: 26316187}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-09T20:05:48Z"
 ---
 # T0036: Let players delete and restore their own scores, and add batch recycle bin and inbox routes
 
@@ -71,4 +76,7 @@ Size estimate: 14 files, 350 lines
 
 - [2026-12-09] **[Read]**
   Reviewed UI review decisions, Todos recycle bin and inbox baselines, and existing Hiscores server code and specifications.
+
+- [2026-12-09] **[Review]**
+  Round 1 requested (mode: agent).
 
