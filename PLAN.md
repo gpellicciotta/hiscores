@@ -2,15 +2,14 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [x] T0008 Cut the v0.1.0 release and deploy Hiscores to production on GCP.
-- [x] T0027 Add the web app Account view at #/account with profile, appearance, session, and danger zone cards.
-- [x] T0028 Add the web app game editor at #/games/new and #/games/{game-id}/edit, with a New game button.
-- [x] T0029 Add the web app sharing token manager at #/games/{game-id}/tokens.
-- [x] T0030 Add the web app Recycle bin view at #/bin to restore or delete games and scores for good.
-- [x] T0031 Add the web app Inbox view at #/inbox to read, discard, and clear notifications.
-- [x] T0032 Add the web app Help view at #/help with usage help, the version, and the changelog.
-- [x] T0033 Add the web app user menu with Account, Recycle bin, Admin Console, and Help, and the notification bell.
-- [x] T0034 Use the support.webapp Hiscores app icons: favicons, logo, install icons, and manifest in the web app and Admin Console.
+- [~] T0035 [owner: @claude] Redraw the web app wireframes with the Todos UI patterns and the review decisions of 2026-12-09.
+- [ ] T0036 Let players delete and restore their own scores, and add batch recycle bin and inbox routes.
+- [ ] T0037 [needs: T0035] Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell.
+- [ ] T0038 [needs: T0037] Replace the search field and New game buttons with a Todos-style bottom search-and-add bar.
+- [ ] T0039 [needs: T0036, T0038] Move the leaderboard actions into the three-dot menu and add per-score delete with Undo.
+- [ ] T0040 [needs: T0039] Apply the review decisions to the add-score, game editor, and sharing token views.
+- [ ] T0041 [needs: T0040] Turn the Account view into a Todos-style Settings view and align the Help view.
+- [ ] T0042 [needs: T0041] Rebuild the Recycle bin and Inbox views on the Todos pattern.
 
 ## Backlog
 *(Currently no tasks)*
