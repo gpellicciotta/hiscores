@@ -1,11 +1,11 @@
 ---
 id: T0043
-owner: ~
+owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: suspended
-started_at: —
+status: active
+started_at: "2026-12-11T14:26:03Z"
 ended_at: —
 review: agent
 preview: none
@@ -28,7 +28,7 @@ Size estimate: 2 files, 120 lines
 - CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read Todos T0440, its wireframes, and the hiscores wireframes and visual style guide.
+- [x] **[Read]**      Read Todos T0440, its wireframes, and the hiscores wireframes and visual style guide.
 - [ ] **[Verify]**    Screenshot the affected wireframe states before the change at 390 and 1280 px.
 - [ ] **[Implement]** Move the close button into the top bar in the wireframes and style guide.
 - [ ] **[Verify]**    Screenshot at 360, 390, and 1280 px, light and dark, and run the check.
