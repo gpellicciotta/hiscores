@@ -69,6 +69,8 @@ test.describe('new game', () => {
         await expect(page.getByLabel('Description')).toHaveValue('');
         await expect(page.getByLabel('Score count')).toHaveValue('25');
         await expect(page.getByRole('button', { name: 'Create game' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Create game' })).toBeDisabled();
+        await expect(page.locator('[data-nav="My games"]').first()).toHaveAttribute('aria-current', 'page');
         await expect(page.getByRole('heading', { name: 'Danger zone' })).toHaveCount(0);
         await expect(page.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '#/my-games');
     });
@@ -77,9 +79,9 @@ test.describe('new game', () => {
         await signInAs(page);
         const log = await mockApi(page, {});
         await page.goto('/#/games/new');
+        await page.getByLabel('Name').fill('Pong');
         await page.getByLabel('Score count').fill('2000');
         await page.getByRole('button', { name: 'Create game' }).click();
-        await expect(page.getByText('Enter a name.').first()).toBeVisible();
         await expect(page.getByText('Score count must be a whole number from 3 to 1000.').first()).toBeVisible();
         expect(log.writes).toEqual([]);
     });
@@ -141,7 +143,7 @@ test.describe('edit game', () => {
 
     test('keeps another user out of the editor', async ({ page }) => {
         await signInAs(page, OTHER);
-        await mockApi(page, { 'GET /api/games/2': SNAKE });
+        await mockApi(page, { 'GET /api/games/2': SNAKE, 'GET /api/games/2/scores': [{}, {}], 'GET /api/games/2/add-score-tokens': [{}] });
         await page.goto('/#/games/2/edit');
         await expect(page.getByRole('heading', { name: 'You cannot edit this game' })).toBeVisible();
         await expect(page.getByLabel('Name')).toHaveCount(0);
@@ -149,7 +151,7 @@ test.describe('edit game', () => {
 
     test('shows the game with its Danger zone', async ({ page }) => {
         await signInAs(page);
-        await mockApi(page, { 'GET /api/games/2': SNAKE });
+        await mockApi(page, { 'GET /api/games/2': SNAKE, 'GET /api/games/2/scores': [{}, {}], 'GET /api/games/2/add-score-tokens': [{}] });
         await page.goto('/#/games/2/edit');
         await expect(page.getByRole('heading', { name: 'Edit game', level: 1 })).toBeVisible();
         await expect(page.getByLabel('Name')).toHaveValue('Snake');
@@ -157,6 +159,10 @@ test.describe('edit game', () => {
         await expect(page.getByLabel('Score count')).toHaveValue('25');
         await expect(page.getByRole('button', { name: 'Save game' })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Danger zone' })).toBeVisible();
+        await expect(page.getByText('Moves Snake to the recycle bin with its 2 scores and 1 sharing token.', { exact: false })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Delete game' })).toHaveClass(/button--danger/u);
+        await expect(page.getByRole('link', { name: 'Sharing tokens' })).toHaveCount(0);
+        await expect(page.locator('[data-nav="My games"]').first()).toHaveAttribute('aria-current', 'page');
         await expect(page.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '#/games/2');
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });

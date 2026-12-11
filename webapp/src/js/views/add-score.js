@@ -5,6 +5,11 @@ import { button, h } from '../../vendor/design/js/dom-builders.js';
 import { describeSubmitError, describeSubmitResult, localTimeToIso, parseScore, validatePlayerName } from '../format.js';
 import { banner, fieldMarkup, gameNotFound, isUnknownGame, loadFailure, loading, show, signInNotice, viewHeader } from './common.js';
 
+/** Return whether required score inputs are valid. */
+export function scoreReady(player, score, signedIn) {
+    return (signedIn || !validatePlayerName(player, true)) && !parseScore(score).error;
+}
+
 /**
  * Show the score form with a sharing link.
  * @param {object} context the view context
@@ -63,7 +68,7 @@ function showScoreForm({ root, params, api, app, win }, token) {
         const leaderboard = `#/games/${encodeURIComponent(game.id)}`;
         const result = h('div', { 'data-result': '' });
         let scoreField = null;
-        const form = h('form', { class: 'form', novalidate: true });
+        const form = h('form', { class: 'form score-form', novalidate: true });
         const player = fieldMarkup(doc, user
             ? { label: 'Player', name: 'player-name', hint: 'Your score is saved under your account name.' }
             : { label: 'Player name', name: 'player-name', hint: 'Shown on the leaderboard, up to 250 characters.' });
@@ -71,11 +76,17 @@ function showScoreForm({ root, params, api, app, win }, token) {
             player.control.value = user.name?.trim() || user.email || '';
             player.control.readOnly = true;
         }
-        const score = fieldMarkup(doc, { label: 'Score', name: 'score', hint: 'A whole number.' });
+        const score = fieldMarkup(doc, { label: 'Score', name: 'score' });
         score.control.setAttribute('inputmode', 'numeric');
         score.control.setAttribute('autocomplete', 'off');
         const time = fieldMarkup(doc, { label: 'Achievement time', name: 'achievement-time', type: 'datetime-local', hint: 'Optional. Leave empty to use the time of submission.' });
         const submit = h('button', { class: 'button', type: 'submit' }, 'Submit score');
+        const updateSubmit = () => {
+            submit.disabled = !scoreReady(player.control.value, score.control.value, Boolean(user)); 
+        };
+        player.control.addEventListener('input', updateSubmit);
+        score.control.addEventListener('input', updateSubmit);
+        updateSubmit();
         form.append(player.element, score.element, time.element,
             h('div', { class: 'form__actions' }, h('a', { class: 'button button--secondary', href: leaderboard }, 'Cancel'), submit));
         const viaLink = token && !user
@@ -105,6 +116,7 @@ function showScoreForm({ root, params, api, app, win }, token) {
                 const { kept, text } = describeSubmitResult(answer, value);
                 result.replaceChildren(banner(doc, kept ? 'success' : 'info', text, h('a', { class: 'button button--quiet', href: leaderboard }, 'View leaderboard')));
                 score.control.value = '';
+                updateSubmit();
                 scoreField.clear();
                 score.control.focus();
             }

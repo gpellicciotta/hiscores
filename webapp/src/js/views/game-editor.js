@@ -195,6 +195,11 @@ function showEditor({ root, api, app, win, toaster }, id) {
         count.control.value = String(saved?.['score-count'] ?? SCORE_COUNT_DEFAULT);
         count.control.setAttribute('inputmode', 'numeric');
         const submit = h('button', { class: 'button', type: 'submit' }, saved ? 'Save game' : 'Create game');
+        const updateSubmit = () => {
+            submit.disabled = name.control.value.trim() === ''; 
+        };
+        name.control.addEventListener('input', updateSubmit);
+        updateSubmit();
         form.append(name.element, description.element, count.element, warning,
             h('div', { class: 'form__actions' },
                 h('a', { class: 'button button--secondary', href: saved ? `#/games/${encodeURIComponent(saved.id)}` : '#/my-games' }, 'Cancel'),
@@ -310,13 +315,20 @@ function showEditor({ root, api, app, win, toaster }, id) {
         }
 
         const inBin = Boolean(saved?.['deletion-time']);
+        const danger = saved && !inBin ? dangerZone(saved.name, remove) : null;
         show(root,
             viewHeader(title, saved?.name ?? ''),
             inBin ? banner(doc, 'info', `${saved.name} is in the recycle bin. Its sharing links work again once it is restored.`) : null,
             notice,
-            saved ? h('div', { class: 'form__actions' }, h('a', { class: 'button button--secondary', href: `#/games/${encodeURIComponent(saved.id)}/tokens` }, 'Sharing tokens')) : null,
             form,
-            saved && !inBin ? dangerZone(saved.name, remove) : null);
+            danger);
+        if (danger) {
+            Promise.all([api.listScores(saved.id, { limit: 1000 }), api.listAddScoreTokens(saved.id)]).then(([scores, tokens]) => {
+                if (live && danger.isConnected) {
+                    danger.querySelector('p').textContent = `Moves ${saved.name} to the recycle bin with its ${scores.length} ${scores.length === 1 ? 'score' : 'scores'} and ${tokens.length} sharing ${tokens.length === 1 ? 'token' : 'tokens'}. You can restore it there for ${RECOVERY_DAYS} days.`;
+                }
+            }).catch(() => {});
+        }
         controller = attachForm(form, {
             onSubmit: send,
             busyMessage: saved ? 'Saving the game.' : 'Creating the game.',
@@ -351,5 +363,5 @@ function dangerZone(name, onDelete) {
     return h('section', { class: 'danger-zone', 'aria-labelledby': 'game-danger-zone' },
         h('h2', { class: 'card__title', id: 'game-danger-zone' }, 'Danger zone'),
         h('p', {}, `Moves ${name} to the recycle bin with its scores and sharing tokens. You can restore it there for ${RECOVERY_DAYS} days.`),
-        h('div', { class: 'danger-zone__actions' }, button('Delete game', onDelete, { kind: 'secondary', danger: true })));
+        h('div', { class: 'danger-zone__actions' }, button('Delete game', onDelete, { danger: true })));
 }

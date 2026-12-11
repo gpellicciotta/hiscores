@@ -33,8 +33,8 @@ export function isAdmin(user) {
 
 /** The main navigation of a signed-in user: label, glyph, route, and path matcher. */
 const NAV = [
-    { label: 'Games', icon: 'lists', href: '#/', matches: path => path === '/' || path.startsWith('/games') },
-    { label: 'My games', icon: 'tasks', href: '#/my-games', matches: path => path === '/my-games' },
+    { label: 'Games', icon: 'lists', href: '#/', matches: path => (path === '/' || path.startsWith('/games')) && !/^\/games\/(?:new|[^/]+\/edit)$/u.test(path) },
+    { label: 'My games', icon: 'tasks', href: '#/my-games', matches: path => path === '/my-games' || /^\/games\/(?:new|[^/]+\/edit)$/u.test(path) },
     { label: 'My scores', icon: 'status-completed', href: '#/my-scores', matches: path => path === '/my-scores' }
 ];
 

@@ -339,13 +339,16 @@ test.describe('token score submission', () => {
         await expect(page.getByText('Not placed. 25 scores rank above 1,200, so it was not saved.')).toBeVisible();
     });
 
-    test('lists the invalid fields instead of sending them', async ({ page }) => {
+    test('requires a valid player and score before submission', async ({ page }) => {
         const requests = await mockApi(page, { 'GET /api/games/2': SNAKE });
         await page.goto('/#/games/2?token=secret-1');
+        const submit = page.getByRole('button', { name: 'Submit score' });
+        await expect(submit).toBeDisabled();
+        await page.getByLabel('Player name').fill('Hilde');
         await page.getByLabel('Score').fill('abc');
-        await page.getByRole('button', { name: 'Submit score' }).click();
-        await expect(page.getByRole('alert').getByText('Enter your player name.')).toBeVisible();
-        await expect(page.getByRole('alert').getByText('Enter a whole number.')).toBeVisible();
+        await expect(submit).toBeDisabled();
+        await page.getByLabel('Score').fill('10');
+        await expect(submit).toBeEnabled();
         expect(requests.some(request => request.startsWith('POST'))).toBe(false);
     });
 

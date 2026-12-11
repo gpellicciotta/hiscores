@@ -138,7 +138,7 @@ function showManager({ root, params, api, app, win, toaster }) {
         const danger = h('div', { 'data-danger': '' });
         const expiry = fieldMarkup(doc, { label: 'Expiry time', name: 'expiry-time', type: 'datetime-local', hint: 'Optional. Leave empty for a token that never expires.' });
         const create = h('button', { class: 'button', type: 'submit' }, 'Create token');
-        const form = h('form', { class: 'form', novalidate: true }, expiry.element, h('div', { class: 'form__actions' }, create));
+        const form = h('form', { class: 'form token-create-form', novalidate: true }, expiry.element, h('div', { class: 'form__actions' }, create));
 
         /**
          * Tell the user that a request failed.
@@ -245,7 +245,7 @@ function showManager({ root, params, api, app, win, toaster }) {
             danger.replaceChildren(h('section', { class: 'danger-zone', 'aria-labelledby': 'token-danger-zone' },
                 h('h2', { class: 'card__title', id: 'token-danger-zone' }, 'Danger zone'),
                 h('p', {}, `Revokes all ${tokens.length} sharing ${tokens.length === 1 ? 'link' : 'links'} of ${game.name} at once. Scores already submitted stay on the leaderboard.`),
-                h('div', { class: 'danger-zone__actions' }, button('Revoke all', revokeAll, { kind: 'secondary', danger: true }))));
+                h('div', { class: 'danger-zone__actions' }, button('Revoke all', revokeAll, { danger: true }))));
         }
 
         /**
@@ -279,7 +279,6 @@ function showManager({ root, params, api, app, win, toaster }) {
 
         renderList();
         show(root, viewHeader('Sharing tokens', `${game.name} · anyone with a link can submit scores to this game`),
-            h('div', { class: 'form__actions' }, h('a', { class: 'button button--secondary', href: `#/games/${encodeURIComponent(game.id)}` }, 'Back to leaderboard')),
             notice, form, list, danger);
         controller = attachForm(form, {
             onSubmit: send,

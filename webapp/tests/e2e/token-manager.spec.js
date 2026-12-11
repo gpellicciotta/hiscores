@@ -232,10 +232,10 @@ test.describe('links to the token manager', () => {
         await expect(page.getByRole('link', { name: 'Tokens' })).toHaveAttribute('href', '#/games/2/tokens');
     });
 
-    test('the game editor links to the tokens of the game', async ({ page }) => {
+    test('the game editor does not duplicate the token link', async ({ page }) => {
         await signInAs(page);
         await mockApi(page, { 'GET /api/games/2': SNAKE });
         await page.goto('/#/games/2/edit');
-        await expect(page.getByRole('link', { name: 'Sharing tokens' })).toHaveAttribute('href', '#/games/2/tokens');
+        await expect(page.getByRole('link', { name: 'Sharing tokens' })).toHaveCount(0);
     });
 });

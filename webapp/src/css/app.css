@@ -344,3 +344,31 @@
     justify-content: flex-end;
     gap: var(--space-2);
 }
+
+/* Keep the score and token fields beside their actions on wide screens. */
+@media (min-width: 64rem) {
+    .score-form {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) auto;
+        align-items: start;
+        gap: var(--space-4);
+    }
+
+    .token-create-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: var(--space-4);
+    }
+
+    .score-form > .error-summary,
+    .token-create-form > .error-summary {
+        grid-column: 1 / -1;
+    }
+
+    .score-form > .form__actions,
+    .token-create-form > .form__actions {
+        flex-wrap: nowrap;
+        padding-block-start: calc(var(--text-base) * var(--leading-normal) + var(--space-1));
+    }
+}
