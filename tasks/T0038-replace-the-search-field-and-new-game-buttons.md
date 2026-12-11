@@ -122,3 +122,6 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Verify]**
   Ran python scripts/devops.py check; web-app Playwright PID 35644 and server PID 32352. Output is retained with the proof.
 
+- [2026-12-11] **[Verify]**
+  Restarted interrupted project check; web-app Playwright PID 24288 and server PID 16336.
+
