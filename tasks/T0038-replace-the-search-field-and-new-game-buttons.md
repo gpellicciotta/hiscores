@@ -111,3 +111,6 @@ Size estimate: 8 files, 300 lines
   Round 1 rejected by @codex: [Decided]** Rejected: a transient request failure leaves the visible Add action disabled without an accessible retry control.
   - Findings: [review-findings-1.md](T0038-replace-the-search-field-and-new-game-buttons/review-findings-1.md).
 
+- [2026-12-11] **[Verify]**
+  Rework tests cover visible retries after failed availability checks and failed creation, preserving the name and opening the editor.
+
