@@ -1,6 +1,7 @@
 ---
 id: T0042
 owner: "@codex"
+session: codex-20261211-6a3d8d
 needs: []
 branch: task/T0042-rebuild-the-recycle-bin-and-inbox-views-on
 worktree: .plan/work/T0042-rebuild-the-recycle-bin-and-inbox-views-on
