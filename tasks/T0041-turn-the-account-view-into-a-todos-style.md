@@ -92,3 +92,6 @@ Size estimate: 9 files, 300 lines
 - [2026-12-11] **[Visual]**
   Compared signed-in [before](T0041-turn-the-account-view-into-a-todos-style/before-signed-in-mobile-dark.png) and [after](T0041-turn-the-account-view-into-a-todos-style/after-signed-in-mobile-dark.png) captures; desktop and mobile light and dark captures passed browser checks.
 
+- [2026-12-11] **[Verify]**
+  The order regression failed before the fix; all 40 affected browser tests and the full project check passed afterward.
+
