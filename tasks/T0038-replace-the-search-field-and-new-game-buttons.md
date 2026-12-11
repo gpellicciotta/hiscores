@@ -1,0 +1,46 @@
+---
+id: T0038
+owner: ~
+needs: [T0037]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0038: Replace the search field and New game buttons with a Todos-style bottom search-and-add bar
+
+## Goals
+On Games and My games, pin one "Search or add a game" bar at the bottom, as the Todos lists bar does.
+Typing filters; Add creates the game and opens its editor; visitors only search.
+Add is disabled while the name is blank or taken, and the bar says why.
+Remove the top search field, the New game button, and the floating button.
+Follow the approved wireframes.
+Completion check: `python scripts/devops.py check`
+Size estimate: 8 files, 300 lines
+
+### Declared Files
+- webapp/src/js/views/dashboard.js
+- webapp/src/js/views/my-games.js
+- webapp/src/js/views/add-bar.js
+- webapp/src/css/app.css
+- webapp/src/service-worker.js
+- webapp/tests/unit/add-bar.test.js
+- webapp/tests/e2e/views.spec.js
+- CHANGELOG.md
+
+## Task Execution Steps
+- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [ ] **[Implement]** Author failing tests for the new behavior.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Build the bar and use it in both views.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
