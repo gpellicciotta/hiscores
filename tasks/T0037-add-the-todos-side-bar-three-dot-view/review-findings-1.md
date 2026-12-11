@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 2
 reviewer: "@gemini"
-reviewed_at: 2026-12-11T14:51:40Z
+reviewed_at: 2026-12-11T14:57:53Z
 reviewed_commit: "46c5d22"
 base_commit: "3a02f42"
 branch: task/T0037-add-the-todos-side-bar-three-dot-view
+session: antigravity-20261211-885958
+session_agent: antigravity
+session_created_at: 2026-12-11T14:51:40Z
 ---
 # Review Findings: Task T0037 (Round 1)
 
