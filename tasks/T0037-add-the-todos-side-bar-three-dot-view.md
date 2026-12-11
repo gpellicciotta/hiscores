@@ -42,7 +42,7 @@ Size estimate: 10 files, 400 lines
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Build the side bar, the view menu slot, the close button, and the visitor menu.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
-- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [x] **[Doc]**       Update CHANGELOG.md and the affected documents.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
