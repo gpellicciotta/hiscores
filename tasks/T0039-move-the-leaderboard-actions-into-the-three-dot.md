@@ -5,9 +5,9 @@ session: codex-20261211-bfce71
 needs: []
 branch: task/T0039-move-the-leaderboard-actions-into-the-three-dot
 worktree: .plan/work/T0039-move-the-leaderboard-actions-into-the-three-dot
-status: active
+status: completed
 started_at: "2026-12-11T16:30:03Z"
-ended_at: —
+ended_at: "2026-12-11T16:49:23Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-11T16:48:38Z"
 review_session: codex-20261211-c47611
 work_duration: 1159.5
 reviewed_by: "@codex"
+completion-commit: 0ea6f4caa66fb4f6edc06575a97cf5615f8c2549
 ---
 # T0039: Move the leaderboard actions into the three-dot menu and add per-score delete with Undo
 
@@ -94,4 +95,7 @@ Size estimate: 5 files, 200 lines
 - [2026-12-11] **[Review]**
   Round 2 approved by @codex: [Decided]** Approved.
   - Findings: [review-findings-2.md](T0039-move-the-leaderboard-actions-into-the-three-dot/review-findings-2.md).
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 

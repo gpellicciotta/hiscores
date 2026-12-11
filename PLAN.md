@@ -6,8 +6,8 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0036 Let players delete and restore their own scores, and add batch recycle bin and inbox routes.
 - [x] T0037 Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell.
 - [x] T0038 Replace the search field and New game buttons with a Todos-style bottom search-and-add bar.
-- [~] T0039 [owner: @codex] Move the leaderboard actions into the three-dot menu and add per-score delete with Undo.
-- [ ] T0040 [needs: T0039] Apply the review decisions to the add-score, game editor, and sharing token views.
+- [x] T0039 Move the leaderboard actions into the three-dot menu and add per-score delete with Undo.
+- [ ] T0040 Apply the review decisions to the add-score, game editor, and sharing token views.
 - [ ] T0041 [needs: T0040] Turn the Account view into a Todos-style Settings view and align the Help view.
 - [ ] T0042 [needs: T0041] Rebuild the Recycle bin and Inbox views on the Todos pattern.
 
