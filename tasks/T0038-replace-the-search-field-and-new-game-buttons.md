@@ -114,3 +114,8 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Verify]**
   Rework tests cover visible retries after failed availability checks and failed creation, preserving the name and opening the editor.
 
+- [2026-12-11] **[Visual]**
+  Inspected the retry error state and gallery in light and dark themes at phone and desktop widths.
+  - [Before](T0038-replace-the-search-field-and-new-game-buttons/before-retry-games-mobile-light.png) and [after](T0038-replace-the-search-field-and-new-game-buttons/after-retry-games-mobile-light.png).
+  - [Desktop](T0038-replace-the-search-field-and-new-game-buttons/after-retry-my-games-desktop-dark.png) and [gallery](T0038-replace-the-search-field-and-new-game-buttons/after-retry-gallery-mobile-dark.png).
+
