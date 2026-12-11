@@ -14,10 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 852.6, input: 117508, output: 18624, cache_read: 12179584, cache_write: 0}
   review: {turns: 1, duration_s: 227.1, input: 28628, output: 1874, cache_read: 586112, cache_write: 0}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-11T16:39:25Z"
-reviewed_by: "@codex"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-11T16:48:38Z"
 review_session: codex-20261211-383185
 work_duration: 793.4
 ---
@@ -87,4 +86,7 @@ Size estimate: 5 files, 200 lines
 
 - [2026-12-11] **[Verify]**
   The full check passed after rework; server tests were up to date from the previous run.
+
+- [2026-12-11] **[Review]**
+  Round 2 requested (mode: agent).
 
