@@ -35,7 +35,7 @@ Size estimate: 9 files, 300 lines
 - CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [x] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
 - [ ] **[Implement]** Author failing tests for the new behavior.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Rework the two views.
