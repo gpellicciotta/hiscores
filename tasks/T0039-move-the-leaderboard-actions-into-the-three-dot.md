@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 553.8, input: 93413, output: 13618, cache_read: 6725760, cache_write: 0}
 ---
 # T0039: Move the leaderboard actions into the three-dot menu and add per-score delete with Undo
 
