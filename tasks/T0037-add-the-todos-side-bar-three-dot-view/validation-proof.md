@@ -69,39 +69,45 @@ Running 56 tests using 2 workers
   56 passed (35.0s)
 ```
 
-### Green Phase: Completion Check
-Command: `python scripts/devops.py check` (exit code 0)
+### Green Phase: Completion Check (After Round 1 Rework)
+Command: `python scripts/devops.py check` (exit code 0, with `NO_PROXY=127.0.0.1,localhost` for Playwright's local loopback health check)
 
 ```text
 Command: C:\Dev-Projects\hiscores\.plan\work\T0037-add-the-todos-side-bar-three-dot-view\.venv\Scripts\lint-markdown.EXE check --offline
+Process ID: 6656
 All 12 markdown files passed linting.
-[... 38 lines omitted ...]
+[... 39 lines omitted ...]
 integrity: PASS
 conformance: PASS
 [... 4 lines omitted ...]
 integrity: PASS
 conformance: PASS
-[... 3 lines omitted ...]
+[... 2 lines omitted ...]
 > hiscores-webapp@0.2.1-pre test
 > vitest run
+[... 15 lines omitted ...]
  Test Files  14 passed (14)
       Tests  204 passed (204)
-[... 8 lines omitted ...]
+[... 6 lines omitted ...]
 > hiscores-admin@0.2.1-pre test
 > vitest run
+[... 6 lines omitted ...]
  Test Files  5 passed (5)
       Tests  38 passed (38)
-[... 20 lines omitted ...]
-Running 572 tests using 2 workers
-[... 571 lines omitted ...]
-  ✓  572 [mobile-dark] › tests\e2e\views.spec.js:339:5 › navigation › reaches My games and My scores from the navigation (620ms)
-  572 passed (2.8m)
+[... 15 lines omitted ...]
+============================= 66 passed in 2.33s ==============================
+[... 4 lines omitted ...]
+Running 580 tests using 2 workers
+[... 579 lines omitted ...]
+  ✓  580 [mobile-dark] › tests\e2e\views.spec.js:339:5 › navigation › reaches My games and My scores from the navigation (608ms)
+  580 passed (2.9m)
 Command: "C:\Program Files\nodejs\npm.CMD" run test:slow
+[... 3 lines omitted ...]
 Running 64 tests using 2 workers
 [... 64 lines omitted ...]
   64 passed (19.9s)
 Command: C:\Dev-Projects\hiscores\.plan\work\T0037-add-the-todos-side-bar-three-dot-view\gradlew.bat --console=plain build
-[... 30 lines omitted ...]
+[... 29 lines omitted ...]
 > Task :server:build
 BUILD SUCCESSFUL in 6s
 18 actionable tasks: 2 executed, 16 up-to-date
@@ -129,4 +135,7 @@ BUILD SUCCESSFUL in 6s
 | Help close, desktop light   | [png](screenshots/before-help-desktop-light.png)                         | [png](screenshots/after-help-desktop-light.png)                        |
 | Help close, desktop dark    | [png](screenshots/before-help-desktop-dark.png)                          | [png](screenshots/after-help-desktop-dark.png)                         |
 | Help close, phone light     | [png](screenshots/before-help-mobile-light.png)                          | [png](screenshots/after-help-mobile-light.png)                         |
-| Help close, phone dark      | [png](screenshots/before-help-mobile-dark.png)                           | [png](screenshots/after-help-mobile-dark.png)                          |
+| Help close, phone dark                  | [png](screenshots/before-help-mobile-dark.png)                           | [png](screenshots/after-help-mobile-dark.png)                                                                               |
+| Visitor Help close, desktop light / dark | [light](screenshots/before-help-desktop-light.png), [dark](screenshots/before-help-desktop-dark.png) | [light](screenshots/after-visitor-help-desktop-light.png), [dark](screenshots/after-visitor-help-desktop-dark.png)          |
+| Visitor Help close, phone light / dark  | [light](screenshots/before-help-mobile-light.png), [dark](screenshots/before-help-mobile-dark.png) | [light](screenshots/after-visitor-help-mobile-light.png), [dark](screenshots/after-visitor-help-mobile-dark.png)            |
+| Rail tooltip (Snake), desktop light / dark | none (rework check)                                                   | [light](screenshots/after-dashboard-rail-tooltip-desktop-light.png), [dark](screenshots/after-dashboard-rail-tooltip-desktop-dark.png) |
