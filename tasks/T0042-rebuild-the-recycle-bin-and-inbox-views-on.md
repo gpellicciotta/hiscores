@@ -51,3 +51,6 @@ Size estimate: 8 files, 450 lines
 - [2026-12-11] **[Read]**
   Prior turns stopped prematurely without identifying a dependency. Added browser regression tests; installed webapp dependencies for verification.
 
+- [2026-12-11] **[Verify]**
+  Desktop browser regressions failed as expected: the bin has no find field, and Inbox sends individual discard requests.
+
