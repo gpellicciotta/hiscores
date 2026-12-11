@@ -65,3 +65,6 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Verify]**
   Ran python scripts/devops.py check; Playwright PID 5416 and web server PID 36240. Full output is retained with validation evidence.
 
+- [2026-12-11] **[Decided]**
+  Added registered-user name availability lookup because deleted games reserve names but do not appear in public listings; creation still handles conflicts.
+
