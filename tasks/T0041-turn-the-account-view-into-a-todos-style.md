@@ -18,7 +18,7 @@ review_status: approved
 review_round: 2
 review_requested_at: "2026-12-11T17:26:21Z"
 review_session: codex-20261211-a54901
-work_duration: 1595.5
+work_duration: 1599.2
 reviewed_by: "@codex"
 ---
 # T0041: Turn the Account view into a Todos-style Settings view and align the Help view
