@@ -1,11 +1,11 @@
 ---
 id: T0038
-owner: ~
-needs: [T0037]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0038-replace-the-search-field-and-new-game-buttons
+worktree: .plan/work/T0038-replace-the-search-field-and-new-game-buttons
+status: active
+started_at: "2026-12-11T15:35:32Z"
 ended_at: —
 review: agent
 preview: none
