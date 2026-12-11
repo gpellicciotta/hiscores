@@ -187,3 +187,51 @@ WARNING: Restricted methods will be blocked in a future release unless native ac
 BUILD SUCCESSFUL in 7s
 18 actionable tasks: 4 executed, 14 up-to-date
 ```
+
+### Merge verification
+
+Command: `python scripts/devops.py check` (exit 0)
+
+```text
+[... 785 lines omitted ...]
+  ✓  59 [desktop-dark] › tests\e2e\screens.spec.js:282:5 › Tokens › filters by type and state in the browser (359ms)
+  ✓  60 [desktop-dark] › tests\e2e\screens.spec.js:293:5 › Tokens › revokes a token in place with DELETE /api/tokens/{id} after a confirmation (456ms)
+  ✓  61 [desktop-dark] › tests\e2e\screens.spec.js:305:5 › Logs › shows the log entries newest first with severity, logger, and message (375ms)
+  ✓  62 [desktop-dark] › tests\e2e\screens.spec.js:319:5 › Logs › filters the whole buffer by level and by text (378ms)
+  ✓  63 [desktop-dark] › tests\e2e\screens.spec.js:336:5 › Changelog › shows each release with its status, date, and entries grouped by category (367ms)
+  ✓  64 [desktop-dark] › tests\e2e\screens.spec.js:352:5 › Changelog › says when the server has no CHANGELOG.md (251ms)
+  64 passed (18.0s)
+Command: C:\Dev-Projects\hiscores\.plan\work\T0037-add-the-todos-side-bar-three-dot-view\gradlew.bat --console=plain build
+Process ID: 30524
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/giova/.gradle/wrapper/dists/gradle-9.7.0-bin/d4tj7w02tcgubx9zk9hbippn6/gradle-9.7.0/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+> Task :server:compileJava UP-TO-DATE
+> Task :server:processResources UP-TO-DATE
+> Task :server:classes UP-TO-DATE
+> Task :server:jar
+> Task :server:startScripts
+> Task :server:distTar
+> Task :server:distZip
+> Task :server:javadoc UP-TO-DATE
+> Task :server:javadocJar UP-TO-DATE
+> Task :server:sourcesJar UP-TO-DATE
+> Task :server:assemble
+> Task :server:checkstyleMain UP-TO-DATE
+> Task :server:compileTestJava UP-TO-DATE
+> Task :server:processTestResources NO-SOURCE
+> Task :server:testClasses UP-TO-DATE
+> Task :server:checkstyleTest UP-TO-DATE
+> Task :server:slowTest UP-TO-DATE
+> Task :server:spotlessGroovyGradle UP-TO-DATE
+> Task :server:spotlessGroovyGradleCheck UP-TO-DATE
+> Task :server:spotlessJava UP-TO-DATE
+> Task :server:spotlessJavaCheck UP-TO-DATE
+> Task :server:spotlessCheck UP-TO-DATE
+> Task :server:test UP-TO-DATE
+> Task :server:check UP-TO-DATE
+> Task :server:build
+BUILD SUCCESSFUL in 6s
+18 actionable tasks: 4 executed, 14 up-to-date
+```
