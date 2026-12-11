@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 553.8, input: 93413, output: 13618, cache_read: 6725760, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T16:39:25Z"
 ---
 # T0039: Move the leaderboard actions into the three-dot menu and add per-score delete with Undo
 
@@ -64,4 +67,7 @@ Size estimate: 5 files, 200 lines
 
 - [2026-12-11] **[Doc]**
   Updated the changelog and visual style guide.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: agent).
 
