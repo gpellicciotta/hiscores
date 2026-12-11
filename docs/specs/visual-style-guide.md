@@ -36,7 +36,9 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
   Use both in `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#token-link).
 
 - `add-block`, `add-bar`, and `info-line`: bottom search-and-add bar in `.app__action-bar` on Dashboard and My games.
-  Replaces the floating button; visitors see search only; see [ui-wireframes.html](../design/ui-wireframes.html#dashboard).
+  Visitors see search only; disabled Add explains why below the field.
+  A Retry control restores failed availability checks or creation attempts without clearing the name.
+  See [the specimen](../../webapp/src/demo/visual-style-gallery.html#add-bar) and [ui-wireframes.html](../design/ui-wireframes.html#dashboard).
 
 - `app__view-actions`: top-bar three-dot actions menu before the account button on Leaderboard and Recycle bin.
   Uses the `more-vertical` glyph of the local `img/icons.svg` sprite; see [ui-wireframes.html](../design/ui-wireframes.html#leaderboard).

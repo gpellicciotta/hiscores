@@ -32,6 +32,11 @@ class GameRoutesTest {
     final List<String> prunes = new ArrayList<>();
     long nextId = 1;
 
+    @Override
+    public boolean hasName(String name) {
+      return games.stream().anyMatch(game -> game.name().equals(name));
+    }
+
     Game add(User owner, String name, int scoreCount) {
       Game game = new Game(nextId++, owner.id(), owner.name(), name, null, scoreCount, RouteFixture.START,
           RouteFixture.START, null, 1);
@@ -207,6 +212,16 @@ class GameRoutesTest {
   }
 
   // --- list ---
+
+  @Test
+  void checksNameAvailabilityIncludingDeletedGamesAndExactCase() {
+    Game deleted = store.add(hilde, "Snake", 25);
+    put("/api/games/" + deleted.id(), hildeSession, "{\"delete\": true}");
+    assertFalse(fixture.get("/api/games/name-availability", "name=Snake", hildeSession).json().get("available").getAsBoolean());
+    assertTrue(fixture.get("/api/games/name-availability", "name=snake", hildeSession).json().get("available").getAsBoolean());
+    assertError(fixture.get("/api/games/name-availability", "name=Snake", null), 401, "unauthorized");
+    assertError(fixture.get("/api/games/name-availability", "name=%20", hildeSession), 400, "invalid-parameter");
+  }
 
   @Test
   void listIsPublicOrderedByNameWithTheGameShape() {

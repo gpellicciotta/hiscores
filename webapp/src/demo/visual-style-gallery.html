@@ -27,6 +27,17 @@
                 </div>
             </fieldset>
         </section>
+        <section id="add-bar" aria-labelledby="add-bar-title">
+            <h2 id="add-bar-title">Search and add bar</h2>
+            <p>The bottom action combines a search field, Add, and an explanation when Add is disabled.</p>
+            <div class="add-block">
+                <form class="add-bar" role="search" aria-label="Search or add a game">
+                    <div class="field add-bar__field"><label class="field__label visually-hidden" for="gallery-add">Search or add a game</label><input class="field__control" id="gallery-add" type="search" placeholder="Search or add a game"></div>
+                    <button class="button" type="button" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/bright/icons.svg#icon-plus"/></svg><span class="add-bar__label">Add</span></button>
+                </form>
+                <div class="info-line"><p class="info-line__text">Could not check the game name. Try again.</p><button class="button button--quiet info-line__reset" type="button">Retry</button><button class="button button--quiet info-line__reset" type="button">Reset</button></div>
+            </div>
+        </section>
         <section id="side-panel-header" aria-labelledby="side-panel-header-title">
             <h2 id="side-panel-header-title">Side panel header</h2>
             <p>The title of a side panel and its close button on one row.</p>

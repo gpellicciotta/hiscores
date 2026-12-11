@@ -133,6 +133,25 @@ public final class GameRepository {
   }
 
   /**
+   * Checks whether any game, including a deleted one, reserves the exact name.
+   *
+   * @param name the name to check
+   * @return whether the name is already in use
+   */
+  public boolean hasName(String name) {
+    try (Connection connection = source.open();
+        PreparedStatement statement = connection.prepareStatement("SELECT 1 FROM `games` WHERE `name` = ? LIMIT 1")) {
+      statement.setString(1, name);
+      try (ResultSet rows = statement.executeQuery()) {
+        return rows.next();
+      }
+    }
+    catch (SQLException e) {
+      throw new HiscoreRepository.RepositoryException(e);
+    }
+  }
+
+  /**
    * Creates a game at revision 1.
    *
    * @param ownerId the owner

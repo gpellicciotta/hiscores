@@ -328,7 +328,7 @@ class ServerEndToEndTest {
       assertTrue(route.get("realms").isJsonArray());
     }
     assertEquals(List.of("/api", "/api/auth-token", "/api/auth-token", "/api/auth-token/callback", "/api/changelog",
-        "/api/games", "/api/games", "/api/games/{{game-id}}", "/api/games/{{game-id}}", "/api/games/{{game-id}}",
+        "/api/games", "/api/games", "/api/games/name-availability", "/api/games/{{game-id}}", "/api/games/{{game-id}}", "/api/games/{{game-id}}",
         "/api/games/{{game-id}}/add-score-tokens", "/api/games/{{game-id}}/add-score-tokens",
         "/api/games/{{game-id}}/add-score-tokens", "/api/games/{{game-id}}/add-score-tokens/{{token-id}}",
         "/api/games/{{game-id}}/add-score-tokens/{{token-id}}", "/api/games/{{game-id}}/scores",

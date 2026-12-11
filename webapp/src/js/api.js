@@ -138,6 +138,7 @@ export function createApiClient({ fetch: fetchImpl, baseUrl = '', clientName = C
         listUserScores: (id, query) => get(`/users/${encodeURIComponent(id)}/scores`, query),
         // Games
         listGames: query => get('/games', query),
+        checkGameName: name => get('/games/name-availability', { name }),
         createGame: body => post('/games', body),
         getGame: id => get(game(id)),
         /** Update a game; `revision` becomes `If-Match`, so a stale edit fails with `412 stale-revision`. */

@@ -36,6 +36,9 @@ public final class GameRoutes {
 
   /** The games that the routes read and write. */
   public interface Store {
+    /** Returns whether any game, including a deleted one, reserves the exact name. */
+    boolean hasName(String name);
+
     /**
      * Finds a game, whether or not it is in the recycle bin.
      *
@@ -131,6 +134,11 @@ public final class GameRoutes {
     static Store of(GameRepository games, NotificationRepository notifications) {
       return new Store() {
         @Override
+        public boolean hasName(String name) {
+          return games.hasName(name);
+        }
+
+        @Override
         public Optional<Game> findById(long id) {
           return games.findById(id);
         }
@@ -203,6 +211,7 @@ public final class GameRoutes {
   public void register(ApiRouter router) {
     router.register("GET", "/api/games", "List games", List.of(), this::list);
     router.register("POST", "/api/games", "Create a game", REGISTERED, this::create);
+    router.register("GET", "/api/games/name-availability", "Check game name availability", REGISTERED, this::nameAvailability);
     router.register("GET", "/api/games/{{game-id}}", "Get one game", List.of(), this::get);
     router.register("PUT", "/api/games/{{game-id}}", "Update a game, move it to the recycle bin, or restore it",
         REGISTERED, this::update);
@@ -215,6 +224,18 @@ public final class GameRoutes {
     Long ownerId = ownerFilter(request);
     List<Game> games = store.pageGames(query.fetch(), text == null || text.isEmpty() ? null : text, ownerId);
     ApiRouter.writeJson(response, 200, Paging.render(query, games, Game::id, GameRoutes::toJson));
+  }
+
+  private void nameAvailability(ApiRequest request, Response response) {
+    Authenticator.requireRegistered(request.caller());
+    String value = request.queryParameter("name");
+    String name = value == null ? "" : value.strip();
+    if (name.isEmpty() || name.length() > MAX_NAME_LENGTH) {
+      throw new ApiException(400, "invalid-parameter", "'name' must have 1 to " + MAX_NAME_LENGTH + " characters");
+    }
+    JsonObject result = new JsonObject();
+    result.addProperty("available", !store.hasName(name));
+    ApiRouter.writeJson(response, 200, result);
   }
 
   private void create(ApiRequest request, Response response) {

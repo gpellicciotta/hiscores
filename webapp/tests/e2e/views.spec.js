@@ -44,6 +44,120 @@ async function signInAs(page, user) {
 }
 
 test.describe('dashboard', () => {
+    test('lets a visitor search without adding', async ({ page }) => {
+        await mockApi(page, { 'GET /api/games': [SNAKE] });
+        await page.goto('/');
+        const search = page.getByRole('searchbox', { name: 'Search games' });
+        await search.fill('snake');
+        await search.press('Enter');
+        await expect(page.getByRole('link', { name: 'Snake' })).toBeVisible();
+        await search.fill('Pong');
+        await search.press('Enter');
+        await expect(page.getByRole('heading', { name: 'No games match' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
+        await search.press('Escape');
+        await expect(search).toHaveValue('');
+    });
+
+    for (const route of ['/', '/#/my-games']) {
+        test(`creates a game from ${route}`, async ({ page }) => {
+            await signInAs(page, OWNER);
+            const pong = { ...SNAKE, id: 5, name: 'Pong' };
+            let posted;
+            await mockApi(page, {
+                'GET /api/games': [SNAKE], 'GET /api/games/name-availability': request => ({ available: new URL(request.url()).searchParams.get('name') !== 'Snake' }), 'POST /api/games': request => {
+                    posted = request.postDataJSON();
+                    return pong;
+                }, 'GET /api/games/5': pong
+            });
+            await page.goto(route);
+            const search = page.getByRole('searchbox', { name: 'Search or add a game' });
+            await expect(page.getByText('Enter a game name.')).toBeVisible();
+            await search.fill('Snake');
+            await expect(page.getByText('A game with this name already exists.')).toBeVisible();
+            await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+            await search.fill('Pong');
+            await search.press('Enter');
+            await expect(page).toHaveURL(/#\/games\/5\/edit$/u);
+            await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Pong');
+            expect(posted).toEqual({ name: 'Pong' });
+        });
+    }
+
+    test('reports a duplicate rejected by the server and keeps the entered name', async ({ page }) => {
+        await signInAs(page, OWNER);
+        await mockApi(page, {
+            'GET /api/games': [], 'GET /api/games/name-availability': { available: true },
+            'POST /api/games': { status: 409, json: { code: 'duplicate-game-name', message: 'Already used' } }
+        });
+        await page.goto('/');
+        const search = page.getByRole('searchbox', { name: 'Search or add a game' });
+        await search.fill('Pong');
+        const add = page.getByRole('button', { name: 'Add', exact: true });
+        await expect(add).toBeEnabled();
+        await add.click();
+        await expect(page.getByText('A game with this name already exists.')).toBeVisible();
+        await expect(search).toHaveValue('Pong');
+        await expect(add).toBeDisabled();
+        await search.press('Escape');
+        await expect(search).toHaveValue('');
+    });
+
+    test('disables Add for a reserved name absent from the visible list', async ({ page }) => {
+        await signInAs(page, OWNER);
+        await mockApi(page, {
+            'GET /api/games': [], 'GET /api/games/name-availability': { available: false }
+        });
+        await page.goto('/#/my-games');
+        await page.getByRole('searchbox', { name: 'Search or add a game' }).fill('Deleted game');
+        await expect(page.getByText('A game with this name already exists.')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+    });
+
+    test('retries a failed availability check with the visible control', async ({ page }) => {
+        await signInAs(page, OWNER);
+        let checks = 0;
+        const pong = { ...SNAKE, id: 5, name: 'Pong' };
+        await mockApi(page, {
+            'GET /api/games': [],
+            'GET /api/games/name-availability': () => (++checks === 1
+                ? { status: 503, json: { code: 'unavailable' } } : { available: true }),
+            'POST /api/games': pong, 'GET /api/games/5': pong
+        });
+        await page.goto('/');
+        const search = page.getByRole('searchbox', { name: 'Search or add a game' });
+        await search.fill('Pong');
+        await expect(page.getByText('Could not check the game name. Try again.')).toBeVisible();
+        await expect(search).toHaveValue('Pong');
+        await page.getByRole('button', { name: 'Retry', exact: true }).click({ timeout: 3000 });
+        await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeEnabled();
+        await page.getByRole('button', { name: 'Add', exact: true }).click();
+        await expect(page).toHaveURL(/#\/games\/5\/edit$/u);
+        expect(checks).toBe(2);
+    });
+
+    test('retries a failed creation with the visible control', async ({ page }) => {
+        await signInAs(page, OWNER);
+        let writes = 0;
+        const pong = { ...SNAKE, id: 5, name: 'Pong' };
+        await mockApi(page, {
+            'GET /api/games': [], 'GET /api/games/name-availability': { available: true },
+            'POST /api/games': () => (++writes === 1 ? { status: 503, json: { code: 'unavailable' } } : pong),
+            'GET /api/games/5': pong
+        });
+        await page.goto('/#/my-games');
+        const search = page.getByRole('searchbox', { name: 'Search or add a game' });
+        await search.fill('Pong');
+        const add = page.getByRole('button', { name: 'Add', exact: true });
+        await expect(add).toBeEnabled();
+        await add.click();
+        await expect(page.getByText('The game could not be created. Try again.')).toBeVisible();
+        await expect(search).toHaveValue('Pong');
+        await page.getByRole('button', { name: 'Retry', exact: true }).click({ timeout: 3000 });
+        await expect(page).toHaveURL(/#\/games\/5\/edit$/u);
+        expect(writes).toBe(2);
+    });
+
     test('links every game to its leaderboard', async ({ page }) => {
         await mockApi(page, { 'GET /api/games': [SNAKE], 'GET /api/games/2': SNAKE, 'GET /api/games/2/scores': SCORES });
         await page.goto('/');

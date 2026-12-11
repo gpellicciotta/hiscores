@@ -1,8 +1,7 @@
 /* Dashboard (`#/`): every active game, with a search by name. */
 
 import { button, emptyState, errorBanner, h } from '../../vendor/design/js/dom-builders.js';
-
-const SEARCH_DELAY_MS = 250;
+import { createAddBar, matchesGame } from './add-bar.js';
 
 /**
  * Describe how many games there are.
@@ -35,32 +34,35 @@ function gameList(games) {
  * @param {{root: HTMLElement, api: Record<string, Function>}} context the view context
  * @returns {() => void} stops the pending search when the view is left
  */
-export function showDashboard({ root, api }) {
+export function showDashboard({ root, api, app, win }) {
     const title = h('h1', { class: 'view-header__title' }, 'Games');
     const count = h('p', { class: 'view-header__text', role: 'status' });
-    const search = h('input', { class: 'field__control', id: 'game-search', type: 'search', placeholder: 'Game name', autocomplete: 'off' });
     const body = h('div', { 'data-games': '' });
-    let timer = null;
     let sequence = 0;
+    let query = '';
+    const bar = createAddBar({ root, api, win, viewer: !app.user(), onSearch: text => {
+        query = text;
+        load();
+    } });
 
     /** Load the games that match the search and show them. */
     async function load() {
         const mine = ++sequence;
-        const query = search.value.trim();
+        const searched = query;
         body.replaceChildren(h('p', { class: 'loading__status', role: 'status' }, 'Loading games…'));
         try {
-            const games = await api.listGames({ q: query });
+            const games = (await api.listGames({ q: searched })).filter(game => matchesGame(game, searched));
             if (mine !== sequence) {
                 return;
             }
-            count.textContent = describeCount(games.length, query !== '');
+            count.textContent = describeCount(games.length, searched !== '');
+            bar.setCount(count.textContent);
             if (games.length > 0) {
                 body.replaceChildren(gameList(games));
             }
-            else if (query) {
-                body.replaceChildren(emptyState(`No game name contains “${query}”. Try a shorter search.`, button('Clear search', () => {
-                    search.value = '';
-                    load();
+            else if (searched) {
+                body.replaceChildren(emptyState(`No game name contains “${searched}”. Try a shorter search.`, button('Clear search', () => {
+                    bar.clear();
                 }), { icon: 'search', title: 'No games match' }));
             }
             else {
@@ -77,18 +79,12 @@ export function showDashboard({ root, api }) {
         }
     }
 
-    search.addEventListener('input', () => {
-        clearTimeout(timer);
-        timer = setTimeout(load, SEARCH_DELAY_MS);
-    });
     root.replaceChildren(
         h('header', { class: 'view-header' }, title, count),
-        h('div', { class: 'toolbar', role: 'search', 'aria-label': 'Search games' },
-            h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'game-search' }, 'Search games'), search)),
         body);
     load();
     return () => {
-        clearTimeout(timer);
+        bar.destroy();
         sequence++;
     };
 }

@@ -146,6 +146,87 @@
     gap: var(--app-section-gap);
 }
 
+/* Search and add bar: the field and action share a row, with feedback and reset below. */
+.app > .app__action-bar {
+    padding-block: var(--space-3);
+}
+
+.app__action-bar > .add-block {
+    inline-size: 100%;
+    max-inline-size: var(--width-content);
+    margin-inline: auto;
+}
+
+.add-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.add-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.add-bar__field {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+.add-bar > .button {
+    flex: none;
+    white-space: nowrap;
+}
+
+.info-line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding-inline-start: calc(var(--space-3) + var(--border-width));
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+
+.info-line__text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+}
+
+.info-line__reset {
+    flex: none;
+    min-block-size: var(--target-min);
+    margin-block: calc(0px - var(--space-3));
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+}
+
+@media (width < 64rem) {
+    .add-bar > .button {
+        justify-content: center;
+        gap: 0;
+        inline-size: var(--target-min);
+        min-inline-size: var(--target-min);
+        padding-inline: 0;
+    }
+
+    .add-bar__label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+@media (width >= 64rem) {
+    .app:has(> .app__action-bar) {
+        grid-template-areas: 'top top top' 'sidebar banners panel' 'sidebar main panel' 'sidebar action panel';
+    }
+}
+
 /* Side panel header: the panel title and its close button on one row. */
 .side-panel__header {
     display: flex;

@@ -83,6 +83,17 @@ class GameRepositoryIntegrationTest {
   }
 
   @Test
+  void nameAvailabilityIncludesDeletedGamesAndComparesExactly() {
+    String name = unique("Snake");
+    assertFalse(repository.hasName(name));
+    Game game = create(name, 25);
+    assertTrue(repository.hasName(name));
+    assertFalse(repository.hasName(name.toLowerCase(java.util.Locale.ROOT)));
+    repository.softDelete(game.id(), null, T0);
+    assertTrue(repository.hasName(name));
+  }
+
+  @Test
   void createStoresTheGameWithItsOwnerAndRevisionOne() {
     String name = unique("Snake");
 

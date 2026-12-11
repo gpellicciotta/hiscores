@@ -55,6 +55,13 @@ describe('createApiClient requests', () => {
         expect(calls[0].url).toBe('/api/games?q=a+b%26c&owner-id=me');
     });
 
+    it('checks a game name with the session and URL encoding', async () => {
+        const { fetch, calls } = fakeFetch([{ body: { available: false } }]);
+        expect(await createApiClient({ fetch, getToken: () => 'abc' }).checkGameName('A & B')).toEqual({ available: false });
+        expect(calls[0].url).toBe('/api/games/name-availability?name=A+%26+B');
+        expect(calls[0].options.headers.Authorization).toBe('Bearer abc');
+    });
+
     it('sends a JSON body with its content type', async () => {
         const { fetch, calls } = fakeFetch([{ status: 201, body: { id: 1 } }]);
         const game = await createApiClient({ fetch }).createGame({ name: 'Snake' });

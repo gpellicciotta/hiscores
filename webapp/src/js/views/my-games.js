@@ -1,46 +1,38 @@
 /* My games (`#/my-games`): the games the signed-in user owns. */
 
 import { emptyState, h } from '../../vendor/design/js/dom-builders.js';
-import { createIcon } from '../../vendor/design/js/icon.js';
-import { loadFailure, loading, show, signInNotice, viewHeader } from './common.js';
+import { createAddBar, matchesGame } from './add-bar.js';
+import { loadFailure, loading, signInNotice, viewHeader } from './common.js';
 
-/** The width from which the shell shows the wide layout; the New game button is a header action there and a floating button below. */
-const WIDE = '(min-width: 64rem)';
-
-/**
- * Show the games of the signed-in user.
- * @param {{root: HTMLElement, api: Record<string, Function>, app: {user: () => object | null}}} context the view context
- * @returns {(() => void) | undefined} drops the answers that are still pending when the view is left
- */
+/** Show and filter the games owned by the signed-in user. */
 export function showMyGames(context) {
     const { root, api, app, win } = context;
-    const doc = root.ownerDocument;
     if (!app.user()) {
         root.replaceChildren(signInNotice(context, 'Sign in to see your games', 'Sign in to see the games you own and their leaderboards.'));
         return undefined;
     }
-    let live = true;
-    const wide = win.matchMedia(WIDE);
-    const create = h('div', { class: 'form__actions' }, h('a', { class: 'button', href: '#/games/new' }, 'New game'));
-    const fab = h('a', { class: 'fab', href: '#/games/new', 'aria-label': 'New game' }, createIcon(doc, 'plus'));
-    const placeNewGame = () => {
-        create.hidden = !wide.matches;
-        fab.hidden = wide.matches;
-    };
-    wide.addEventListener('change', placeNewGame);
-    placeNewGame();
-    const overlays = doc.querySelector('.app__overlays');
+    let sequence = 0;
+    let query = '';
+    const bar = createAddBar({ root, api, win, viewer: false, onSearch: text => {
+        query = text;
+        load();
+    } });
 
-    /** Load the games and show them. */
     async function load() {
+        const current = ++sequence;
+        const searched = query;
         root.replaceChildren(viewHeader('My games'), loading('Loading your games…'));
         try {
-            const games = await api.listGames({ 'owner-id': 'me' });
-            if (!live) {
+            const games = (await api.listGames({ 'owner-id': 'me', q: searched })).filter(game => matchesGame(game, searched));
+            if (current !== sequence) {
                 return;
             }
+            const count = `${games.length} ${games.length === 1 ? 'game' : 'games'}${searched ? (games.length === 1 ? ' matches' : ' match') : ''}`;
+            bar.setCount(count);
             if (games.length === 0) {
-                root.replaceChildren(viewHeader('My games'), emptyState('Games you create get a leaderboard and sharing links.', h('a', { class: 'button', href: '#/games/new' }, 'Create a game'), { icon: 'lists', title: 'You have no games yet' }));
+                root.replaceChildren(viewHeader('My games', count), searched
+                    ? emptyState(`No game name contains “${searched}”. Try a shorter search.`, null, { icon: 'search', title: 'No games match' })
+                    : emptyState('Games you create get a leaderboard and sharing links.', null, { icon: 'lists', title: 'You have no games yet' }));
                 return;
             }
             const rows = games.map(game => h('li', { class: 'row', 'data-game-id': game.id },
@@ -50,23 +42,17 @@ export function showMyGames(context) {
                 h('span', { class: 'row__actions' },
                     h('a', { class: 'button button--secondary button--small', href: `#/games/${encodeURIComponent(game.id)}/edit` }, 'Edit'),
                     h('a', { class: 'button button--secondary button--small', href: `#/games/${encodeURIComponent(game.id)}/tokens` }, 'Tokens'))));
-            show(root, viewHeader('My games', `${games.length} ${games.length === 1 ? 'game' : 'games'}`),
-                create,
-                h('ul', { class: 'list row__list', role: 'list', 'aria-label': 'My games' }, rows));
-            overlays?.append(fab);
-            placeNewGame();
+            root.replaceChildren(viewHeader('My games', count), h('ul', { class: 'list row__list', role: 'list', 'aria-label': 'My games' }, rows));
         }
         catch (error) {
-            if (live) {
+            if (current === sequence) {
                 root.replaceChildren(viewHeader('My games'), loadFailure('Your games', error, load));
             }
         }
     }
-
     load();
     return () => {
-        live = false;
-        wide.removeEventListener('change', placeNewGame);
-        fab.remove();
+        ++sequence;
+        bar.destroy();
     };
 }

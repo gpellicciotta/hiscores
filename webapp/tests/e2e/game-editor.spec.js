@@ -272,43 +272,36 @@ test.describe('edit game', () => {
 test.describe('my games buttons', () => {
     const GAMES = [SNAKE, { ...SNAKE, id: 5, name: 'Pong', description: null, 'score-count': 100 }];
 
-    test('shows a New game header action and an Edit link per game on a wide screen', async ({ page }) => {
+    test('shows the bottom add bar and an Edit link per game on a wide screen', async ({ page }) => {
         await signInAs(page);
         await mockApi(page, { 'GET /api/games': GAMES });
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto('/#/my-games');
-        await expect(page.getByRole('link', { name: 'New game' })).toHaveCount(1);
-        await expect(page.getByRole('link', { name: 'New game' })).toHaveAttribute('href', '#/games/new');
-        await expect(page.getByRole('link', { name: 'New game' })).not.toHaveClass(/fab/u);
+        await expect(page.getByRole('link', { name: 'New game' })).toHaveCount(0);
+        await expect(page.getByRole('searchbox', { name: 'Search or add a game' })).toBeVisible();
         const edits = page.getByRole('link', { name: 'Edit', exact: true });
         await expect(edits).toHaveCount(2);
         await expect(edits.first()).toHaveAttribute('href', '#/games/2/edit');
         await expect(edits.last()).toHaveAttribute('href', '#/games/5/edit');
     });
 
-    test('shows a round floating New game button at the bottom right on a phone', async ({ page }) => {
+    test('shows the add bar instead of a floating button on a phone', async ({ page }) => {
         await signInAs(page);
         await mockApi(page, { 'GET /api/games': GAMES });
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto('/#/my-games');
-        const fab = page.getByRole('link', { name: 'New game' });
-        await expect(fab).toHaveCount(1);
-        await expect(fab).toHaveClass(/fab/u);
-        await expect(fab).toHaveAttribute('href', '#/games/new');
-        const box = await fab.boundingBox();
-        expect(box.x + box.width).toBeGreaterThan(390 - 40);
+        await expect(page.locator('.fab')).toHaveCount(0);
+        const bar = page.locator('.app__action-bar');
+        await expect(bar.getByRole('searchbox', { name: 'Search or add a game' })).toBeVisible();
+        const box = await bar.boundingBox();
         expect(box.y + box.height).toBeGreaterThan(844 / 2);
-        expect(Math.abs(box.width - box.height)).toBeLessThan(1);
-        expect(await fab.evaluate(element => getComputedStyle(element).borderRadius)).not.toBe('0px');
-        await fab.click();
-        await expect(page.getByRole('heading', { name: 'New game', level: 1 })).toBeVisible();
-        await expect(page.getByRole('link', { name: 'New game' })).toHaveCount(0);
     });
 
-    test('offers Create a game in the empty state', async ({ page }) => {
+    test('offers the add bar in the empty state', async ({ page }) => {
         await signInAs(page);
         await mockApi(page, { 'GET /api/games': [] });
         await page.goto('/#/my-games');
-        await expect(page.getByRole('link', { name: 'Create a game' })).toHaveAttribute('href', '#/games/new');
+        await expect(page.getByRole('searchbox', { name: 'Search or add a game' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
     });
 });

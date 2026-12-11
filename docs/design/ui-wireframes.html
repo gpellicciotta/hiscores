@@ -392,8 +392,9 @@ function searchAddBar({ query = '', countText = '', canAdd = true, addDisabled =
   const id = nextId();
   const label = canAdd ? 'Search or add a game' : 'Search games';
   const add = canAdd ? `<button class="button" type="submit"${addDisabled ? ' disabled' : ''}>${icon('plus')}<span class="add-bar__label">Add</span></button>` : '';
-  const info = countText || showReset
-    ? `<div class="info-line"><p class="info-line__text">${esc(countText)}</p>${showReset ? button('Reset', 'button--quiet info-line__reset') : ''}</div>`
+  const feedback = canAdd && !query ? 'Enter a game name.' : countText;
+  const info = feedback || showReset
+    ? `<div class="info-line"><p class="info-line__text">${esc(feedback)}</p>${showReset ? button('Reset', 'button--quiet info-line__reset') : ''}</div>`
     : '';
   return `<div class="app__action-bar"><div class="add-block"><form class="add-bar" role="search" aria-label="${esc(label)}">`
     + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">${esc(label)}</label>`

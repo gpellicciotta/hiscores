@@ -25,13 +25,14 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
 
 - Games (`R2`, `R3`):
 
-  | Method   | Path                     | State   | Does                                                      |
-  | :------- | :----------------------- | :------ | :-------------------------------------------------------- |
-  | `GET`    | `/api/games`             | planned | List games.                                               |
-  | `POST`   | `/api/games`             | planned | Create a game.                                            |
-  | `GET`    | `/api/games/{{game-id}}` | planned | Get one game.                                             |
-  | `PUT`    | `/api/games/{{game-id}}` | planned | Update a game, move it to the recycle bin, or restore it. |
-  | `DELETE` | `/api/games/{{game-id}}` | planned | Delete a game permanently.                                |
+  | Method   | Path                           | State   | Does                                                      |
+  | :------- | :----------------------------- | :------ | :-------------------------------------------------------- |
+  | `GET`    | `/api/games`                   | planned | List games.                                               |
+  | `POST`   | `/api/games`                   | planned | Create a game.                                            |
+  | `GET`    | `/api/games/name-availability` | served  | Check whether a game name is available.                   |
+  | `GET`    | `/api/games/{{game-id}}`       | planned | Get one game.                                             |
+  | `PUT`    | `/api/games/{{game-id}}`       | planned | Update a game, move it to the recycle bin, or restore it. |
+  | `DELETE` | `/api/games/{{game-id}}`       | planned | Delete a game permanently.                                |
 
 - Add-score tokens (`R4`):
 
@@ -384,6 +385,27 @@ Lists games ordered by `name`; public.
     "revision": 4
   }
 ]
+```
+
+#### Check Game Name Availability
+```http
+GET /api/games/name-availability?name={{game-name}}
+Authorization: Bearer {{token}}
+```
+Checks whether a name is available; requires a Registered caller.
+- `name` is required and follows the same validation and exact comparison as game creation.
+- Deleted games reserve their names until permanent deletion.
+- A later creation can still conflict if another request takes the name.
+
+**Errors**
+- `400 invalid-parameter` (the name is missing, blank, or longer than 100 characters)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "available": false
+}
 ```
 
 #### Create a Game
