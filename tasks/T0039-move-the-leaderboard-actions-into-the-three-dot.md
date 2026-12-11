@@ -33,7 +33,7 @@ Size estimate: 5 files, 200 lines
 - [x] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
 - [x] **[Implement]** Author failing tests for the new behavior.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Build the menu and the delete action.
+- [x] **[Implement]** Build the menu and the delete action.
 - [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
 - [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
