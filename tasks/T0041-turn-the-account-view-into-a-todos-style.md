@@ -50,3 +50,6 @@ Size estimate: 9 files, 300 lines
 - [2026-12-11] **[Read]**
   Reviewed the approved screen decisions and Todos Settings and Help sources.
 
+- [2026-12-11] **[Verify]**
+  Unit cases cover changed and unchanged time zones and visitor cards; browser scenarios cover visitor Settings and Help Escape navigation.
+
