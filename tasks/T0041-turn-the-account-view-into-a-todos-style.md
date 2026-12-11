@@ -5,9 +5,9 @@ session: codex-20261211-c8b271
 needs: []
 branch: task/T0041-turn-the-account-view-into-a-todos-style
 worktree: .plan/work/T0041-turn-the-account-view-into-a-todos-style
-status: active
+status: completed
 started_at: "2026-12-11T17:03:53Z"
-ended_at: —
+ended_at: "2026-12-11T17:30:33Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-11T17:26:21Z"
 review_session: codex-20261211-a54901
 work_duration: 1599.2
 reviewed_by: "@codex"
+completion-commit: 6bad489cad6b27a8d74508226096171f8e9c369b
 ---
 # T0041: Turn the Account view into a Todos-style Settings view and align the Help view
 
@@ -101,4 +102,7 @@ Size estimate: 9 files, 300 lines
 - [2026-12-11] **[Review]**
   Round 2 approved by @codex: The Account card is last for signed-in users.
   - Findings: [review-findings-2.md](T0041-turn-the-account-view-into-a-todos-style/review-findings-2.md).
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
