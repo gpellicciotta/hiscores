@@ -1,0 +1,47 @@
+---
+id: T0041
+owner: ~
+needs: [T0040]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0041: Turn the Account view into a Todos-style Settings view and align the Help view
+
+## Goals
+Rename Account to Settings at `#/settings`, keeping `#/account` as an alias, with the close button, Escape, and the account card last.
+Visitors get Appearance and a sign-in card.
+Keep Save profile disabled until changed, and fill Delete account.
+Give Help the close button, shared release-notes rendering, and current help texts.
+Follow the approved wireframes.
+Completion check: `python scripts/devops.py check`
+Size estimate: 9 files, 300 lines
+
+### Declared Files
+- webapp/src/js/views/account.js
+- webapp/src/js/views/help.js
+- webapp/src/js/main.js
+- webapp/src/js/shell.js
+- webapp/src/css/app.css
+- webapp/src/service-worker.js
+- webapp/tests/e2e/account.spec.js
+- webapp/tests/e2e/help.spec.js
+- CHANGELOG.md
+
+## Task Execution Steps
+- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [ ] **[Implement]** Author failing tests for the new behavior.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Rework the two views.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
