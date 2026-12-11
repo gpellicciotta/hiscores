@@ -54,3 +54,6 @@ Size estimate: 10 files, 220 lines
   - Captures: T0040-apply-the-review-decisions-to-the-add-score/.
   - HTTP 200; no console, page, or network errors; no horizontal overflow.
 
+- [2026-12-11] **[Implement]**
+  Added an undeclared unit test for score readiness; the reviewed wireframes already document these layouts.
+
