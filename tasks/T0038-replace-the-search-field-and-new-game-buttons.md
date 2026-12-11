@@ -14,7 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 4, duration_s: 2170.2, input: 248421, output: 59046, cache_read: 47649280, cache_write: 0}
   review: {turns: 2, duration_s: 279.1, input: 66798, output: 3749, cache_read: 963712, cache_write: 0}
-work_duration: 2152.0
+work_duration: 3244.3
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-11T16:28:40Z"
