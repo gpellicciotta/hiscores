@@ -57,3 +57,6 @@ Size estimate: 10 files, 400 lines
   - Undeclared: help.spec.js and views.spec.js gained a games mock and visitor navigation.
   - New: view-actions.js, img/icons.svg, view-actions.test.js.
 
+- [2026-12-11] **[Decided]**
+  Closing returns to the last primary route; Sharing tokens close to their leaderboard. The close button sits in the top bar, not the view header; T0043 settles its final position.
+
