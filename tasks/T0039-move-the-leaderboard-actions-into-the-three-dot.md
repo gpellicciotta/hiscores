@@ -1,6 +1,7 @@
 ---
 id: T0039
 owner: "@codex"
+session: codex-20261211-bfce71
 needs: []
 branch: task/T0039-move-the-leaderboard-actions-into-the-three-dot
 worktree: .plan/work/T0039-move-the-leaderboard-actions-into-the-three-dot
