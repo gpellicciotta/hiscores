@@ -1,0 +1,132 @@
+## Walkthrough & Validation
+
+### Key Changes
+- `shell.js`: nav toggle cycle (open, rail, hidden) with the state stored in `hiscores.nav-state`.
+- `shell.js`: side bar resize stored in `hiscores.sidebar-width`, and owned games under My games.
+- `shell.js`: top bar close button with Escape, a visitor menu with Settings and Help, and Games for visitors.
+- `view-actions.js`: the three-dot view menu slot; `img/icons.svg` holds the local `more-vertical` glyph.
+- `main.js`: a `/settings` alias of the Account view, owned games refresh per route, and `viewActions` in the view context.
+
+### Red Phase: Failing Tests Before Implementation
+Command: `npx vitest run tests/unit/shell.test.js tests/unit/view-actions.test.js` (exit code 1)
+
+```text
+     × gives a signed-out visitor Settings and Help 21ms
+     × gives a signed-out visitor Games only 4ms
+     × cycles open, rail, and hidden in that order 2ms
+     × starts open when nothing is stored, the stored value is unknown, or storage is blocked 1ms
+     × remembers every state of the cycle under the app prefix 1ms
+     × ignores unknown states and blocked storage when writing 1ms
+     × limits the width to 12 to 24 rem with a 16 rem default 9ms
+     × clamps to the limits and leaves 24 rem for the main column 1ms
+     × reads the stored width, falling back to the default for missing, invalid, or blocked storage 1ms
+     × lists the owned games in server order with a leaderboard link and an upper-case monogram 1ms
+     × returns nothing for a missing or empty list 2ms
+     × gives utility views a named close button back to the last primary route 2ms
+     × closes the sharing tokens of a game to its leaderboard 1ms
+     × falls back to the dashboard without a primary route 1ms
+     × gives primary views no close button 1ms
+ FAIL  tests/unit/view-actions.test.js [ tests/unit/view-actions.test.js ]
+ Test Files  2 failed (2)
+      Tests  15 failed | 8 passed (23)
+```
+
+Command: `npx playwright test tests/e2e/shell.spec.js --project=desktop-light --project=mobile-light --reporter=line` (exit code 1)
+
+```text
+  1) [desktop-light] › tests\e2e\shell.spec.js:271:5 › side bar › cycles open, rail, and hidden on wide screens and remembers the state after a reload
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2) [desktop-light] › tests\e2e\shell.spec.js:311:5 › side bar › lists the owned games under My games and marks the shown game current
+    Error: expect(locator).toHaveText(expected) failed
+  3) [desktop-light] › tests\e2e\shell.spec.js:84:5 › user menu and notification bell › gives a signed-out visitor Sign in and a visitor menu with Settings and Help, with no bell
+  4) [desktop-light] › tests\e2e\shell.spec.js:357:5 › view close button and view menu slot › closes a utility view from the top bar or with Escape, back to the last primary view
+    Error: expect(locator).toBeVisible() failed
+  5) [desktop-light] › tests\e2e\shell.spec.js:400:5 › view close button and view menu slot › fills the view menu slot before the account button and empties it when the view leaves
+  6) [desktop-light] › tests\e2e\shell.spec.js:330:5 › side bar › resizes the open side bar with the keyboard and keeps the width after a reload
+  7) [mobile-light] › tests\e2e\shell.spec.js:311:5 › side bar › lists the owned games under My games and marks the shown game current
+    Error: expect(locator).toHaveText(expected) failed
+  8) [mobile-light] › tests\e2e\shell.spec.js:357:5 › view close button and view menu slot › closes a utility view from the top bar or with Escape, back to the last primary view
+    Error: expect(locator).toBeVisible() failed
+```
+
+### Regression: Stray "null" Text in the Side Bar
+The screenshots showed a `null` text node under the side bar lists.
+The new assertion failed before the fix.
+Command: `npx playwright test tests/e2e/shell.spec.js -g "owned games" --project=desktop-light --reporter=line` (exit code 1)
+
+```text
+    - Expected  - 0
+    + Received  + 1
+    +   "#text",
+  1 failed
+```
+
+After the fix, command: `npx playwright test tests/e2e/shell.spec.js --reporter=line` (exit code 0)
+
+```text
+Running 56 tests using 2 workers
+
+  56 passed (35.0s)
+```
+
+### Green Phase: Completion Check
+Command: `python scripts/devops.py check` (exit code 0)
+
+```text
+Command: C:\Dev-Projects\hiscores\.plan\work\T0037-add-the-todos-side-bar-three-dot-view\.venv\Scripts\lint-markdown.EXE check --offline
+All 12 markdown files passed linting.
+[... 38 lines omitted ...]
+integrity: PASS
+conformance: PASS
+[... 4 lines omitted ...]
+integrity: PASS
+conformance: PASS
+[... 3 lines omitted ...]
+> hiscores-webapp@0.2.1-pre test
+> vitest run
+ Test Files  14 passed (14)
+      Tests  204 passed (204)
+[... 8 lines omitted ...]
+> hiscores-admin@0.2.1-pre test
+> vitest run
+ Test Files  5 passed (5)
+      Tests  38 passed (38)
+[... 20 lines omitted ...]
+Running 572 tests using 2 workers
+[... 571 lines omitted ...]
+  ✓  572 [mobile-dark] › tests\e2e\views.spec.js:339:5 › navigation › reaches My games and My scores from the navigation (620ms)
+  572 passed (2.8m)
+Command: "C:\Program Files\nodejs\npm.CMD" run test:slow
+Running 64 tests using 2 workers
+[... 64 lines omitted ...]
+  64 passed (19.9s)
+Command: C:\Dev-Projects\hiscores\.plan\work\T0037-add-the-todos-side-bar-three-dot-view\gradlew.bat --console=plain build
+[... 30 lines omitted ...]
+> Task :server:build
+BUILD SUCCESSFUL in 6s
+18 actionable tasks: 2 executed, 16 up-to-date
+```
+
+### Visual Verification
+- A temporary Playwright config served HEAD's `webapp/src` for "before" and the worktree for "after" on localhost.
+- The webServer answered HTTP 200 before each run; Playwright started and stopped the static server itself.
+- Each capture test failed on console errors, page errors, failed requests, and HTTP 400 or higher; all 24 runs passed.
+- The before and after runs each reported `12 passed`.
+- No error is exempted: owned games, notifications, status, and changelog were all mocked with 200 answers.
+
+| Screen                      | Before                                                                   | After                                                                  |
+| :-------------------------- | :----------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| Dashboard, desktop light    | [png](screenshots/before-dashboard-desktop-light.png)                    | [png](screenshots/after-dashboard-desktop-light.png)                   |
+| Dashboard, desktop dark     | [png](screenshots/before-dashboard-desktop-dark.png)                     | [png](screenshots/after-dashboard-desktop-dark.png)                    |
+| Dashboard, phone light      | [png](screenshots/before-dashboard-mobile-light.png)                     | [png](screenshots/after-dashboard-mobile-light.png)                    |
+| Dashboard, phone dark       | [png](screenshots/before-dashboard-mobile-dark.png)                      | [png](screenshots/after-dashboard-mobile-dark.png)                     |
+| Rail, desktop light / dark  | none (new state)                                                         | [light](screenshots/after-dashboard-rail-desktop-light.png), [dark](screenshots/after-dashboard-rail-desktop-dark.png)       |
+| Hidden, desktop light / dark | none (new state)                                                        | [light](screenshots/after-dashboard-hidden-desktop-light.png), [dark](screenshots/after-dashboard-hidden-desktop-dark.png)   |
+| Visitor menu, desktop light | [png](screenshots/before-visitor-desktop-light.png)                      | [png](screenshots/after-visitor-desktop-light.png)                     |
+| Visitor menu, desktop dark  | [png](screenshots/before-visitor-desktop-dark.png)                       | [png](screenshots/after-visitor-desktop-dark.png)                      |
+| Visitor menu, phone light   | [png](screenshots/before-visitor-mobile-light.png)                       | [png](screenshots/after-visitor-mobile-light.png)                      |
+| Visitor menu, phone dark    | [png](screenshots/before-visitor-mobile-dark.png)                        | [png](screenshots/after-visitor-mobile-dark.png)                       |
+| Help close, desktop light   | [png](screenshots/before-help-desktop-light.png)                         | [png](screenshots/after-help-desktop-light.png)                        |
+| Help close, desktop dark    | [png](screenshots/before-help-desktop-dark.png)                          | [png](screenshots/after-help-desktop-dark.png)                         |
+| Help close, phone light     | [png](screenshots/before-help-mobile-light.png)                          | [png](screenshots/after-help-mobile-light.png)                         |
+| Help close, phone dark      | [png](screenshots/before-help-mobile-dark.png)                           | [png](screenshots/after-help-mobile-dark.png)                          |
