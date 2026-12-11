@@ -86,3 +86,6 @@ Size estimate: 9 files, 300 lines
   Round 1 rejected by @codex: The project check passed, but signed-in Settings does not meet the approved card order.
   - Findings: [review-findings-1.md](T0041-turn-the-account-view-into-a-todos-style/review-findings-1.md).
 
+- [2026-12-11] **[Implement]**
+  Moved Danger zone before Account and aligned the Settings wireframe; added a browser regression assertion.
+
