@@ -14,11 +14,12 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1082.9, input: 133818, output: 17993, cache_read: 12870656, cache_write: 0}
   review: {turns: 1, duration_s: 230.5, input: 38289, output: 1934, cache_read: 868992, cache_write: 0}
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-11T17:26:21Z"
-review_session: codex-20261211-dd876e
+review_session: codex-20261211-a54901
 work_duration: 991.1
+reviewed_by: "@codex"
 ---
 # T0041: Turn the Account view into a Todos-style Settings view and align the Help view
 
@@ -49,7 +50,7 @@ Size estimate: 9 files, 300 lines
 - [x] **[Implement]** Rework the two views.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
 - [x] **[Doc]**       Update CHANGELOG.md and the affected documents.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-09] **[Doc]**
@@ -96,4 +97,8 @@ Size estimate: 9 files, 300 lines
 
 - [2026-12-11] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-11] **[Review]**
+  Round 2 approved by @codex: The Account card is last for signed-in users.
+  - Findings: [review-findings-2.md](T0041-turn-the-account-view-into-a-todos-style/review-findings-2.md).
 
