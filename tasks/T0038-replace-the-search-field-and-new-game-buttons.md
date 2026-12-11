@@ -62,3 +62,6 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Visual]**
   Representative captures: [before phone](T0038-replace-the-search-field-and-new-game-buttons/before-my-games-mobile-dark.png), [after phone](T0038-replace-the-search-field-and-new-game-buttons/after-games-mobile-light.png), and [after desktop](T0038-replace-the-search-field-and-new-game-buttons/after-my-games-desktop-dark.png).
 
+- [2026-12-11] **[Verify]**
+  Ran python scripts/devops.py check; Playwright PID 5416 and web server PID 36240. Full output is retained with validation evidence.
+
