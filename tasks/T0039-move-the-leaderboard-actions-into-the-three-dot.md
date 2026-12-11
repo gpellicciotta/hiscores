@@ -1,0 +1,42 @@
+---
+id: T0039
+owner: ~
+needs: ['T0038']
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0039: Move the leaderboard actions into the three-dot menu and add per-score delete with Undo
+
+## Goals
+Put Edit game, Sharing tokens, Add score, and Show top N in the three-dot menu, each only for those allowed.
+Keep years in dates.
+Show a delete button per score to administrators and on your own score; deleting offers Undo in a toast.
+Follow the approved wireframes.
+Completion check: `python scripts/devops.py check`
+Size estimate: 5 files, 200 lines
+
+### Declared Files
+- webapp/src/js/views/leaderboard.js
+- webapp/src/js/api.js
+- webapp/src/css/app.css
+- webapp/tests/e2e/views.spec.js
+- CHANGELOG.md
+
+## Task Execution Steps
+- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [ ] **[Implement]** Author failing tests for the new behavior.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Build the menu and the delete action.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
