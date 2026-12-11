@@ -13,9 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 582.3, input: 99810, output: 14585, cache_read: 7671168, cache_write: 0}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-11T16:59:36Z"
+reviewed_by: "@codex"
+review_session: codex-20261211-2638a0
 ---
 # T0040: Apply the review decisions to the add-score, game editor, and sharing token views
 
@@ -45,7 +47,7 @@ Size estimate: 10 files, 220 lines
 - [x] **[Implement]** Apply the changes of R05 to R14.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
 - [x] **[Doc]**       Update CHANGELOG.md and the affected documents.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-09] **[Doc]**
@@ -76,4 +78,8 @@ Size estimate: 10 files, 220 lines
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-11] **[Review]**
+  Round 1 approved by @codex: [Decided]** Approved.
+  - Findings: [review-findings-1.md](T0040-apply-the-review-decisions-to-the-add-score/review-findings-1.md).
 
