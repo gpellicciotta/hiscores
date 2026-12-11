@@ -1,11 +1,11 @@
 ---
 id: T0041
-owner: ~
-needs: [T0040]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0041-turn-the-account-view-into-a-todos-style
+worktree: .plan/work/T0041-turn-the-account-view-into-a-todos-style
+status: active
+started_at: "2026-12-11T17:03:53Z"
 ended_at: —
 review: agent
 preview: none
