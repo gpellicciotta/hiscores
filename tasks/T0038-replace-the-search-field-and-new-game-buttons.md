@@ -68,3 +68,11 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Decided]**
   Added registered-user name availability lookup because deleted games reserve names but do not appear in public listings; creation still handles conflicts.
 
+- [2026-12-11] **[Size]**
+  Additional files support availability, design documentation, and obsolete test updates.
+  - server/src/main/java/com/pellicciotta/hiscores/server/GameRepository.java.
+  - server/src/main/java/com/pellicciotta/hiscores/server/GameRoutes.java.
+  - server/src/test/java/com/pellicciotta/hiscores/server/GameRoutesTest.java.
+  - server/src/test/java/com/pellicciotta/hiscores/server/GameRepositoryIntegrationTest.java.
+  - server/src/test/java/com/pellicciotta/hiscores/server/ServerEndToEndTest.java.
+
