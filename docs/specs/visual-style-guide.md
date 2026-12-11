@@ -22,33 +22,58 @@ Defined in [tokens.css](../../webapp/src/css/tokens.css):
 ---
 
 ## Local Components
-Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](../../webapp/src/demo/visual-style-gallery.html):
+Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](../../webapp/src/demo/visual-style-gallery.html) or [ui-wireframes.html](../design/ui-wireframes.html):
 - `side-panel__header`: the side panel title and its close button on one row.
   Use it at the top of every side panel; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#side-panel-header).
+
 - `app-footer`: muted footer text in the action bar of pages with breadcrumb navigation.
   Use it only for the footer; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#app-footer).
-- `row-meta`: a muted, one-line secondary text under the main text of a list row, such as a game description.
+
+- `row-meta`: muted, one-line secondary text under the main text of a list row.
   Use it inside `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#row-meta).
-- `token-link`: a block of monospace text that wraps at any character, for a long sharing link in a list row.
-  `token-meta` lets a `row-meta` line wrap instead of truncating; use both in `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#token-link).
-- `bin-main`: the content of a Recycle bin row: a type chip (`bin-main__type`) beside the name (`bin-main__name`) and the dates (`bin-main__meta`), which start at the same position.
-  Use it with `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#bin-main).
-- `inbox`: the Inbox list as cards of its own, each with a border and a `--space-4` gap between cards, followed by a `danger-zone` with a `--space-5` gap.
-  Defined in app.css over the design system `inbox` pattern; use it only for the Inbox view.
-- `account-cards`: the cards of the Account view in one column with a `--space-5` gap.
-  Use it only for the Account view; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
-- `danger-zone`: a card with a danger border that holds an explanation and right-aligned destructive actions in `danger-zone__actions`.
-  Use it as the last card of a view; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
+
+- `token-link` and `token-meta`: a monospace sharing link wrapping at any character, and a wrapping dates line.
+  Use both in `row__main`; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#token-link).
+
+- `add-block`, `add-bar`, and `info-line`: bottom search-and-add bar in `.app__action-bar` on Dashboard and My games.
+  Replaces the floating button; visitors see search only; see [ui-wireframes.html](../design/ui-wireframes.html#dashboard).
+
+- `app__view-actions`: top-bar three-dot actions menu before the account button on Leaderboard and Recycle bin.
+  Uses a local `more-vertical` glyph so `support.webapp` stays unchanged; see [ui-wireframes.html](../design/ui-wireframes.html#leaderboard).
+
+- `nav-item--sub`, `nav-item__mark`, and `panel-resize--sidebar`: owned games under My games, icon-rail monograms, and sidebar resize handle.
+  Follows the Todos sidebar pattern; see [ui-wireframes.html](../design/ui-wireframes.html#dashboard).
+
+- `view-header--closable`: top-right close button paired with Escape on Settings, Recycle bin, Help, Inbox, and Sharing tokens.
+  See [ui-wireframes.html](../design/ui-wireframes.html#settings).
+
+- `score-form` and `token-form`: single-line wide layouts from `64rem` for Add score and Sharing tokens.
+  See [ui-wireframes.html](../design/ui-wireframes.html#add-score-token) and [ui-wireframes.html](../design/ui-wireframes.html#token-manager).
+
+- `bin`, `bin__find`, `bin__toolbar`, `bin__bulk`, and `bin-row`: Todos Recycle bin with find field, type filter, checkboxes, and bulk actions.
+  Replaces `bin-main` and drops the Danger zone; see [ui-wireframes.html](../design/ui-wireframes.html#recycle-bin).
+
+- `inbox-view` and `inbox-view__toolbar`: Todos Inbox with sticky selection toolbar, wide-screen cards, and Open-only rows.
+  Drops the Danger zone; discarding all asks nothing; see [ui-wireframes.html](../design/ui-wireframes.html#inbox).
+
+- `account-cards`: stacked cards of the Settings view with a `--space-5` gap and Appearance first.
+  Use it only for Settings; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
+
+- `danger-zone`: a danger-bordered card holding an explanation and right-aligned filled `button--danger` actions in `danger-zone__actions`.
+  Kept only on Edit game, Sharing tokens, and Settings; dropped from Recycle bin and Inbox; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
 
 ---
 
 ## Deviations
-- None: the app overrides no shared token.
-- The Account view follows the Account views of Auth and todos.webapp, with these differences:
-  - Sign out sits only in the Session card, not in the user menu.
-  - The time zone is a select of the zones the browser knows, and name and email are read-only because Auth manages them.
-  - The Danger zone marks the account for deletion with an inline confirmation and shows the recovery notice with Undo deletion; it is a bordered card like the others and not a ruled section.
-  - The view needs a session, so a visitor sees a sign-in notice and the theme has no separate view.
+- None on shared tokens: the app overrides no shared token.
+- Wide shell action bar: from `64rem`, `.app__action-bar` spans only the main column so the search-and-add bar stays beside the sidebar.
+- Three-dot glyph: `more-vertical` is added locally so `support.webapp` stays unchanged.
+- The Settings view (`#/settings`, renamed from Account) follows Todos and Auth with these differences:
+  - Appearance sits first and Account sits last, closed with a close button or Escape.
+  - Visitors can open Settings and Help, and see Games in the sidebar.
+  - Sign out sits only in the Account card, not in the user menu.
+  - Time zone is a browser-known select; Name and Email are read-only; Save profile stays disabled until changed.
+  - Danger zone uses a filled `Delete account` button, inline confirmation, and a 30-day recovery notice with Undo deletion.
 
 ---
 
