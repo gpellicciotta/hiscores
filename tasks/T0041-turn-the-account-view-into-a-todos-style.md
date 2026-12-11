@@ -14,10 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1082.9, input: 133818, output: 17993, cache_read: 12870656, cache_write: 0}
   review: {turns: 1, duration_s: 230.5, input: 38289, output: 1934, cache_read: 868992, cache_write: 0}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-11T17:16:28Z"
-reviewed_by: "@codex"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-11T17:26:21Z"
 review_session: codex-20261211-dd876e
 work_duration: 991.1
 ---
@@ -94,4 +93,7 @@ Size estimate: 9 files, 300 lines
 
 - [2026-12-11] **[Verify]**
   The order regression failed before the fix; all 40 affected browser tests and the full project check passed afterward.
+
+- [2026-12-11] **[Review]**
+  Round 2 requested (mode: agent).
 
