@@ -1,11 +1,11 @@
 ---
 id: T0040
-owner: ~
-needs: [T0039]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0040-apply-the-review-decisions-to-the-add-score
+worktree: .plan/work/T0040-apply-the-review-decisions-to-the-add-score
+status: active
+started_at: "2026-12-11T16:49:45Z"
 ended_at: —
 review: agent
 preview: none
