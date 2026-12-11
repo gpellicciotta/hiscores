@@ -51,3 +51,6 @@ Size estimate: 5 files, 200 lines
 - [2026-12-11] **[Verify]**
   Ran python scripts/devops.py check; its Playwright child used PID 25076. The command remains in progress.
 
+- [2026-12-11] **[Verify]**
+  The required check passed; database-backed repository integration tests were skipped. Evidence and screenshots are in validation-proof.md.
+
