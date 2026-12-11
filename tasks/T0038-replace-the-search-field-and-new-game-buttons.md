@@ -86,3 +86,6 @@ Size estimate: 8 files, 300 lines
   - docs/specs/visual-style-guide.md.
   - docs/specs/rest-api-spec.md.
 
+- [2026-12-11] **[Size]**
+  Size note: The availability route and bar must ship together; deleted names cannot be checked through existing public listings.
+
