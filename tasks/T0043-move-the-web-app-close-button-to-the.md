@@ -42,3 +42,7 @@ Size estimate: 2 files, 120 lines
 - [2026-12-11] **[Read]**
   Read Todos T0440, commit e7c98946, and the hiscores wireframes; fast-forwarded the worktree branch to main to include T0035.
 
+- [2026-12-11] **[Verify]**
+  Captured ten before screenshots at 390 and 1280 px; the close check failed as expected on all 60 utility states.
+  - Close sits in the view header, not the top bar.
+
