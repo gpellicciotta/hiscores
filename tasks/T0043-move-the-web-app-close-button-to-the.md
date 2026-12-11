@@ -51,3 +51,8 @@ Size estimate: 2 files, 120 lines
   - Added app__view-close and a brand-name truncation guard.
   - Replaced the style guide entry with app__view-close.
 
+- [2026-12-11] **[Verify]**
+  Checked 228 states at 360, 390, and 1280 px in light and dark with no failures; see validation-proof.md.
+  - Thirty after screenshots; no overflow or console errors.
+  - Markdown lint passed; full check left to the parent session.
+
