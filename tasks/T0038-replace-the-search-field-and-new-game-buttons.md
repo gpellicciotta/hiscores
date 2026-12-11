@@ -5,9 +5,9 @@ session: codex-20261211-de15a5
 needs: []
 branch: task/T0038-replace-the-search-field-and-new-game-buttons
 worktree: .plan/work/T0038-replace-the-search-field-and-new-game-buttons
-status: active
+status: completed
 started_at: "2026-12-11T15:35:32Z"
-ended_at: —
+ended_at: "2026-12-11T16:29:38Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 2
 review_requested_at: "2026-12-11T16:28:40Z"
 review_session: codex-20261211-3ebf6f
 reviewed_by: "@codex"
+completion-commit: d232bbccf6c2bc398411f972d7ec9c3987f1e805
 ---
 # T0038: Replace the search field and New game buttons with a Todos-style bottom search-and-add bar
 
@@ -140,4 +141,7 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Review]**
   Round 2 approved by @codex: [Decided]** Approved.
   - Findings: [review-findings-2.md](T0038-replace-the-search-field-and-new-game-buttons/review-findings-2.md).
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
