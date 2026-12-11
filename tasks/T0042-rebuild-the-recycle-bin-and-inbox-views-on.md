@@ -83,3 +83,9 @@ Size estimate: 8 files, 450 lines
 - [2026-12-11] **[Verify]**
   Size note: measured 10 counted files and 1529 lines, above the large line; the bin rewrite and test rewrites dominate, so human size approval is needed.
 
+- [2026-12-11] **[Verify]**
+  Completion check stopped at three pre-existing script test failures, also on main; its remaining steps passed separately.
+  - Web app: 233 unit, 636 browser tests passed.
+  - Admin: 38 unit, 64 browser tests; Gradle build passed.
+  - Follow-up T0441 tracks the script test failures.
+
