@@ -1,7 +1,7 @@
 ---
 id: T0037
 owner: "@gemini"
-session: claude-20261211-5b4d9b
+session: antigravity-20261211-841abd
 needs: []
 branch: task/T0037-add-the-todos-side-bar-three-dot-view
 worktree: .plan/work/T0037-add-the-todos-side-bar-three-dot-view
