@@ -46,3 +46,8 @@ Size estimate: 2 files, 120 lines
   Captured ten before screenshots at 390 and 1280 px; the close check failed as expected on all 60 utility states.
   - Close sits in the view header, not the top bar.
 
+- [2026-12-11] **[Implement]**
+  Moved the close button into the top bar before the account button and removed view-header--closable from the wireframes.
+  - Added app__view-close and a brand-name truncation guard.
+  - Replaced the style guide entry with app__view-close.
+
