@@ -1,6 +1,6 @@
 ---
 id: T0037
-owner: "@gemini"
+owner: "@codex"
 session: antigravity-20261211-841abd
 needs: []
 branch: task/T0037-add-the-todos-side-bar-three-dot-view
@@ -19,7 +19,7 @@ review_status: pending
 review_round: 2
 review_requested_at: "2026-12-11T15:16:52Z"
 review_session: antigravity-20261211-885958
-contributors: "@claude"
+contributors: "@claude, @gemini"
 ---
 # T0037: Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell
 

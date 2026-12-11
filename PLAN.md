@@ -4,7 +4,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 ## Next Milestone
 - [x] T0035 Redraw the web app wireframes with the Todos UI patterns and the review decisions of 2026-12-09.
 - [x] T0036 Let players delete and restore their own scores, and add batch recycle bin and inbox routes.
-- [~] T0037 [owner: @gemini] Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell.
+- [~] T0037 [owner: @codex] Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell.
 - [ ] T0038 [needs: T0037] Replace the search field and New game buttons with a Todos-style bottom search-and-add bar.
 - [ ] T0039 [needs: T0038] Move the leaderboard actions into the three-dot menu and add per-score delete with Undo.
 - [ ] T0040 [needs: T0039] Apply the review decisions to the add-score, game editor, and sharing token views.
