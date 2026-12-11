@@ -35,7 +35,7 @@ Size estimate: 10 files, 400 lines
 
 ## Task Execution Steps
 - [x] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
-- [ ] **[Implement]** Author failing tests for the new behavior.
+- [x] **[Implement]** Author failing tests for the new behavior.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Build the side bar, the view menu slot, the close button, and the visitor menu.
 - [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
