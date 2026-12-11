@@ -55,3 +55,7 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Verify]**
   Baseline browser test passed in four viewports; red unit suite fails because add-bar.js is not implemented. Work remains incomplete.
 
+- [2026-12-11] **[Visual]**
+  Inspected before and after screens and gallery at phone and desktop widths in light and dark themes; browser checks passed.
+  - [Screenshots and validation proof](T0038-replace-the-search-field-and-new-game-buttons/validation-proof.md).
+
