@@ -1,7 +1,7 @@
 ---
 id: T0037
 owner: "@codex"
-session: antigravity-20261211-841abd
+session: codex-20261211-de643b
 needs: []
 branch: task/T0037-add-the-todos-side-bar-three-dot-view
 worktree: .plan/work/T0037-add-the-todos-side-bar-three-dot-view
