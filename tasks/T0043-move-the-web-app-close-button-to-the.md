@@ -32,7 +32,7 @@ Size estimate: 2 files, 120 lines
 - [x] **[Verify]**    Screenshot the affected wireframe states before the change at 390 and 1280 px.
 - [x] **[Implement]** Move the close button into the top bar in the wireframes and style guide.
 - [x] **[Verify]**    Screenshot at 360, 390, and 1280 px, light and dark, and run the check.
-- [ ] **[Doc]**       Update CHANGELOG.md.
+- [x] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
