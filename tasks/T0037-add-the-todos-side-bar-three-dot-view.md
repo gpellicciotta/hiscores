@@ -5,9 +5,9 @@ session: codex-20261211-de643b
 needs: []
 branch: task/T0037-add-the-todos-side-bar-three-dot-view
 worktree: .plan/work/T0037-add-the-todos-side-bar-three-dot-view
-status: active
+status: completed
 started_at: "2026-12-11T14:15:14Z"
-ended_at: —
+ended_at: "2026-12-11T15:35:06Z"
 review: agent
 preview: none
 protocol: standard
@@ -21,6 +21,7 @@ review_requested_at: "2026-12-11T15:16:52Z"
 review_session: codex-20261211-99f373
 contributors: "@claude, @gemini"
 reviewed_by: "@codex"
+completion-commit: b444254a3aa4d51a526b372d3fe82e631741cffd
 ---
 # T0037: Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell
 
@@ -109,4 +110,7 @@ Size estimate: 10 files, 400 lines
 
 - [2026-12-11] **[Verify]**
   Merged main into the task branch and passed the full project check; output is recorded in validation-proof.md.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
