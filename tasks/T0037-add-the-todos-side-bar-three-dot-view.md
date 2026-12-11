@@ -1,6 +1,7 @@
 ---
 id: T0037
 owner: "@claude"
+session: claude-20261211-5b4d9b
 needs: []
 branch: task/T0037-add-the-todos-side-bar-three-dot-view
 worktree: .plan/work/T0037-add-the-todos-side-bar-three-dot-view
