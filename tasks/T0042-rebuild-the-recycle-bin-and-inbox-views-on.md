@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 357.8, input: 66161, output: 8959, cache_read: 3799040, cache_write: 0}
-work_duration: 389.0
+work_duration: 410.3
 ---
 # T0042: Rebuild the Recycle bin and Inbox views on the Todos pattern
 
