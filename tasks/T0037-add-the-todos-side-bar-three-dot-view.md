@@ -14,11 +14,10 @@ protocol: standard
 usage:
   worker: {turns: 5, duration_s: 3230.9, input: 235871, output: 49475, cache_read: 14640534, cache_write: 44349}
   review: {turns: 1, duration_s: 369.9, input: 289333, output: 25296, cache_read: 5878654}
-work_duration: 2831.7
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-11T14:51:39Z"
-reviewed_by: "@gemini"
+work_duration: 3718.0
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-11T15:16:52Z"
 review_session: antigravity-20261211-885958
 contributors: "@claude"
 ---
@@ -96,4 +95,7 @@ Size estimate: 10 files, 400 lines
   - Files touched: 10.
   - Lines touched: 1126.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 2 requested (mode: agent).
 
