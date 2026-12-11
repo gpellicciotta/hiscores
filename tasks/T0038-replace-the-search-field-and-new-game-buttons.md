@@ -15,10 +15,11 @@ usage:
   worker: {turns: 4, duration_s: 2170.2, input: 248421, output: 59046, cache_read: 47649280, cache_write: 0}
   review: {turns: 1, duration_s: 227.0, input: 40825, output: 2339, cache_read: 726656, cache_write: 0}
 work_duration: 2152.0
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-11T16:28:40Z"
-review_session: codex-20261211-0ba3e8
+review_session: codex-20261211-3ebf6f
+reviewed_by: "@codex"
 ---
 # T0038: Replace the search field and New game buttons with a Todos-style bottom search-and-add bar
 
@@ -48,7 +49,7 @@ Size estimate: 8 files, 300 lines
 - [x] **[Implement]** Build the bar and use it in both views.
 - [x] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
 - [x] **[Doc]**       Update CHANGELOG.md and the affected documents.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-09] **[Doc]**
@@ -135,4 +136,8 @@ Size estimate: 8 files, 300 lines
 
 - [2026-12-11] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-11] **[Review]**
+  Round 2 approved by @codex: [Decided]** Approved.
+  - Findings: [review-findings-2.md](T0038-replace-the-search-field-and-new-game-buttons/review-findings-2.md).
 
