@@ -89,3 +89,6 @@ Size estimate: 9 files, 300 lines
 - [2026-12-11] **[Implement]**
   Moved Danger zone before Account and aligned the Settings wireframe; added a browser regression assertion.
 
+- [2026-12-11] **[Visual]**
+  Compared signed-in [before](T0041-turn-the-account-view-into-a-todos-style/before-signed-in-mobile-dark.png) and [after](T0041-turn-the-account-view-into-a-todos-style/after-signed-in-mobile-dark.png) captures; desktop and mobile light and dark captures passed browser checks.
+
