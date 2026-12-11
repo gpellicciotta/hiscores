@@ -41,20 +41,25 @@ async function signIn(page) {
 }
 
 test('asks a visitor to sign in', async ({ page }) => {
-    await page.goto('/#/account');
-    await expect(page.getByRole('heading', { name: 'Account', level: 1 })).toBeVisible();
+    await page.goto('/#/settings');
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Appearance', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Account', level: 2 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in' }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Profile' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/#\/$/u);
 });
 
 test('shows the profile, appearance, session, and danger zone cards', async ({ page }) => {
     await signIn(page);
     await mockApi(page, { 'GET /api/users/me': USER });
     await page.goto('/#/account');
-    await expect(page.getByRole('heading', { name: 'Account', level: 1 })).toBeVisible();
-    for (const name of ['Profile', 'Appearance', 'Session', 'Danger zone']) {
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+    for (const name of ['Appearance', 'Account', 'Danger zone']) {
         await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
     }
+    await expect(page.locator('[data-account-cards] > section > h2')).toHaveText(['Appearance', 'Danger zone', 'Account']);
     await expect(page.getByLabel('Name')).toHaveValue('Hilde Jansen');
     await expect(page.getByLabel('Name')).toHaveAttribute('readonly', '');
     await expect(page.getByLabel('Email')).toHaveValue('hilde@example.com');
@@ -68,7 +73,7 @@ test('separates the cards with a gap', async ({ page }) => {
     await mockApi(page, { 'GET /api/users/me': USER });
     await page.goto('/#/account');
     const boxes = await page.locator('[data-account-cards] > section').evaluateAll(cards => cards.map(card => card.getBoundingClientRect()));
-    expect(boxes).toHaveLength(4);
+    expect(boxes).toHaveLength(3);
     for (let index = 1; index < boxes.length; index++) {
         expect(boxes[index].top - boxes[index - 1].bottom).toBeGreaterThan(8);
     }
@@ -112,7 +117,7 @@ test('signs out from the Session card, the only place that offers it', async ({ 
     const log = await mockApi(page, { 'GET /api/users/me': USER, 'DELETE /api/auth-token': { status: 204, body: '' } });
     await page.goto('/#/account');
     await page.getByRole('button', { name: 'Hilde Jansen' }).click();
-    await expect(page.getByRole('menuitem', { name: 'Account' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Sign out' }).click();

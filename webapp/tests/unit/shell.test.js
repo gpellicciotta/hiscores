@@ -38,7 +38,7 @@ describe('menuEntries', () => {
 
     it('builds Account, Recycle bin, and Help last for a plain user without Admin Console or Sign out', () => {
         expect(menuEntries(USER)).toEqual([
-            { label: 'Account', icon: 'user', href: '#/account' },
+            { label: 'Settings', icon: 'settings', href: '#/settings' },
             { label: 'Recycle bin', icon: 'bin', href: '#/bin' },
             { label: 'Help', icon: 'help', href: '#/help' }
         ]);
@@ -46,7 +46,7 @@ describe('menuEntries', () => {
 
     it('includes Admin Console before Help for an admin', () => {
         expect(menuEntries(ADMIN)).toEqual([
-            { label: 'Account', icon: 'user', href: '#/account' },
+            { label: 'Settings', icon: 'settings', href: '#/settings' },
             { label: 'Recycle bin', icon: 'bin', href: '#/bin' },
             { label: 'Admin Console', icon: 'settings', href: '/admin/' },
             { label: 'Help', icon: 'help', href: '#/help' }
@@ -213,7 +213,7 @@ describe('closeTarget', () => {
     it('gives utility views a named close button back to the last primary route', () => {
         expect(closeTarget('/help', '/my-games')).toEqual({ label: 'Close Help', href: '#/my-games' });
         expect(closeTarget('/settings', '/')).toEqual({ label: 'Close Settings', href: '#/' });
-        expect(closeTarget('/account', '/games/2')).toEqual({ label: 'Close Account', href: '#/games/2' });
+        expect(closeTarget('/account', '/games/2')).toEqual({ label: 'Close Settings', href: '#/games/2' });
         expect(closeTarget('/bin', '/my-scores')).toEqual({ label: 'Close the recycle bin', href: '#/my-scores' });
         expect(closeTarget('/inbox', '/')).toEqual({ label: 'Close the inbox', href: '#/' });
     });

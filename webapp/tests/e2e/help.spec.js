@@ -107,6 +107,13 @@ async function signIn(page) {
 }
 
 test.describe('help', () => {
+    test('closes for a visitor with Escape', async ({ page }) => {
+        await mockApi(page, { 'GET /api/status': STATUS, 'GET /api/changelog': { releases: [] } });
+        await page.goto('/#/help');
+        await expect(page.getByRole('button', { name: 'Close Help' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page).toHaveURL(/#\/$/u);
+    });
     test('works signed out and shows the help cards, version from /api/status, and release cards newest first', async ({ page }) => {
         const problems = watchErrors(page);
         const log = await mockApi(page, {
@@ -124,7 +131,7 @@ test.describe('help', () => {
         await expect(page.locator('[data-help-version]')).toContainText('Version 0.1.2-pre');
         await expect(page.locator('[data-help-version]')).toContainText('Dec 8, 2026');
 
-        const releases = page.locator('[data-help-release]');
+        const releases = page.locator('[data-release-notes-release]');
         await expect(releases).toHaveCount(4);
         await expect(releases.nth(0).getByRole('heading', { name: 'v0.1.2-pre', level: 2 })).toBeVisible();
         await expect(releases.nth(0).locator('[data-release-notes-status="in-development"]')).toHaveText('In development');
@@ -148,7 +155,7 @@ test.describe('help', () => {
         await expect(releases.nth(3).locator('[data-release-notes-breaking]')).toHaveText('Breaking');
 
         const boxes = await page.locator('[data-help-page-section]').evaluateAll(cards => cards.map(card => card.getBoundingClientRect()));
-        expect(boxes.length).toBeGreaterThanOrEqual(9);
+        expect(boxes.length).toBeGreaterThanOrEqual(6);
         for (let index = 1; index < boxes.length; index++) {
             expect(boxes[index].top - boxes[index - 1].bottom).toBeGreaterThan(8);
         }
@@ -170,7 +177,7 @@ test.describe('help', () => {
         await page.goto('/#/help');
         await expect(page.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Hilde Jansen' })).toBeVisible();
-        await expect(page.locator('[data-help-release]')).toHaveCount(4);
+        await expect(page.locator('[data-release-notes-release]')).toHaveCount(4);
         expect(problems).toEqual([]);
     });
 
@@ -180,15 +187,15 @@ test.describe('help', () => {
             'GET /api/changelog': CHANGELOG
         });
         await page.goto('/#/help');
-        await expect(page.locator('[data-help-release]')).toHaveCount(4);
+        await expect(page.locator('[data-release-notes-release]')).toHaveCount(4);
 
         await page.getByRole('button', { name: 'Release notes' }).click();
         await expect(page.getByRole('heading', { name: 'Sharing links', level: 2 })).toBeHidden();
-        await expect(page.locator('[data-help-release]').first()).toBeVisible();
+        await expect(page.locator('[data-release-notes-release]').first()).toBeVisible();
 
         await page.getByRole('button', { name: 'Sharing links' }).click();
         await expect(page.getByRole('heading', { name: 'Sharing links', level: 2 })).toBeVisible();
-        await expect(page.locator('[data-help-release]').first()).toBeHidden();
+        await expect(page.locator('[data-release-notes-release]').first()).toBeHidden();
 
         await page.getByRole('button', { name: 'All topics' }).click();
         await expect(page.getByRole('heading', { name: 'Application info & support', level: 2 })).toBeVisible();
@@ -205,7 +212,7 @@ test.describe('help', () => {
             'GET /api/changelog': CHANGELOG
         });
         await page.goto('/#/help');
-        await expect(page.locator('[data-help-release]')).toHaveCount(4);
+        await expect(page.locator('[data-release-notes-release]')).toHaveCount(4);
 
         const search = page.getByLabel('Search help');
         await search.fill('thirty days');
@@ -269,6 +276,6 @@ test.describe('help', () => {
 
         changelogFails = false;
         await page.locator('[data-help-page-topics="release-notes"]').getByRole('button', { name: 'Retry' }).click();
-        await expect(page.locator('[data-help-release]')).toHaveCount(4);
+        await expect(page.locator('[data-release-notes-release]')).toHaveCount(4);
     });
 });

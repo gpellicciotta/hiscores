@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.2.1-pre
+- FrontEnd: Renamed Account to Settings, added visitor appearance controls, and aligned Help release notes with the shared renderer.
 - FrontEnd: Updated score submission, game editing, and sharing token views to match the reviewed layouts.
 - FrontEnd: Moved leaderboard actions into its menu and added score deletion with Undo.
 - BackEnd: Added a registered-user game name availability check that includes deleted games.

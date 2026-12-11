@@ -2,15 +2,12 @@
 
 import { h } from '../../vendor/design/js/dom-builders.js';
 import { createHelpPage } from '../../vendor/design/js/help-page.js';
-import { createIcon } from '../../vendor/design/js/icon.js';
-import { parseInlineMarkdown } from '../../vendor/design/js/release-notes.js';
 import { formatDate } from '../format.js';
 import { loading, viewHeader } from './common.js';
 
 const SOURCE_URL = 'https://github.com/gpellicciotta/hiscores';
 const ISSUES_URL = `${SOURCE_URL}/issues`;
 const OFFLINE_TEXT = 'The server cannot be reached. Check your connection and try again.';
-const BREAKING_PREFIX = /^\*{0,2}\[breaking\]\*{0,2}\s*/iu;
 
 const TOPICS = [
     { key: 'all', label: 'All topics' },
@@ -208,94 +205,6 @@ function infoContent(state, timeZone, onRetry) {
 }
 
 /**
- * Build one changelog entry item, rendering inline backticks as `<code>` and a Breaking badge when marked.
- * @param {Document} doc owner document
- * @param {{category: string, text: string}} entry the entry
- * @returns {HTMLLIElement} the list item
- */
-function releaseEntryItem(doc, entry) {
-    const li = doc.createElement('li');
-    li.className = 'release-notes__entry';
-    const isBreaking = BREAKING_PREFIX.test(entry.text);
-    const cleaned = isBreaking ? entry.text.replace(BREAKING_PREFIX, '') : entry.text;
-    if (isBreaking) {
-        const badges = doc.createElement('span');
-        badges.className = 'release-notes__badges';
-        const badge = doc.createElement('span');
-        badge.className = 'badge badge--danger';
-        badge.setAttribute('data-release-notes-breaking', '');
-        badge.textContent = 'Breaking';
-        badges.append(badge);
-        li.append(badges);
-    }
-    const textEl = doc.createElement('span');
-    textEl.className = 'release-notes__text';
-    for (const token of parseInlineMarkdown(cleaned)) {
-        if (token.type === 'code') {
-            const code = doc.createElement('code');
-            code.textContent = token.value;
-            textEl.append(code);
-        }
-        else {
-            textEl.append(doc.createTextNode(token.value));
-        }
-    }
-    li.append(textEl);
-    return li;
-}
-
-/**
- * Build the grouped category blocks of one release card.
- * @param {Document} doc owner document
- * @param {Array<{category?: string | null, text?: string}>} entries release entries
- * @returns {HTMLElement[]} category group nodes, or an empty notice
- */
-function releaseBodyNodes(doc, entries) {
-    const groups = groupEntriesByCategory(entries);
-    if (groups.length === 0) {
-        return [h('p', { class: 'release-notes__empty' }, 'No entries.')];
-    }
-    return groups.map(({ category, entries: items }) => {
-        const ul = doc.createElement('ul');
-        ul.className = 'release-notes__entries';
-        ul.setAttribute('role', 'list');
-        for (const item of items) {
-            ul.append(releaseEntryItem(doc, item));
-        }
-        return h('div', { class: 'release-notes__group', 'data-release-notes-area': category },
-            h('h3', { class: 'release-notes__area' }, category),
-            ul);
-    });
-}
-
-/**
- * Wrap a release card's heading with its status chip, date, and optional Latest badge.
- * @param {Document} doc owner document
- * @param {HTMLElement} section the card element created by `createHelpPage`
- * @param {{version: string, status: string, date?: string | null}} release the release record
- * @param {boolean} isLatest whether this release carries the Latest badge
- */
-function decorateReleaseCard(doc, section, release, isLatest) {
-    section.setAttribute('data-help-release', release.version ?? '');
-    const heading = section.querySelector(':scope > h2.card__title');
-    if (!heading) {
-        return;
-    }
-    const info = describeReleaseStatus(release.status);
-    const chip = doc.createElement('span');
-    chip.className = info.danger ? 'chip chip--status chip--danger' : 'chip chip--status';
-    chip.setAttribute('data-release-notes-status', info.status);
-    chip.append(createIcon(doc, info.icon), doc.createTextNode(info.label));
-
-    const dateEl = h('span', { class: 'release-notes__tag' }, release.date || 'No release date');
-    const head = h('div', { class: 'release-notes__head' }, heading, chip, dateEl);
-    if (isLatest) {
-        head.append(h('span', { class: 'badge badge--success', 'data-release-notes-latest': '' }, 'Latest'));
-    }
-    section.prepend(head);
-}
-
-/**
  * Build the static usage guide sections shown on the Help screen.
  * @returns {Array<object>} section specs for `createHelpPage`
  */
@@ -339,7 +248,7 @@ function guideSections() {
                 definitionList([
                     ['Restoring items', 'Open Recycle bin from the account menu and choose Restore. A score that no longer places in the top scores of its game stays in the bin.'],
                     ['Permanent deletion', 'Delete one entry for good or empty the recycle bin from its Danger zone when you do not want to wait 30 days.'],
-                    ['Account deletion', 'Accounts marked for deletion in Account also have a 30-day recovery period with an Undo deletion option.']
+                    ['Account deletion', 'Accounts marked for deletion in Settings also have a 30-day recovery period with an Undo deletion option.']
                 ])
             ]
         },
@@ -394,12 +303,7 @@ export function showHelp({ root, api, app, query }) {
                 content: [h('p', { class: 'release-notes__empty' }, 'No release notes available.')]
             }];
         }
-        return changelogState.releases.map((release, index) => ({
-            id: `release-${index}`,
-            title: formatVersion(release.version) || 'Release',
-            topics: ['release-notes'],
-            content: releaseBodyNodes(doc, release.entries)
-        }));
+        return [{ id: 'release-notes', title: 'Release notes', topics: ['release-notes'], releaseNotes: true }];
     }
 
     /** Render the help page while preserving the active topic, search query, and search input focus. */
@@ -428,19 +332,14 @@ export function showHelp({ root, api, app, query }) {
             idPrefix: 'help',
             topics: TOPICS,
             sections,
+            releases: changelogState.status === 'ready' ? changelogState.releases.map(release => ({
+                ...release,
+                isLatest: release.version === latestReleasedVersion(changelogState.releases),
+                entries: release.entries.map(entry => ({ ...entry, isBreaking: /^\*{0,2}\[breaking\]\*{0,2}\s*/iu.test(entry.text), text: entry.text.replace(/^\*{0,2}\[breaking\]\*{0,2}\s*/iu, '') }))
+            })) : undefined,
+            releaseNotes: { groupByArea: true, showFilter: false, showStatus: true, collapsible: false },
             readLocation: false
         });
-
-        if (changelogState.status === 'ready' && changelogState.releases.length > 0) {
-            const latest = latestReleasedVersion(changelogState.releases);
-            changelogState.releases.forEach((release, index) => {
-                const heading = page.element.querySelector(`#help-release-${index}-title`);
-                const section = heading?.closest('[data-help-page-section]');
-                if (section) {
-                    decorateReleaseCard(doc, section, release, release.version === latest);
-                }
-            });
-        }
 
         root.replaceChildren(viewHeader('Help'), page.element);
 

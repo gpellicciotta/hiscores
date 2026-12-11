@@ -98,7 +98,7 @@ test.describe('user menu and notification bell', () => {
         await page.getByRole('button', { name: 'Visitor' }).click();
         await page.getByRole('menuitem', { name: 'Settings' }).click();
         await expect(page).toHaveURL(/#\/settings$/u);
-        await expect(page.getByRole('heading', { name: 'Sign in to manage your account' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
         await page.getByRole('button', { name: 'Visitor' }).click();
         await expect(page.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
         await page.keyboard.press('Escape');
@@ -160,17 +160,17 @@ test.describe('user menu and notification bell', () => {
 
         await page.getByRole('button', { name: 'Hilde Jansen' }).click();
         const items = page.getByRole('menuitem');
-        await expect(items).toHaveText(['Account', 'Recycle bin', 'Help']);
+        await expect(items).toHaveText(['Settings', 'Recycle bin', 'Help']);
         await expect(page.getByRole('menuitem', { name: 'Admin Console' })).toHaveCount(0);
         await expect(page.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
         await expect(page.locator('.app__sidebar').getByRole('link', { name: 'Admin Console' })).toHaveCount(0);
 
-        await page.getByRole('menuitem', { name: 'Account' }).click();
-        await expect(page).toHaveURL(/#\/account$/u);
-        await expect(page.getByRole('heading', { name: 'Account', level: 1 })).toBeVisible();
+        await page.getByRole('menuitem', { name: 'Settings' }).click();
+        await expect(page).toHaveURL(/#\/settings$/u);
+        await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
 
         await page.getByRole('button', { name: 'Hilde Jansen' }).click();
-        await expect(page.getByRole('menuitem', { name: 'Account' })).toHaveAttribute('aria-current', 'page');
+        await expect(page.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
         await page.getByRole('menuitem', { name: 'Recycle bin' }).click();
         await expect(page).toHaveURL(/#\/bin$/u);
         await expect(page.getByRole('heading', { name: 'Recycle bin', level: 1 })).toBeVisible();
@@ -190,7 +190,7 @@ test.describe('user menu and notification bell', () => {
 
         await page.getByRole('button', { name: 'Alex North' }).click();
         const items = page.getByRole('menuitem');
-        await expect(items).toHaveText(['Account', 'Recycle bin', 'Admin Console', 'Help']);
+        await expect(items).toHaveText(['Settings', 'Recycle bin', 'Admin Console', 'Help']);
         await expect(page.getByRole('menuitem', { name: 'Admin Console' })).toHaveAttribute('href', '/admin/');
         await expect(page.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
 

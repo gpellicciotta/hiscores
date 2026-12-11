@@ -289,11 +289,17 @@
     white-space: normal;
 }
 
-/* Cards of the Account view: stacked with a gap, never touching. */
+/* Settings cards are stacked with a gap. */
 .account-cards {
     display: grid;
     gap: var(--space-5);
     min-inline-size: 0;
+}
+
+.settings-divider {
+    border: 0;
+    border-block-start: var(--border-width) solid var(--color-border);
+    margin-block: var(--space-5);
 }
 
 /* The three theme options and the three Recycle bin filters stay on one row, also on a phone. */

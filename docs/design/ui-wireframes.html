@@ -764,7 +764,7 @@ function settings(o) {
     : s === 'confirm-delete'
       ? dangerZone(text, inlineConfirm('Mark your account for deletion?', 'Mark for deletion'), { raw: true })
       : dangerZone(text, button('Delete account', 'button--danger', 'data-wf-go="settings/confirm-delete"'));
-  return spa({ user: !visitor, current: 'Settings', close: ['Close Settings', 'dashboard'], banners, view: head + `<div class="account-cards">${appearance}${accountCard}${danger}</div>`, toast: s === 'saved' ? toast('Profile saved.') : '' });
+  return spa({ user: !visitor, current: 'Settings', close: ['Close Settings', 'dashboard'], banners, view: head + `<div class="account-cards">${appearance}${danger}${accountCard}</div>`, toast: s === 'saved' ? toast('Profile saved.') : '' });
 }
 
 function authCallback(o) {

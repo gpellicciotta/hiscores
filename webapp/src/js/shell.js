@@ -67,7 +67,7 @@ const WIDE_REM = 64;
 /** Accessible name of the top bar close button of each utility view; primary views have none. */
 const CLOSE_NAMES = Object.freeze({
     '/settings': 'Close Settings',
-    '/account': 'Close Account',
+    '/account': 'Close Settings',
     '/help': 'Close Help',
     '/bin': 'Close the recycle bin',
     '/inbox': 'Close the inbox'
@@ -210,7 +210,7 @@ export function menuEntries(user) {
         return VISITOR_MENU.map(entry => ({ ...entry }));
     }
     return [
-        { label: 'Account', icon: 'user', href: '#/account' },
+        { label: 'Settings', icon: 'settings', href: '#/settings' },
         { label: 'Recycle bin', icon: 'bin', href: '#/bin' },
         ...(isAdmin(user) ? [ADMIN_CONSOLE] : []),
         { label: 'Help', icon: 'help', href: '#/help' }

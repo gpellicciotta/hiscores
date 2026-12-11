@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { isMarkedForDeletion, isValidTimeZone, removalDate, timeZoneChoices } from '../../src/js/views/account.js';
+import { isMarkedForDeletion, isValidTimeZone, removalDate, timeZoneChoices, canSaveProfile, settingsCardNames } from '../../src/js/views/account.js';
+
+it('enables saving only for a changed zone on an active account', () => {
+    expect(canSaveProfile('UTC', 'UTC', false)).toBe(false);
+    expect(canSaveProfile('UTC', 'Europe/Brussels', false)).toBe(true);
+    expect(canSaveProfile('UTC', 'Europe/Brussels', true)).toBe(false);
+});
+
+it('offers visitors appearance and account cards', () => {
+    expect(settingsCardNames(null)).toEqual(['Appearance', 'Account']);
+});
 
 describe('isValidTimeZone', () => {
     it('accepts IANA zones', () => {

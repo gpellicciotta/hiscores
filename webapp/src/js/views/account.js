@@ -2,11 +2,21 @@
 
 import { attachThemeSwitch } from '../../vendor/design/js/theme-switch.js';
 import { button, errorBanner, h, inlineConfirm } from '../../vendor/design/js/dom-builders.js';
-import { banner, loadFailure, loading, signInNotice, viewHeader } from './common.js';
+import { banner, loadFailure, loading, viewHeader } from './common.js';
 
 /** The recovery period of a marked account, in days (docs/specs/rest-api-spec.md, Update a User). */
 const RECOVERY_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Return the cards available to a visitor. */
+export function settingsCardNames() {
+    return ['Appearance', 'Account'];
+}
+
+/** Whether a changed profile can be saved. */
+export function canSaveProfile(saved, chosen, marked) {
+    return !marked && chosen !== saved;
+}
 
 /**
  * Tell whether a value is an IANA time zone this browser knows.
@@ -106,9 +116,13 @@ function themeSwitch(appName) {
  * @returns {(() => void) | undefined} drops the answers that are still pending when the view is left
  */
 export function showAccount(context) {
-    const { root, api, app, appName, toaster } = context;
+    const { root, api, app, appName, toaster, win } = context;
     if (!app.user()) {
-        root.replaceChildren(signInNotice(context, 'Sign in to manage your account', 'Sign in to see your profile and to choose your time zone and theme.'));
+        const [appearance, account] = settingsCardNames();
+        root.replaceChildren(viewHeader('Settings'), h('div', { class: 'account-cards', 'data-account-cards': '' },
+            card(appearance, themeSwitch(appName)),
+            card(account, h('p', {}, 'Not signed in. Sign in to create games, track your scores, and set your time zone.'),
+                h('div', { class: 'card__actions' }, button('Sign in', () => app.startSignIn(win.location.hash || '#/settings'), { kind: 'primary' })))));
         return undefined;
     }
     let live = true;
@@ -117,13 +131,13 @@ export function showAccount(context) {
 
     /** Load the account from the server and show it. */
     async function load() {
-        root.replaceChildren(viewHeader('Account'), loading('Loading your account…'));
+        root.replaceChildren(viewHeader('Settings'), loading('Loading your account…'));
         try {
             render(await api.getUser('me'));
         }
         catch (error) {
             if (live) {
-                root.replaceChildren(viewHeader('Account'), loadFailure('Your account', error, load));
+                root.replaceChildren(viewHeader('Settings'), loadFailure('Your account', error, load));
             }
         }
     }
@@ -167,9 +181,9 @@ export function showAccount(context) {
             timeZoneChoices(user.timezone).map(name => h('option', { value: name, selected: name === (user.timezone ?? 'UTC') }, name)));
         const save = h('button', { class: 'button', type: 'submit', disabled: true }, 'Save profile');
         zone.value = chosen ?? user.timezone ?? 'UTC';
-        save.disabled = marked || zone.value === (user.timezone ?? 'UTC');
+        save.disabled = !canSaveProfile(user.timezone ?? 'UTC', zone.value, marked);
         zone.addEventListener('change', () => {
-            save.disabled = marked || zone.value === (user.timezone ?? 'UTC');
+            save.disabled = !canSaveProfile(user.timezone ?? 'UTC', zone.value, marked);
         });
         const form = h('form', { class: 'form', novalidate: true },
             readonlyField('account-name', 'Name', user.name, 'Managed in your Auth account.'),
@@ -189,17 +203,16 @@ export function showAccount(context) {
         });
         const danger = marked ? null : dangerZone();
         root.replaceChildren(...[
-            viewHeader('Account'),
+            viewHeader('Settings'),
             marked ? banner(root.ownerDocument, 'warning', `Your account is marked for deletion and will be removed on ${removalDate(user['deletion-time'])}.`,
                 button('Undo deletion', () => change({ 'undo-delete': true }, 'The deletion could not be undone'), { kind: 'quiet' })) : null,
             problem ? errorBanner(problem) : null,
             h('div', { class: 'account-cards', 'data-account-cards': '' },
-                card('Profile', form),
                 card('Appearance', themeSwitch(appName)),
-                card('Session',
+                danger,
+                card('Account', form, h('hr', { class: 'settings-divider' }),
                     h('p', {}, 'Signed in for up to 30 days on this device.'),
-                    h('div', { class: 'card__actions' }, button('Sign out', () => app.signOut(), { kind: 'secondary' }))),
-                danger)
+                    h('div', { class: 'card__actions' }, button('Sign out', () => app.signOut(), { kind: 'secondary' }))))
         ].filter(Boolean));
     }
 
@@ -208,7 +221,7 @@ export function showAccount(context) {
      * @returns {HTMLElement} the section
      */
     function dangerZone() {
-        const trigger = button('Delete account', () => {}, { kind: 'secondary', danger: true });
+        const trigger = button('Delete account', () => {}, { kind: 'primary', danger: true });
         const confirm = inlineConfirm(trigger, {
             label: 'Mark your account for deletion?',
             text: 'Mark your account for deletion?',
