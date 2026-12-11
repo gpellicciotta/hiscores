@@ -65,3 +65,42 @@ Command: `npx playwright test tests/e2e/help.spec.js` (in `webapp`; exit 0)
 ```text
   32 passed (13.9s)
 ```
+
+Round 1 review regression, command: `npx playwright test tests/e2e/account.spec.js --project=desktop-light --grep "shows the profile" --timeout=10000` (in `webapp`; exit 1, before fix)
+
+```text
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('[data-account-cards] > section > h2')
+    Timeout: 5000ms
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Appearance",
+    -   "Danger zone",
+        "Account",
+    +   "Danger zone",
+      ]
+```
+
+Command: `npx playwright test tests/e2e/account.spec.js` (in `webapp`; exit 0)
+
+```text
+  40 passed (15.6s)
+```
+
+Command: `python scripts/devops.py check` (exit 0; full output in `check-round-2.log`)
+
+```text
+> Task :server:spotlessGroovyGradle UP-TO-DATE
+> Task :server:spotlessGroovyGradleCheck UP-TO-DATE
+> Task :server:spotlessJava UP-TO-DATE
+> Task :server:spotlessJavaCheck UP-TO-DATE
+> Task :server:spotlessCheck UP-TO-DATE
+> Task :server:test UP-TO-DATE
+> Task :server:check UP-TO-DATE
+> Task :server:build
+BUILD SUCCESSFUL in 5s
+18 actionable tasks: 2 executed, 16 up-to-date
+```
