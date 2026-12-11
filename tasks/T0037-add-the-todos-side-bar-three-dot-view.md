@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 2126.9, input: 28, output: 8758, cache_read: 3269868, cache_write: 23681}
 work_duration: 1875.5
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T14:51:39Z"
 ---
 # T0037: Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell
 
@@ -71,4 +74,7 @@ Size estimate: 10 files, 400 lines
   - Files touched: 10.
   - Lines touched: 1056.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: agent).
 
