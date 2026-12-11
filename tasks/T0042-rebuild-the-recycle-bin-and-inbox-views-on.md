@@ -54,3 +54,6 @@ Size estimate: 8 files, 450 lines
 - [2026-12-11] **[Verify]**
   Desktop browser regressions failed as expected: the bin has no find field, and Inbox sends individual discard requests.
 
+- [2026-12-11] **[Verify]**
+  Implementation and visual verification remain incomplete. Committed failing regression tests; no external dependency was identified.
+
