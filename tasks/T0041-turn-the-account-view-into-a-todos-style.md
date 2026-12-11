@@ -53,3 +53,8 @@ Size estimate: 9 files, 300 lines
 - [2026-12-11] **[Verify]**
   Unit cases cover changed and unchanged time zones and visitor cards; browser scenarios cover visitor Settings and Help Escape navigation.
 
+- [2026-12-11] **[Visual]**
+  Captured visitor Settings and Help before and after at desktop and mobile in both themes; checked HTTP, console, requests, and overflow.
+  - Captures: companion before-account and after-account PNGs.
+  - Captures: companion before-help and after-help PNGs.
+
