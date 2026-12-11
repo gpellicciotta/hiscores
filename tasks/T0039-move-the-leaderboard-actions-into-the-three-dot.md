@@ -79,3 +79,6 @@ Size estimate: 5 files, 200 lines
   Round 1 rejected by @codex: [Decided]** Rejected: Undo can overwrite a subsequent leaderboard size selection.
   - Findings: [review-findings-1.md](T0039-move-the-leaderboard-actions-into-the-three-dot/review-findings-1.md).
 
+- [2026-12-11] **[Implement]**
+  Fixed stale size reloads after deletion and Undo; added regression scenarios for both races.
+
