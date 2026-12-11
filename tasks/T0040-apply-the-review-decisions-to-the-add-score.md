@@ -39,7 +39,7 @@ Size estimate: 10 files, 220 lines
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Apply the changes of R05 to R14.
 - [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
-- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [x] **[Doc]**       Update CHANGELOG.md and the affected documents.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
