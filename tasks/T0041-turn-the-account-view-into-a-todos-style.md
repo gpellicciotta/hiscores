@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 746.8, input: 122045, output: 14345, cache_read: 9068800, cache_write: 0}
 ---
 # T0041: Turn the Account view into a Todos-style Settings view and align the Help view
 
