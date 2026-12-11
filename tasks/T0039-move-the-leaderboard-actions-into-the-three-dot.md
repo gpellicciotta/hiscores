@@ -85,3 +85,6 @@ Size estimate: 5 files, 200 lines
 - [2026-12-11] **[Verify]**
   Regression failed before the fix and passed in four browser configurations. The full check runs with Playwright PID 23176.
 
+- [2026-12-11] **[Verify]**
+  The full check passed after rework; server tests were up to date from the previous run.
+
