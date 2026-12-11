@@ -41,7 +41,7 @@ Size estimate: 8 files, 300 lines
 - [x] **[Implement]** Author failing tests for the new behavior.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Build the bar and use it in both views.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
 - [x] **[Doc]**       Update CHANGELOG.md and the affected documents.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
