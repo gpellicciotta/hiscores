@@ -64,3 +64,8 @@ Size estimate: 8 files, 450 lines
 - [2026-12-11] **[Verify]**
   New unit and browser tests failed before the rebuild: 24 unit and 21 desktop browser failures.
 
+- [2026-12-11] **[Implement]**
+  Rebuilt both views on the Todos pattern; the API client splits batches above 200 items.
+  - Undeclared file: webapp/src/js/views/help.js, one help sentence.
+  - Undeclared files: two unit test files.
+
