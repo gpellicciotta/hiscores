@@ -60,3 +60,6 @@ Size estimate: 10 files, 400 lines
 - [2026-12-11] **[Decided]**
   Closing returns to the last primary route; Sharing tokens close to their leaderboard. The close button sits in the top bar, not the view header; T0043 settles its final position.
 
+- [2026-12-11] **[Verify]**
+  devops.py check passed with 204 unit and 572 web app end-to-end tests; 28 before and after screenshots verified; see validation-proof.md.
+
