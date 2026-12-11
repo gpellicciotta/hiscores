@@ -89,3 +89,6 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Size]**
   Size note: The availability route and bar must ship together; deleted names cannot be checked through existing public listings.
 
+- [2026-12-11] **[Verify]**
+  Project check passed: 600 web-app and 64 admin browser tests; MariaDB integration tests skipped because no test database was configured.
+
