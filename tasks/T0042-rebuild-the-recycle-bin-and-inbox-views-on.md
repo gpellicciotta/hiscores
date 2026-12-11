@@ -5,7 +5,7 @@ session: codex-20261211-6a3d8d
 needs: []
 branch: task/T0042-rebuild-the-recycle-bin-and-inbox-views-on
 worktree: .plan/work/T0042-rebuild-the-recycle-bin-and-inbox-views-on
-status: suspended
+status: active
 started_at: "2026-12-11T17:30:57Z"
 ended_at: —
 review: agent
@@ -37,7 +37,7 @@ Size estimate: 8 files, 450 lines
 - CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [x] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
 - [ ] **[Implement]** Author failing tests for the new behavior.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Rebuild both views.
