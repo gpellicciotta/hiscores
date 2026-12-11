@@ -107,3 +107,6 @@ Size estimate: 10 files, 400 lines
   Round 2 approved by @codex: [Decided]** Approved.
   - Findings: [review-findings-2.md](T0037-add-the-todos-side-bar-three-dot-view/review-findings-2.md).
 
+- [2026-12-11] **[Verify]**
+  Merged main into the task branch and passed the full project check; output is recorded in validation-proof.md.
+
