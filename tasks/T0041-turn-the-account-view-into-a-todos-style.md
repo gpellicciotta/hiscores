@@ -64,3 +64,6 @@ Size estimate: 9 files, 300 lines
 - [2026-12-11] **[Implement]**
   Reworked Settings cards, menu routing, and Help release rendering; preserved the account route alias.
 
+- [2026-12-11] **[Doc]**
+  Updated the changelog and current Help text to describe Settings.
+
