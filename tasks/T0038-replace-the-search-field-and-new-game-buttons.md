@@ -128,3 +128,9 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Implement]**
   Added a visible Retry action for failed name checks and creation; preserved input and prevented Reset during submission.
 
+- [2026-12-11] **[Verify]**
+  Review rework passed the project check: 608 web-app and 64 admin browser tests; database integration remains skipped without configuration.
+  - Files touched: 20.
+  - Lines touched: 451 counted.
+  - Reopenings: 1.
+
