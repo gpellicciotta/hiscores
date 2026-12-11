@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-11T16:59:36Z"
 reviewed_by: "@codex"
 review_session: codex-20261211-2638a0
-work_duration: 582.3
+work_duration: 825.5
 completion-commit: de865a68a35aab72a565ea3e16663f37668d61fc
 ---
 # T0040: Apply the review decisions to the add-score, game editor, and sharing token views
