@@ -1,11 +1,11 @@
 ---
 id: T0042
-owner: ~
-needs: [T0041]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0042-rebuild-the-recycle-bin-and-inbox-views-on
+worktree: .plan/work/T0042-rebuild-the-recycle-bin-and-inbox-views-on
+status: active
+started_at: "2026-12-11T17:30:57Z"
 ended_at: —
 review: agent
 preview: none
