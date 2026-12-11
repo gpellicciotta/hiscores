@@ -89,3 +89,6 @@ Size estimate: 8 files, 450 lines
   - Admin: 38 unit, 64 browser tests; Gradle build passed.
   - Follow-up T0441 tracks the script test failures.
 
+- [2026-12-11] **[Doc]**
+  Added two CHANGELOG lines and updated the Help sentence on permanent deletion; the style guide already described both views.
+
