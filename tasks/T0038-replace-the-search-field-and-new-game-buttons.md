@@ -1,6 +1,7 @@
 ---
 id: T0038
 owner: "@codex"
+session: codex-20261211-de15a5
 needs: []
 branch: task/T0038-replace-the-search-field-and-new-game-buttons
 worktree: .plan/work/T0038-replace-the-search-field-and-new-game-buttons
