@@ -125,3 +125,6 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Verify]**
   Restarted interrupted project check; web-app Playwright PID 24288 and server PID 16336.
 
+- [2026-12-11] **[Implement]**
+  Added a visible Retry action for failed name checks and creation; preserved input and prevented Reset during submission.
+
