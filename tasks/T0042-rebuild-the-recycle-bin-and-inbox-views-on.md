@@ -73,3 +73,10 @@ Size estimate: 8 files, 450 lines
   Both browser specs passed in four projects, and screenshots were captured at phone and desktop width.
   - Background check: python scripts/devops.py check, task bmffe3qjv.
 
+- [2026-12-11] **[Visual]**
+  Captured before and after screenshots of both views in four projects; the companion screenshots folder holds all 24.
+  - [Bin before](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/before-bin-desktop-light.png), [Bin after](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-bin-desktop-light.png).
+  - [Bin selected](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-bin-selected-desktop-dark.png), [Empty question](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-bin-empty-question-mobile-light.png).
+  - [Inbox before](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/before-inbox-desktop-light.png), [Inbox after](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-inbox-desktop-light.png).
+  - [Bin phone](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-bin-mobile-dark.png), [Inbox phone](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-inbox-mobile-dark.png).
+
