@@ -1,0 +1,46 @@
+---
+id: T0040
+owner: ~
+needs: [T0039]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0040: Apply the review decisions to the add-score, game editor, and sharing token views
+
+## Goals
+Disable submit buttons until required fields are filled, drop the score hint, and lay add-score on one line on wide screens.
+In the game editor, mark My games as current, remove the Sharing tokens button, fill Delete game, and show its counts.
+In the token manager, fill Revoke all, use the close button, and put Expiry time and Create token on one line.
+Completion check: `python scripts/devops.py check`
+Size estimate: 10 files, 220 lines
+
+### Declared Files
+- webapp/src/js/views/add-score.js
+- webapp/src/js/views/game-editor.js
+- webapp/src/js/views/token-manager.js
+- webapp/src/js/router.js
+- webapp/src/js/shell.js
+- webapp/src/css/app.css
+- webapp/tests/e2e/game-editor.spec.js
+- webapp/tests/e2e/token-manager.spec.js
+- webapp/tests/e2e/views.spec.js
+- CHANGELOG.md
+
+## Task Execution Steps
+- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [ ] **[Implement]** Author failing tests for the new behavior.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Apply the changes of R05 to R14.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
