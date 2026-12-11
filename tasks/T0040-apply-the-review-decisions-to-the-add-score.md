@@ -49,3 +49,8 @@ Size estimate: 10 files, 220 lines
 - [2026-12-11] **[Verify]**
   The new disabled-state tests failed before implementation because both buttons were enabled.
 
+- [2026-12-11] **[Visual]**
+  Captured the three views before and after at desktop and phone widths in light and dark themes.
+  - Captures: T0040-apply-the-review-decisions-to-the-add-score/.
+  - HTTP 200; no console, page, or network errors; no horizontal overflow.
+
