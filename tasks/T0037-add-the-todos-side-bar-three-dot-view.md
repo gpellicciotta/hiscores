@@ -12,7 +12,7 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1800.7, input: 2, output: 67}
+  worker: {turns: 2, duration_s: 1830.2, input: 10, output: 2069, cache_read: 971793, cache_write: 9293}
 work_duration: 1822.6
 ---
 # T0037: Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell
