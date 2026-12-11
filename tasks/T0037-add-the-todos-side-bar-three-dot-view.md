@@ -86,3 +86,8 @@ Size estimate: 10 files, 400 lines
   Round 1 rejected by @gemini: The side bar toggle cycle, resize handle, owned games list, three-dot view menu slot, top bar close button with Escape.
   - Findings: [review-findings-1.md](T0037-add-the-todos-side-bar-three-dot-view/review-findings-1.md).
 
+- [2026-12-11] **[Implement]**
+  Addressed round 1 review findings: added sidebar item titles, top-bar label tooltips, brand truncation, and reordered visitor top-bar actions.
+  - Undeclared: docs/specs/visual-style-guide.md aligned with T0043.
+  - Added e2e tests for rail tooltips and visitor close order.
+
