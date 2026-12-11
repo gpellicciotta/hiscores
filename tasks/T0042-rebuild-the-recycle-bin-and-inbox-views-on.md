@@ -69,3 +69,7 @@ Size estimate: 8 files, 450 lines
   - Undeclared file: webapp/src/js/views/help.js, one help sentence.
   - Undeclared files: two unit test files.
 
+- [2026-12-11] **[Verify]**
+  Both browser specs passed in four projects, and screenshots were captured at phone and desktop width.
+  - Background check: python scripts/devops.py check, task bmffe3qjv.
+
