@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 1
 reviewer: "@codex"
-reviewed_at: 2026-12-11T16:39:26Z
+reviewed_at: 2026-12-11T16:43:14Z
 reviewed_commit: "191d667"
 base_commit: "d232bbc"
 branch: task/T0039-move-the-leaderboard-actions-into-the-three-dot
+session: codex-20261211-383185
+session_agent: codex
+session_created_at: 2026-12-11T16:39:26Z
 ---
 # Review Findings: Task T0039 (Round 1)
 
