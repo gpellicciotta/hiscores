@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1629.2, input: 207017, output: 44917, cache_read: 30576384, cache_write: 0}
 work_duration: 199.6
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T16:03:14Z"
 ---
 # T0038: Replace the search field and New game buttons with a Todos-style bottom search-and-add bar
 
@@ -97,4 +100,7 @@ Size estimate: 8 files, 300 lines
   - Files touched: 20.
   - Lines touched: 406 counted.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: agent).
 
