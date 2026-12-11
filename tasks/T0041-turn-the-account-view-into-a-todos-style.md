@@ -13,9 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 746.8, input: 122045, output: 14345, cache_read: 9068800, cache_write: 0}
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-11T17:16:28Z"
+reviewed_by: "@codex"
+review_session: codex-20261211-dd876e
 ---
 # T0041: Turn the Account view into a Todos-style Settings view and align the Help view
 
@@ -77,4 +79,8 @@ Size estimate: 9 files, 300 lines
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-11] **[Review]**
+  Round 1 rejected by @codex: The project check passed, but signed-in Settings does not meet the approved card order.
+  - Findings: [review-findings-1.md](T0041-turn-the-account-view-into-a-todos-style/review-findings-1.md).
 

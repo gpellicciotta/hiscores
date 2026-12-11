@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 1
 reviewer: "@codex"
-reviewed_at: 2026-12-11T17:16:29Z
+reviewed_at: 2026-12-11T17:20:21Z
 reviewed_commit: "bae2c94"
 base_commit: "de865a6"
 branch: task/T0041-turn-the-account-view-into-a-todos-style
+session: codex-20261211-dd876e
+session_agent: codex
+session_created_at: 2026-12-11T17:16:29Z
 ---
 # Review Findings: Task T0041 (Round 1)
 
