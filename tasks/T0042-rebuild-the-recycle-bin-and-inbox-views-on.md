@@ -5,7 +5,7 @@ session: codex-20261211-6a3d8d
 needs: []
 branch: task/T0042-rebuild-the-recycle-bin-and-inbox-views-on
 worktree: .plan/work/T0042-rebuild-the-recycle-bin-and-inbox-views-on
-status: active
+status: suspended
 started_at: "2026-12-11T17:30:57Z"
 ended_at: —
 review: agent
