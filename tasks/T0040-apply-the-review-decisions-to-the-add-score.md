@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 582.3, input: 99810, output: 14585, cache_read: 7671168, cache_write: 0}
 ---
 # T0040: Apply the review decisions to the add-score, game editor, and sharing token views
 
