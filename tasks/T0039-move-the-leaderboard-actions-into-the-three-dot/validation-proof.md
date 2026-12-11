@@ -2,6 +2,29 @@
 
 ## Walkthrough & Validation
 
+Round 1 regression, before the fix: `npx playwright test tests/e2e/views.spec.js --project desktop-light -g "deletes and restores" --timeout 10000` (exit 1).
+
+```text
+    Expected: 2
+    Received: 1
+```
+
+After the fix: `npx playwright test tests/e2e/views.spec.js -g "deletes and restores|pending deletion"` (exit 0).
+
+```text
+  8 passed (7.9s)
+```
+
+After the fix: `python scripts/devops.py check` (exit 0).
+
+```text
+  616 passed (2.7m)
+  64 passed (17.7s)
+> Task :server:build
+BUILD SUCCESSFUL in 5s
+18 actionable tasks: 2 executed, 16 up-to-date
+```
+
 Command: `npm test -- tests/unit/leaderboard.test.js` (exit 1, before implementation)
 
 ```text
