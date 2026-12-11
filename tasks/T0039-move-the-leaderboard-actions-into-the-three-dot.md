@@ -41,3 +41,7 @@ Size estimate: 5 files, 200 lines
 ## Execution Log
 - [2026-12-09] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Verify]**
+  Permission and delete tests failed before implementation; browser scenarios passed across four configurations.
+
