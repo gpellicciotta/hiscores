@@ -15,10 +15,9 @@ usage:
   worker: {turns: 4, duration_s: 2170.2, input: 248421, output: 59046, cache_read: 47649280, cache_write: 0}
   review: {turns: 1, duration_s: 227.0, input: 40825, output: 2339, cache_read: 726656, cache_write: 0}
 work_duration: 2152.0
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-11T16:03:14Z"
-reviewed_by: "@codex"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-11T16:28:40Z"
 review_session: codex-20261211-0ba3e8
 ---
 # T0038: Replace the search field and New game buttons with a Todos-style bottom search-and-add bar
@@ -133,4 +132,7 @@ Size estimate: 8 files, 300 lines
   - Files touched: 20.
   - Lines touched: 451 counted.
   - Reopenings: 1.
+
+- [2026-12-11] **[Review]**
+  Round 2 requested (mode: agent).
 
