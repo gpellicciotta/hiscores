@@ -80,3 +80,6 @@ Size estimate: 8 files, 450 lines
   - [Inbox before](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/before-inbox-desktop-light.png), [Inbox after](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-inbox-desktop-light.png).
   - [Bin phone](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-bin-mobile-dark.png), [Inbox phone](T0042-rebuild-the-recycle-bin-and-inbox-views-on/screenshots/after-inbox-mobile-dark.png).
 
+- [2026-12-11] **[Verify]**
+  Size note: measured 10 counted files and 1529 lines, above the large line; the bin rewrite and test rewrites dominate, so human size approval is needed.
+
