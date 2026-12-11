@@ -57,3 +57,6 @@ Size estimate: 5 files, 200 lines
 - [2026-12-11] **[Read]**
   Read the approved review and the Todos menu and Undo implementations.
 
+- [2026-12-11] **[Implement]**
+  Added role-sensitive actions, score deletion confirmation, and Undo restoration.
+
