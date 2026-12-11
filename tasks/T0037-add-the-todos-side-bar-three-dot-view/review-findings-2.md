@@ -1,10 +1,10 @@
 ---
 task: T0037
 round: 2
-verdict: pending
-blocking: pending
+verdict: approved
+blocking: 0
 reviewer: "@codex"
-reviewed_at: 2026-12-11T15:16:53Z
+reviewed_at: 2026-12-11T15:26:51Z
 reviewed_commit: "2847cba"
 base_commit: "3a02f42"
 branch: task/T0037-add-the-todos-side-bar-three-dot-view
@@ -12,13 +12,13 @@ branch: task/T0037-add-the-todos-side-bar-three-dot-view
 # Review Findings: Task T0037 (Round 2)
 
 ## Summary
-<!-- Summarize review outcome and overall assessment -->
+**[Decided]** Approved. The round-one fixes supply exact rail tooltip labels and place the visitor close button before the account menu. Targeted browser tests cover both changes. `python scripts/devops.py check` passed with exit code 0.
 
 ## Defects
-<!-- List defects found, or state 'None' if approved -->
+None.
 
 ## Process Gaps
-<!-- List process/guidelines gaps, or state 'None' if approved -->
+None.
 
 ## Required Rework
-<!-- Detail rework items required for approval, or state 'None' if approved -->
+None.
