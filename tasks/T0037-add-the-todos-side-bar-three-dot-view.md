@@ -91,3 +91,9 @@ Size estimate: 10 files, 400 lines
   - Undeclared: docs/specs/visual-style-guide.md aligned with T0043.
   - Added e2e tests for rail tooltips and visitor close order.
 
+- [2026-12-11] **[Verify]**
+  Re-ran devops.py check after round 1 rework: 204 unit and 580 web app e2e tests passed; captured 6 rework screenshots.
+  - Files touched: 10.
+  - Lines touched: 1126.
+  - Reopenings: 0.
+
