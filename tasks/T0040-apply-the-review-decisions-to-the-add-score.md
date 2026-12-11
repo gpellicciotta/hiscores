@@ -45,3 +45,7 @@ Size estimate: 10 files, 220 lines
 ## Execution Log
 - [2026-12-09] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Verify]**
+  The new disabled-state tests failed before implementation because both buttons were enabled.
+
