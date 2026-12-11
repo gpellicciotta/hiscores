@@ -58,3 +58,6 @@ Size estimate: 8 files, 450 lines
 - [2026-12-11] **[Verify]**
   Implementation and visual verification remain incomplete. Committed failing regression tests; no external dependency was identified.
 
+- [2026-12-11] **[Decided]**
+  Claude Code took over from Codex; batch routes serve bulk actions, while single-row restore and delete keep their specific routes and error texts.
+
