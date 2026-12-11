@@ -1,11 +1,11 @@
 ---
 id: T0037
-owner: ~
-needs: [T0035]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0037-add-the-todos-side-bar-three-dot-view
+worktree: .plan/work/T0037-add-the-todos-side-bar-three-dot-view
+status: active
+started_at: "2026-12-11T14:15:14Z"
 ended_at: —
 review: agent
 preview: none
