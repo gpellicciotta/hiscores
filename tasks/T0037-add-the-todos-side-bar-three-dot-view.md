@@ -52,3 +52,8 @@ Size estimate: 10 files, 400 lines
 - [2026-12-11] **[Decided]**
   Close button sits in the top bar before the account button as in Todos; visitor Settings opens a /settings alias of Account until T0041.
 
+- [2026-12-11] **[Implement]**
+  Built the side bar toggle, rail, resize, and owned games, the view menu slot, the top bar close button with Escape, and the visitor menu.
+  - Undeclared: help.spec.js and views.spec.js gained a games mock and visitor navigation.
+  - New: view-actions.js, img/icons.svg, view-actions.test.js.
+
