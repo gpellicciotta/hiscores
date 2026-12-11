@@ -1,11 +1,11 @@
 ---
 id: T0039
-owner: ~
-needs: ['T0038']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0039-move-the-leaderboard-actions-into-the-three-dot
+worktree: .plan/work/T0039-move-the-leaderboard-actions-into-the-three-dot
+status: active
+started_at: "2026-12-11T16:30:03Z"
 ended_at: —
 review: agent
 preview: none
