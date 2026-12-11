@@ -1,7 +1,7 @@
 ---
 id: T0043
 owner: ~
-needs: [T0042]
+needs: []
 branch: —
 worktree: —
 status: suspended
@@ -14,12 +14,25 @@ protocol: standard
 # T0043: Move the web app close button to the position Todos settles on in its current redesign
 
 ## Goals
-Move the web app close button to the position Todos settles on in its current redesign.
+Redraw the close button of Settings, Recycle bin, Help, Inbox, and Sharing tokens per Todos T0440.
+It becomes a borderless top-bar icon button right before the account button, after the bell and three-dot menu.
+Remove the in-view close button and its room; keep Escape, the return target, and accessible names.
+The owner approved the T0035 wireframes on 2026-12-11 except this position.
+Change only design documents, no application code.
+Completion check: `python scripts/devops.py check`
+Size estimate: 2 files, 120 lines
+
+### Declared Files
+- docs/design/ui-wireframes.html
+- docs/specs/visual-style-guide.md
+- CHANGELOG.md
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0043.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read Todos T0440, its wireframes, and the hiscores wireframes and visual style guide.
+- [ ] **[Verify]**    Screenshot the affected wireframe states before the change at 390 and 1280 px.
+- [ ] **[Implement]** Move the close button into the top bar in the wireframes and style guide.
+- [ ] **[Verify]**    Screenshot at 360, 390, and 1280 px, light and dark, and run the check.
+- [ ] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
