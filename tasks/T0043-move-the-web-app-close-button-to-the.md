@@ -30,7 +30,7 @@ Size estimate: 2 files, 120 lines
 ## Task Execution Steps
 - [x] **[Read]**      Read Todos T0440, its wireframes, and the hiscores wireframes and visual style guide.
 - [x] **[Verify]**    Screenshot the affected wireframe states before the change at 390 and 1280 px.
-- [ ] **[Implement]** Move the close button into the top bar in the wireframes and style guide.
+- [x] **[Implement]** Move the close button into the top bar in the wireframes and style guide.
 - [ ] **[Verify]**    Screenshot at 360, 390, and 1280 px, light and dark, and run the check.
 - [ ] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
