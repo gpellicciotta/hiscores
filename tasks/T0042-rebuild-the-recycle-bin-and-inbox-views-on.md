@@ -1,0 +1,45 @@
+---
+id: T0042
+owner: ~
+needs: [T0041]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0042: Rebuild the Recycle bin and Inbox views on the Todos pattern
+
+## Goals
+Recycle bin: find field, type filter, checkboxes, bulk Restore and Delete through the batch routes, days left, and Empty in the three-dot menu with an inline question.
+Inbox: sticky selection toolbar, only Open per row, bulk actions through the batch routes, and live refresh.
+Both lose their Danger zone and gain the close button.
+Follow the approved wireframes.
+Completion check: `python scripts/devops.py check`
+Size estimate: 8 files, 450 lines
+
+### Declared Files
+- webapp/src/js/views/recycle-bin.js
+- webapp/src/js/views/inbox.js
+- webapp/src/js/api.js
+- webapp/src/css/app.css
+- webapp/src/service-worker.js
+- webapp/tests/e2e/recycle-bin.spec.js
+- webapp/tests/e2e/inbox.spec.js
+- CHANGELOG.md
+
+## Task Execution Steps
+- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [ ] **[Implement]** Author failing tests for the new behavior.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Rebuild both views.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
