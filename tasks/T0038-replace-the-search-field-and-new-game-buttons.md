@@ -119,3 +119,6 @@ Size estimate: 8 files, 300 lines
   - [Before](T0038-replace-the-search-field-and-new-game-buttons/before-retry-games-mobile-light.png) and [after](T0038-replace-the-search-field-and-new-game-buttons/after-retry-games-mobile-light.png).
   - [Desktop](T0038-replace-the-search-field-and-new-game-buttons/after-retry-my-games-desktop-dark.png) and [gallery](T0038-replace-the-search-field-and-new-game-buttons/after-retry-gallery-mobile-dark.png).
 
+- [2026-12-11] **[Verify]**
+  Ran python scripts/devops.py check; web-app Playwright PID 35644 and server PID 32352. Output is retained with the proof.
+
