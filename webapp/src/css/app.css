@@ -8,10 +8,135 @@
     padding-inline-end: max(var(--gutter), env(safe-area-inset-right));
 }
 
-/* Round account button: primary ground so the initials stand out from the top bar. */
-.account-menu__button > .avatar {
+/* Round account button: primary ground so the initials stand out from the top bar; the visitor's person glyph sits on a sunken ground. */
+.account-menu__button > .avatar--initials {
     background-color: var(--color-primary);
     color: var(--color-on-primary);
+}
+
+.account-menu__button > .avatar:not(.avatar--initials) {
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text);
+}
+
+/* The brand name truncates before any top-bar button moves or clips on a narrow screen. */
+.app__brand {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+}
+
+.app__brand > span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Visitors have no bottom bar, so below 64rem their nav toggle and side bar drawer stay out of the top bar. */
+@media (width < 64rem) {
+    .app:not(:has(> .app__bottom-nav)) > .app__top-bar > .app__nav-toggle {
+        display: none;
+    }
+}
+
+/* The view actions slot holds the three-dot button of the shown view just before the account button; it hides while empty. */
+.app__view-actions {
+    display: flex;
+    align-items: center;
+}
+
+.app__view-actions[hidden],
+.app__view-close[hidden] {
+    display: none;
+}
+
+/* Side bar entries: labels clip with an ellipsis; owned games sit indented under My games with a monogram for the rail. */
+.app__sidebar .nav-item__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app__sidebar .nav-item--sub {
+    padding-inline-start: calc(var(--space-3) + var(--icon-md) + var(--space-3));
+}
+
+.nav-item__mark {
+    display: none;
+    flex: none;
+    place-items: center;
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+    border-radius: var(--radius-chip);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-tight);
+}
+
+.app__nav-item[aria-current='page'] .nav-item__mark {
+    color: var(--color-primary);
+}
+
+/*
+ * Side bar separator: an 8 px hit area on the inner edge of the open side bar from 64rem,
+ * with a 2 px line in the focus color on hover, focus, and drag. The line is the only focus mark.
+ */
+.panel-resize {
+    display: none;
+}
+
+@media (width >= 64rem) {
+    .app {
+        position: relative;
+    }
+
+    /* The rail: owned games move their monogram into the glyph column, and the separator leaves. */
+    .app:has(> .app__top-bar > .app__nav-toggle[aria-expanded='false']) > .app__sidebar .nav-item--sub {
+        padding-inline-start: var(--space-3);
+    }
+
+    .app:has(> .app__top-bar > .app__nav-toggle[aria-expanded='false']) > .app__sidebar .nav-item__mark {
+        display: grid;
+    }
+
+    .panel-resize {
+        position: absolute;
+        inset-block: 0;
+        z-index: var(--layer-sticky);
+        display: block;
+        grid-area: sidebar;
+        inset-inline-start: calc(100% - 4px);
+        inline-size: 8px;
+        cursor: col-resize;
+        touch-action: none;
+        background: transparent;
+        outline: none;
+        box-shadow: none;
+    }
+
+    .app:has(> .app__top-bar > .app__nav-toggle[aria-expanded='false']) > .panel-resize,
+    .app:has(> .app__sidebar[hidden]) > .panel-resize {
+        display: none;
+    }
+
+    .panel-resize::after {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 3px;
+        inline-size: 2px;
+        background-color: transparent;
+        content: '';
+    }
+
+    .panel-resize:hover::after,
+    .panel-resize:focus-visible::after,
+    .panel-resize[data-dragging]::after {
+        background-color: var(--color-focus);
+    }
 }
 
 /* Main area: sections stacked; the shell places and pads the area, centering it at the width option. */

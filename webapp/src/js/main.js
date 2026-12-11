@@ -9,6 +9,7 @@ import { CALLBACK_ROUTE, createPendingSignIn, createSessionStore, randomState, s
 import { fetchUnreadCount } from './notifications.js';
 import { matchRoute, parseHash } from './router.js';
 import { createShell } from './shell.js';
+import { createViewMenu } from './view-actions.js';
 import { showAccount } from './views/account.js';
 import { showAuthCallback } from './views/auth-callback.js';
 import { showSignedInScore, showTokenScore } from './views/add-score.js';
@@ -42,6 +43,8 @@ const ROUTES = [
     { pattern: '/my-games', show: showMyGames },
     { pattern: '/my-scores', show: showMyScores },
     { pattern: '/account', show: showAccount },
+    // Visitors reach Settings from their menu; it shows the Account view until that view becomes Settings.
+    { pattern: '/settings', show: showAccount },
     { pattern: '/bin', show: showRecycleBin },
     { pattern: '/inbox', show: showInbox },
     { pattern: '/help', show: showHelp },
@@ -77,8 +80,28 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
         onSignIn: () => app.startSignIn(win.location.hash || '#/')
     });
     let leave = null;
+    let viewMenus = [];
     let notificationPoller = null;
     let notificationSequence = 0;
+    let gamesSequence = 0;
+
+    /** Ask the server for the games the user owns and list them in the side bar; a failure keeps the last list. */
+    async function refreshOwnedGames() {
+        const mine = ++gamesSequence;
+        if (!token) {
+            shell.setOwnedGames([]);
+            return;
+        }
+        try {
+            const games = await api.listGames({ 'owner-id': 'me' });
+            if (mine === gamesSequence && token) {
+                shell.setOwnedGames(games);
+            }
+        }
+        catch {
+            // Keep the last known games until the next route change.
+        }
+    }
 
     /** Ask the server for the unread notification count and update the bell badge. */
     async function refreshUnreadCount() {
@@ -154,6 +177,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
             renderShell();
             syncNotificationPolling();
             refreshUnreadCount();
+            refreshOwnedGames();
             win.location.replace(result.returnTo.startsWith('#/') ? result.returnTo : '#/');
         },
         /**
@@ -185,6 +209,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
             expired = false;
             syncNotificationPolling();
             renderShell();
+            refreshOwnedGames();
             win.location.hash = '#/';
             await revoke;
             toaster.show('You are signed out.');
@@ -198,6 +223,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
         expired = true;
         syncNotificationPolling();
         renderShell();
+        refreshOwnedGames();
         if (parseHash(win.location.hash).path !== '/auth-callback') {
             route();
         }
@@ -212,11 +238,29 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
     function route() {
         leave?.();
         leave = null;
+        for (const menu of viewMenus) {
+            menu.destroy();
+        }
+        viewMenus = [];
         const { path, query } = parseHash(win.location.hash);
         const match = matchRoute(ROUTES, path);
         const show = match?.route.show ?? showNotFound;
         shell.setCurrent(path);
-        const result = show({ root, params: match?.params ?? {}, query, api, app, win, toaster, appName: APP_NAME });
+        // A route change follows creating, renaming, or deleting a game, so the side bar refreshes the owned games.
+        if (token && path !== '/auth-callback') {
+            refreshOwnedGames();
+        }
+        /**
+         * Put a three-dot menu for the shown view in the top bar; it leaves with the view.
+         * @param {{label: string, items: Array<object>}} options the menu, as for createViewMenu
+         * @returns {{setLabel: (label: string) => void, destroy: () => void}} the menu controller
+         */
+        const viewActions = options => {
+            const menu = createViewMenu(doc, shell.viewActionsSlot, options);
+            viewMenus.push(menu);
+            return menu;
+        };
+        const result = show({ root, params: match?.params ?? {}, query, api, app, win, toaster, appName: APP_NAME, viewActions });
         leave = typeof result === 'function' ? result : null;
     }
 

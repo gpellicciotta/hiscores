@@ -268,7 +268,7 @@ test.describe('my games', () => {
         await page.goto('/#/my-games');
         await expect(page.getByRole('heading', { name: 'My games', level: 1 })).toBeVisible();
         await expect(page.getByText('2 games')).toBeVisible();
-        await expect(page.getByRole('link', { name: 'Snake' })).toHaveAttribute('href', '#/games/2');
+        await expect(page.locator('#main').getByRole('link', { name: 'Snake' })).toHaveAttribute('href', '#/games/2');
         await expect(page.getByText('Top 100')).toBeVisible();
         expect(requests.some(request => request.startsWith('GET /api/games?owner-id=me|Bearer session-token'))).toBe(true);
     });
@@ -327,10 +327,13 @@ test.describe('my scores', () => {
 });
 
 test.describe('navigation', () => {
-    test('shows the main navigation to signed-in users only', async ({ page }) => {
+    test('shows visitors Games in the wide side bar and no bottom bar', async ({ page }) => {
         await mockApi(page, { 'GET /api/games': [] });
         await page.goto('/');
-        await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+        await expect(page.locator('.app__bottom-nav')).toHaveCount(0);
+        await expect(page.locator('.app__sidebar a')).toHaveText(['Games']);
+        const wide = await page.evaluate(() => window.innerWidth >= 1024);
+        await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(wide ? 1 : 0);
     });
 
     test('reaches My games and My scores from the navigation', async ({ page }) => {

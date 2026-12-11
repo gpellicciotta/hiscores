@@ -39,7 +39,7 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
   Replaces the floating button; visitors see search only; see [ui-wireframes.html](../design/ui-wireframes.html#dashboard).
 
 - `app__view-actions`: top-bar three-dot actions menu before the account button on Leaderboard and Recycle bin.
-  Uses a local `more-vertical` glyph so `support.webapp` stays unchanged; see [ui-wireframes.html](../design/ui-wireframes.html#leaderboard).
+  Uses the `more-vertical` glyph of the local `img/icons.svg` sprite; see [ui-wireframes.html](../design/ui-wireframes.html#leaderboard).
 
 - `nav-item--sub`, `nav-item__mark`, and `panel-resize--sidebar`: owned games under My games, icon-rail monograms, and sidebar resize handle.
   Follows the Todos sidebar pattern; see [ui-wireframes.html](../design/ui-wireframes.html#dashboard).

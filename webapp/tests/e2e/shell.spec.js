@@ -81,15 +81,38 @@ async function mockApi(page, answers) {
 }
 
 test.describe('user menu and notification bell', () => {
-    test('shows only Sign in to a signed-out visitor, with no bell, menu, sidebar, or dashboard Settings link', async ({ page }) => {
+    test('gives a signed-out visitor Sign in and a visitor menu with Settings and Help, with no bell', async ({ page }) => {
         const problems = watch(page);
-        await mockApi(page, { 'GET /api/games': GAMES });
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/status': STATUS, 'GET /api/changelog': { releases: [] } });
         await page.goto('/');
         await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
         await expect(page.locator('.app__notifications-button')).toHaveCount(0);
-        await expect(page.locator('.account-menu__button')).toHaveCount(0);
-        await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
-        await expect(page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+        await expect(page.locator('.app__bottom-nav')).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Visitor' }).click();
+        await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Help']);
+        await page.getByRole('menuitem', { name: 'Help' }).click();
+        await expect(page).toHaveURL(/#\/help$/u);
+        await expect(page.getByRole('heading', { name: 'Help', level: 1 })).toBeVisible();
+
+        await page.getByRole('button', { name: 'Visitor' }).click();
+        await page.getByRole('menuitem', { name: 'Settings' }).click();
+        await expect(page).toHaveURL(/#\/settings$/u);
+        await expect(page.getByRole('heading', { name: 'Sign in to manage your account' })).toBeVisible();
+        await page.getByRole('button', { name: 'Visitor' }).click();
+        await expect(page.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
+        await page.keyboard.press('Escape');
+
+        const wide = await page.evaluate(() => window.innerWidth >= 1024);
+        const games = page.locator('.app__sidebar').getByRole('link', { name: 'Games', exact: true });
+        if (wide) {
+            await expect(games).toBeVisible();
+            await expect(page.locator('.app__sidebar').getByRole('link')).toHaveText(['Games']);
+        }
+        else {
+            await expect(page.locator('.app__nav-toggle')).toBeHidden();
+            await expect(games).toBeHidden();
+        }
         expect(problems).toEqual([]);
     });
 
@@ -241,5 +264,223 @@ test.describe('user menu and notification bell', () => {
         await page.clock.fastForward(60_500);
         await expect(page.getByRole('link', { name: 'Inbox, 2 unread' })).toBeVisible();
         expect(calls).toBe(2);
+    });
+});
+
+test.describe('side bar', () => {
+    test('cycles open, rail, and hidden on wide screens and remembers the state after a reload', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, USER);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES });
+        await page.goto('/');
+        const wide = await page.evaluate(() => window.innerWidth >= 1024);
+        const toggle = page.locator('.app__nav-toggle');
+        const sidebar = page.locator('.app__sidebar');
+        if (!wide) {
+            await expect(toggle).toBeHidden();
+            await expect(page.locator('.app__bottom-nav').getByRole('link')).toHaveText(['Games', 'My games', 'My scores']);
+            expect(problems).toEqual([]);
+            return;
+        }
+        await expect(toggle).toHaveAttribute('aria-label', 'Collapse navigation');
+        await expect(sidebar).toBeVisible();
+        const openWidth = (await sidebar.boundingBox()).width;
+
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-label', 'Hide navigation');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(sidebar).toBeVisible();
+        expect((await sidebar.boundingBox()).width).toBeLessThan(openWidth / 2);
+
+        await page.reload();
+        await expect(toggle).toHaveAttribute('aria-label', 'Hide navigation');
+        expect((await sidebar.boundingBox()).width).toBeLessThan(openWidth / 2);
+
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-label', 'Show navigation');
+        await expect(sidebar).toBeHidden();
+        await page.reload();
+        await expect(sidebar).toBeHidden();
+
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-label', 'Collapse navigation');
+        await expect(sidebar).toBeVisible();
+        expect(problems).toEqual([]);
+    });
+
+    test('lists the owned games under My games and marks the shown game current', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, USER);
+        const requests = await mockApi(page, {
+            'GET /api/games': GAMES,
+            'GET /api/notifications': NOTES,
+            'GET /api/games/2': GAMES[0],
+            'GET /api/games/2/scores': { elements: [], 'page-size': 25, 'start-bookmark': null, 'end-bookmark': null }
+        });
+        await page.goto('/#/games/2');
+        const sidebar = page.locator('.app__sidebar');
+        // Phones hide the side bar, so CSS locators, which include hidden elements, check it at every width.
+        await expect(sidebar.locator('a')).toHaveText(['Games', 'My games', 'SSnake', 'My scores']);
+        // The side bar holds only its lists: no stray text such as a "null" left by an absent end list.
+        expect(await sidebar.evaluate(nav => [...nav.childNodes].map(node => node.nodeName))).toEqual(['UL']);
+        const snake = sidebar.locator('a[data-nav-game="2"]');
+        await expect(snake).toHaveAttribute('href', '#/games/2');
+        await expect(snake).toHaveAttribute('aria-current', 'page');
+        await expect(snake.locator('.nav-item__mark')).toHaveAttribute('aria-hidden', 'true');
+        await expect(sidebar.locator('a[data-nav="Games"]')).not.toHaveAttribute('aria-current', 'page');
+        if (await page.evaluate(() => window.innerWidth >= 1024)) {
+            await expect(sidebar.getByRole('link', { name: 'Snake' })).toBeVisible();
+        }
+        else {
+            await expect(page.locator('.app__bottom-nav a[data-nav="Games"]')).toHaveAttribute('aria-current', 'page');
+        }
+        expect(requests).toContain('GET /api/games');
+        expect(problems).toEqual([]);
+    });
+
+    test('names owned games and entries in rail tooltips without the monogram', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, USER);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES });
+        await page.goto('/');
+        const sidebar = page.locator('.app__sidebar');
+        await expect(sidebar.locator('a[data-nav-game="2"]')).toHaveAttribute('title', 'Snake');
+        await expect(sidebar.locator('a[data-nav="My games"]')).toHaveAttribute('title', 'My games');
+        if (await page.evaluate(() => window.innerWidth < 1024)) {
+            expect(problems).toEqual([]);
+            return;
+        }
+        await page.locator('.app__nav-toggle').click();
+        await expect(page.locator('.app__nav-toggle')).toHaveAttribute('aria-label', 'Hide navigation');
+        await sidebar.locator('a[data-nav-game="2"]').hover();
+        await expect(page.locator('.tooltip--label').filter({ hasText: 'Snake' })).toBeVisible();
+        await expect(page.locator('.tooltip--label').filter({ hasText: 'S Snake' })).toHaveCount(0);
+        expect(problems).toEqual([]);
+    });
+
+    test('resizes the open side bar with the keyboard and keeps the width after a reload', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, USER);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES });
+        await page.goto('/');
+        const separator = page.getByRole('separator', { name: 'Resize navigation sidebar' });
+        if (await page.evaluate(() => window.innerWidth < 1024)) {
+            await expect(separator).toBeHidden();
+            expect(problems).toEqual([]);
+            return;
+        }
+        const sidebar = page.locator('.app__sidebar');
+        const before = (await sidebar.boundingBox()).width;
+        await separator.focus();
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowRight');
+        await expect.poll(async () => Math.round((await sidebar.boundingBox()).width - before)).toBe(32);
+        await page.reload();
+        await expect.poll(async () => Math.round((await sidebar.boundingBox()).width - before)).toBe(32);
+        await separator.focus();
+        await page.keyboard.press('Enter');
+        await expect.poll(async () => Math.round((await sidebar.boundingBox()).width)).toBe(Math.round(before));
+        expect(problems).toEqual([]);
+    });
+});
+
+test.describe('view close button and view menu slot', () => {
+    test('closes a utility view from the top bar or with Escape, back to the last primary view', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, USER);
+        await mockApi(page, {
+            'GET /api/games': GAMES,
+            'GET /api/notifications': NOTES,
+            'GET /api/status': STATUS,
+            'GET /api/changelog': { releases: [] },
+            'GET /api/users/me/scores': { elements: [], 'page-size': 50, 'start-bookmark': null, 'end-bookmark': null }
+        });
+        await page.goto('/#/my-scores');
+        await expect(page.getByRole('button', { name: /^Close/u })).toHaveCount(0);
+
+        await page.goto('/#/help');
+        const close = page.getByRole('button', { name: 'Close Help' });
+        await expect(close).toBeVisible();
+        const closeBox = await close.boundingBox();
+        const accountBox = await page.getByRole('button', { name: 'Hilde Jansen' }).boundingBox();
+        expect(closeBox.x).toBeLessThan(accountBox.x);
+        await close.click();
+        await expect(page).toHaveURL(/#\/my-scores$/u);
+        await expect(page.getByRole('button', { name: /^Close/u })).toHaveCount(0);
+        // Move the pointer off the close button's spot so reopening it does not open a label tooltip that takes Escape first.
+        await page.mouse.move(0, 0);
+
+        await page.goto('/#/inbox');
+        await expect(page.getByRole('button', { name: 'Close the inbox' })).toBeVisible();
+        await page.locator('body').press('Escape');
+        await expect(page).toHaveURL(/#\/my-scores$/u);
+        expect(problems).toEqual([]);
+    });
+
+    test('places the visitor close button between Sign in and the visitor menu, and closes with it or Escape', async ({ page }) => {
+        const problems = watch(page);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/status': STATUS, 'GET /api/changelog': { releases: [] } });
+        await page.goto('/#/help');
+        const close = page.getByRole('button', { name: 'Close Help' });
+        await expect(close).toBeVisible();
+        const signIn = await page.getByRole('button', { name: 'Sign in' }).boundingBox();
+        const closeBox = await close.boundingBox();
+        const visitor = await page.getByRole('button', { name: 'Visitor' }).boundingBox();
+        expect(closeBox.x).toBeGreaterThan(signIn.x + signIn.width - 1);
+        expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(visitor.x + 1);
+        await expect(close).not.toHaveAttribute('title');
+        await close.hover();
+        await expect(page.locator('.tooltip--label').filter({ hasText: 'Close Help' })).toBeVisible();
+        await close.click();
+        await expect(page).toHaveURL(/#\/$/u);
+        await page.mouse.move(0, 0);
+
+        await page.goto('/#/settings');
+        await expect(page.getByRole('button', { name: 'Close Settings' })).toBeVisible();
+        await page.locator('body').press('Escape');
+        await expect(page).toHaveURL(/#\/$/u);
+        expect(problems).toEqual([]);
+    });
+
+    test('keeps Escape for an open menu instead of closing the view', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, USER);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES, 'GET /api/status': STATUS, 'GET /api/changelog': { releases: [] } });
+        await page.goto('/#/help');
+        await page.getByRole('button', { name: 'Hilde Jansen' }).click();
+        await expect(page.getByRole('menu')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('menu')).toBeHidden();
+        await expect(page).toHaveURL(/#\/help$/u);
+        expect(problems).toEqual([]);
+    });
+
+    test('fills the view menu slot before the account button and empties it when the view leaves', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, USER);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES });
+        await page.goto('/');
+        const slot = page.locator('[data-view-actions]');
+        await expect(slot).toBeHidden();
+        await page.evaluate(async () => {
+            const { createViewMenu } = await import('./js/view-actions.js');
+            window.chosen = [];
+            window.viewMenu = createViewMenu(document, document.querySelector('[data-view-actions]'), {
+                label: 'Games actions',
+                items: [{ label: 'Refresh', onSelect: () => window.chosen.push('refresh') }, { label: 'My games', href: '#/my-games' }]
+            });
+        });
+        const more = page.getByRole('button', { name: 'Games actions' });
+        await expect(slot).toBeVisible();
+        await expect(more.locator('use')).toHaveAttribute('href', 'img/icons.svg#icon-more-vertical');
+        expect((await more.boundingBox()).x).toBeLessThan((await page.getByRole('button', { name: 'Hilde Jansen' }).boundingBox()).x);
+        await more.click();
+        await expect(page.getByRole('menu', { name: 'Games actions' }).getByRole('menuitem')).toHaveText(['Refresh', 'My games']);
+        await page.getByRole('menuitem', { name: 'Refresh' }).click();
+        expect(await page.evaluate(() => window.chosen)).toEqual(['refresh']);
+        await page.evaluate(() => window.viewMenu.destroy());
+        await expect(slot).toBeHidden();
+        await expect(more).toHaveCount(0);
+        expect(problems).toEqual([]);
     });
 });

@@ -14,6 +14,7 @@ A summarized overview of all changes, per version of this project.
 - DevEx: Capped Vitest at two workers per run to reduce machine load; override with `VITEST_MAX_WORKERS`.
 - DevEx: Capped Playwright at two workers per run to reduce machine load; override with `PW_WORKERS`.
 - BackEnd: Allowed players to delete and restore their own scores, and added batch recycle bin and notification routes.
+- FrontEnd: Added the Todos side bar toggle, rail, resize, owned games, view menu slot, close button, and visitor menu.
 - DevOps: Fixed `devops.py versions {{version}}`, which left the web app and Admin Console manifests and `Client-Version` constants at the old version, so the next release check failed: it now sets them too.
 
 ## v0.2.0 [released: 2026-12-09]

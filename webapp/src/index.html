@@ -19,9 +19,11 @@
 <body class="app app--scroll-main app--width-content">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="app__top-bar">
+        <button class="app__nav-toggle icon-button" type="button" popovertarget="app-nav" aria-controls="app-nav" aria-expanded="true" aria-label="Collapse navigation" data-app-nav-toggle><svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-nav-collapse"/></svg></button>
         <a class="app__brand" href="#/"><img class="app__brand-logo" src="img/hiscores-icon.svg" alt="" width="32" height="32"><span>Hiscores</span></a>
         <div class="app__top-actions" data-top-actions></div>
     </header>
+    <nav class="app__sidebar" id="app-nav" aria-label="Main" popover="auto"></nav>
     <div class="app__banners" data-banners>
         <div class="banner banner--warning" role="status" data-offline-banner hidden>
             <svg class="icon" aria-hidden="true" focusable="false"><use href="vendor/design/looks/bright/icons.svg#icon-alert"/></svg>
