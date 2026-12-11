@@ -63,3 +63,6 @@ Size estimate: 10 files, 400 lines
 - [2026-12-11] **[Verify]**
   devops.py check passed with 204 unit and 572 web app end-to-end tests; 28 before and after screenshots verified; see validation-proof.md.
 
+- [2026-12-11] **[Implement]**
+  Size note: 10 counted files and 1056 lines exceed the large line; the shell pieces share one controller and its tests, so a split would not merge on its own.
+
