@@ -60,3 +60,6 @@ Size estimate: 5 files, 200 lines
 - [2026-12-11] **[Implement]**
   Added role-sensitive actions, score deletion confirmation, and Undo restoration.
 
+- [2026-12-11] **[Doc]**
+  Updated the changelog and visual style guide.
+
