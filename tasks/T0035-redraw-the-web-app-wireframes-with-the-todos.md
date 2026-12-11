@@ -5,9 +5,9 @@ session: antigravity-20261209-c06603
 needs: []
 branch: task/T0035-redraw-the-web-app-wireframes-with-the-todos
 worktree: .plan/work/T0035-redraw-the-web-app-wireframes-with-the-todos
-status: active
+status: completed
 started_at: "2026-12-09T19:24:21Z"
-ended_at: —
+ended_at: "2026-12-11T14:14:44Z"
 review: human
 preview: none
 protocol: standard
@@ -19,6 +19,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-09T19:45:32Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 3a02f42d49a7ec39e5b58acb3f7105ac721d0d2b
 ---
 # T0035: Redraw the web app wireframes with the Todos UI patterns and the review decisions of 2026-12-09
 
@@ -80,4 +81,7 @@ Size estimate: 4 files, 400 lines
 
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
