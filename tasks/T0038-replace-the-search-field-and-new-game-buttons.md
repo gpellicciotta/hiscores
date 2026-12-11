@@ -49,3 +49,6 @@ Size estimate: 8 files, 300 lines
 - [2026-12-11] **[Verify]**
   Unit cases: blank and duplicate names, filtering, Enter and Escape. End-to-end: search, create, open editor, and visitor search-only.
 
+- [2026-12-11] **[Verify]**
+  Baseline browser test passed in four viewports; red unit suite fails because add-bar.js is not implemented. Work remains incomplete.
+
