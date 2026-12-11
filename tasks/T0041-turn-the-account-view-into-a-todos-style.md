@@ -61,3 +61,6 @@ Size estimate: 9 files, 300 lines
 - [2026-12-11] **[Verify]**
   Project check passed; after the final Help text change, 214 web unit tests and 32 Help browser tests passed. Evidence is in validation-proof.md.
 
+- [2026-12-11] **[Implement]**
+  Reworked Settings cards, menu routing, and Help release rendering; preserved the account route alias.
+
