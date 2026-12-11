@@ -12,4 +12,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0042 [needs: T0041] Rebuild the Recycle bin and Inbox views on the Todos pattern.
 
 ## Backlog
-- [~] T0043 [owner: @claude-code] Move the web app close button to the position Todos settles on in its current redesign.
+- [x] T0043 Move the web app close button to the position Todos settles on in its current redesign.
