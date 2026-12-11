@@ -1,42 +1,109 @@
 ## Walkthrough & Validation
 
-Command: npx playwright test tests/e2e/recycle-bin.spec.js tests/e2e/inbox.spec.js --grep filters entries and restores|discards selected notifications --project desktop-light --reporter=line (exit 1)
+### Summary
+- Recycle bin: find field, type filter, checkboxes with Shift ranges, days left, and batch Restore {n} and Delete {n} permanently.
+- Recycle bin: Empty recycle bin moved to the three-dot menu with an inline toolbar question; Danger zone removed.
+- Inbox: sticky toolbar with Select all, count, Mark read, and Discard; cards keep only Open; Danger zone removed.
+- Inbox: bulk actions use `POST /api/notifications/read` and `/discard`; the open view refreshes every minute.
+- API client: `restoreBinEntries`, `purgeBinEntries`, `markNotificationsRead`, `discardNotifications`, split into batches of 200.
+- Screenshots: [screenshots/](screenshots/) holds before and after captures for four projects.
+
+### Red: new unit tests before the rebuild
+
+Command: `npx vitest run tests/unit/recycle-bin.test.js tests/unit/api.test.js` in `webapp/` (exit 1)
 
 ```text
-[... 36 lines omitted ...]
-    > 73 |         await expect(page.getByRole('searchbox', { name: /find/i })).toBeVisible({ timeout: 5000 });
-         |                                                                      ^
-      74 |         await page.getByRole('searchbox', { name: /find/i }).fill('snake');
-      75 |         await expect(page.locator('li[data-bin-id]')).toHaveCount(2);
-      76 |         await page.getByRole('checkbox', { name: /select all/i }).check();
-        at C:\Dev-Projects\hiscores\.plan\work\T0042-rebuild-the-recycle-bin-and-inbox-views-on\webapp\tests\e2e\recycle-bin.spec.js:73:70
+ ❯ tests/unit/api.test.js (51 tests | 7 failed) 36ms
+ ❯ tests/unit/recycle-bin.test.js (25 tests | 17 failed) 31ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/api.test.js > createApiClient endpoints > restoreBinEntries calls [object Object] POST
+ FAIL  tests/unit/api.test.js > createApiClient batch routes > splits more than 200 items into several requests and merges their answers
+ FAIL  tests/unit/recycle-bin.test.js > describeDeletion > counts the calendar days since the deletion and the days left
+ FAIL  tests/unit/recycle-bin.test.js > matchEntries > finds text in the description, ignoring case, accents, and surrounding spaces
+ FAIL  tests/unit/recycle-bin.test.js > select > extends a ranged click from the anchor to the row, in either direction
+[... 19 lines omitted ...]
+```
 
-    Error Context: test-results\recycle-bin-recycle-bin-fi-7e865-es-a-selection-in-one-batch-desktop-light\error-context.md
+### Red: new browser tests before the rebuild
 
+Command: `npx playwright test tests/e2e/recycle-bin.spec.js tests/e2e/inbox.spec.js --project desktop-light --reporter=line` in `webapp/` (exit 1)
 
-  2) [desktop-light] › tests\e2e\inbox.spec.js:90:5 › inbox › discards selected notifications in one batch 
+```text
+  21 failed
+    [desktop-light] › tests\e2e\inbox.spec.js:98:5 › inbox › lists each notification as a card with its title, message, time, unread mark, and only Open
+    [desktop-light] › tests\e2e\inbox.spec.js:132:5 › inbox › heads the cards with a sticky toolbar that holds Select all, the count, and the bulk actions
+    [desktop-light] › tests\e2e\inbox.spec.js:186:5 › inbox › marks the selected unread notifications read in one batch
+    [desktop-light] › tests\e2e\inbox.spec.js:198:5 › inbox › discards selected notifications in one batch
+    [desktop-light] › tests\e2e\inbox.spec.js:237:5 › inbox › shows new notifications while it stays open, keeping the selection
+    [desktop-light] › tests\e2e\recycle-bin.spec.js:125:5 › recycle bin › finds entries by text, counts the matches, and resets
+    [desktop-light] › tests\e2e\recycle-bin.spec.js:148:5 › recycle bin › filters entries and restores a selection in one batch
+    [desktop-light] › tests\e2e\recycle-bin.spec.js:193:5 › recycle bin › deletes a selection in one batch after an inline question
+    [desktop-light] › tests\e2e\recycle-bin.spec.js:279:5 › recycle bin › empties the bin from the three-dot menu after an inline question
+[... 12 lines omitted ...]
+  18 passed (6.0m)
+```
 
-    Error: expect(received).toBe(expected) // Object.is equality
+### Green: both browser specs in all four projects
 
-    Expected: true
-    Received: false
+Command: `npx playwright test tests/e2e/recycle-bin.spec.js tests/e2e/inbox.spec.js --reporter=line` in `webapp/` (exit 0)
 
-    Call Log:
-    - Timeout 5000ms exceeded while waiting on the predicate
+```text
+[... 154 progress lines omitted ...]
+[153/156] [mobile-dark] › tests\e2e\recycle-bin.spec.js:270:5 › recycle bin › keeps the row and reports a failed permanent deletion
+  156 passed (49.4s)
+```
 
-      93 |         await card(page, 87).getByRole('checkbox').check();
-      94 |         await page.getByRole('button', { name: 'Discard', exact: true }).click();
-    > 95 |         await expect.poll(() => log.writes.some(write => write.path === '/api/notifications/discard')).toBe(true);
-         |                                                                                                        ^
-      96 |     });
-      97 |     test('asks a visitor to sign in', async ({ page }) => {
-      98 |         await mockApi(page, {});
-        at C:\Dev-Projects\hiscores\.plan\work\T0042-rebuild-the-recycle-bin-and-inbox-views-on\webapp\tests\e2e\inbox.spec.js:95:104
+### Completion check
 
-    Error Context: test-results\inbox-inbox-discards-selected-notifications-in-one-batch-desktop-light\error-context.md
+Command: `python scripts/devops.py check` (exit 1, at the pre-existing script test failure below)
 
+```text
+Command: "C:\Program Files\nodejs\npm.CMD" run test
+> hiscores-webapp@0.2.1-pre test
+> vitest run
+ Test Files  17 passed (17)
+      Tests  233 passed (233)
+Command: "C:\Program Files\nodejs\npm.CMD" run test
+> hiscores-admin@0.2.1-pre test
+> vitest run
+ Test Files  5 passed (5)
+      Tests  38 passed (38)
+Command: C:\Users\giova\AppData\Local\Programs\Python\Python315\python.exe -m pytest scripts/tests
+E       AttributeError: 'super' object has no attribute 'set_version'. Did you mean '.sync_versions' instead of '.set_version'?
+FAILED scripts\tests\test_devops.py::test_set_version_dry_run_changes_no_file
+FAILED scripts\tests\test_devops.py::test_set_version_also_sets_the_manifests_and_client_version_constants
+FAILED scripts\tests\test_devops.py::test_set_version_leaves_the_manifests_alone_when_the_version_is_invalid
+======================== 3 failed, 63 passed in 2.21s =========================
+**[ERROR]** Finished devops check in 14.4s with status: failed
+```
 
-  2 failed
-    [desktop-light] › tests\e2e\inbox.spec.js:90:5 › inbox › discards selected notifications in one batch 
-    [desktop-light] › tests\e2e\recycle-bin.spec.js:71:5 › recycle bin › filters entries and restores a selection in one batch 
+Lint, design checks, and both unit suites passed before the stop.
+The script test failure also occurs on `main`, unchanged by this task: support-python 3.1.0 renamed `set_version`.
+Follow-up T0441 tracks it.
+The steps after it ran separately, below.
+
+### Remaining check steps: slow tests, browser suites, and Gradle build
+
+Command: `python scripts/devops.py test --slow` (exit 0)
+
+```text
+Command: C:\Dev-Projects\hiscores\.plan\work\T0042-rebuild-the-recycle-bin-and-inbox-views-on\gradlew.bat --console=plain slowTest
+BUILD SUCCESSFUL in 3s
+Command: "C:\Program Files\nodejs\npm.CMD" run test:slow
+[... 674 progress lines omitted ...]
+  636 passed (3.0m)
+Command: "C:\Program Files\nodejs\npm.CMD" run test:slow
+[... 86 progress lines omitted ...]
+  64 passed (18.8s)
+```
+
+Command: `python scripts/devops.py build` (exit 0)
+
+```text
+Command: C:\Dev-Projects\hiscores\.plan\work\T0042-rebuild-the-recycle-bin-and-inbox-views-on\gradlew.bat --console=plain build
+[... 4578 test lines omitted ...]
+> Task :server:check
+> Task :server:build
+BUILD SUCCESSFUL in 14s
+18 actionable tasks: 7 executed, 1 from cache, 10 up-to-date
 ```

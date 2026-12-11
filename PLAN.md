@@ -9,7 +9,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0039 Move the leaderboard actions into the three-dot menu and add per-score delete with Undo.
 - [x] T0040 Apply the review decisions to the add-score, game editor, and sharing token views.
 - [x] T0041 Turn the Account view into a Todos-style Settings view and align the Help view.
-- [~] T0042 [owner: @claude-code] Rebuild the Recycle bin and Inbox views on the Todos pattern.
+- [!] T0042 [reason: needs human size approval (10 files, 1529 lines)] [owner: @claude-code] Rebuild the Recycle bin and Inbox views on the Todos pattern.
 
 ## Backlog
 - [ ] T0441 [protocol: adhoc] Adapt devops.py versions to support-python 3.1, which renamed set_version to sync_versions and breaks three script tests.
