@@ -54,3 +54,6 @@ Size estimate: 5 files, 200 lines
 - [2026-12-11] **[Verify]**
   The required check passed; database-backed repository integration tests were skipped. Evidence and screenshots are in validation-proof.md.
 
+- [2026-12-11] **[Read]**
+  Read the approved review and the Todos menu and Undo implementations.
+
