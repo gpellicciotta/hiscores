@@ -82,3 +82,6 @@ Size estimate: 5 files, 200 lines
 - [2026-12-11] **[Implement]**
   Fixed stale size reloads after deletion and Undo; added regression scenarios for both races.
 
+- [2026-12-11] **[Verify]**
+  Regression failed before the fix and passed in four browser configurations. The full check runs with Playwright PID 23176.
+
