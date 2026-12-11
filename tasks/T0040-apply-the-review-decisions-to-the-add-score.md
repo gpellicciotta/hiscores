@@ -5,9 +5,9 @@ session: codex-20261211-0131aa
 needs: []
 branch: task/T0040-apply-the-review-decisions-to-the-add-score
 worktree: .plan/work/T0040-apply-the-review-decisions-to-the-add-score
-status: active
+status: completed
 started_at: "2026-12-11T16:49:45Z"
-ended_at: —
+ended_at: "2026-12-11T17:03:31Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-11T16:59:36Z"
 reviewed_by: "@codex"
 review_session: codex-20261211-2638a0
 work_duration: 825.5
+completion-commit: de865a68a35aab72a565ea3e16663f37668d61fc
 ---
 # T0040: Apply the review decisions to the add-score, game editor, and sharing token views
 
@@ -84,4 +85,7 @@ Size estimate: 10 files, 220 lines
 - [2026-12-11] **[Review]**
   Round 1 approved by @codex: [Decided]** Approved.
   - Findings: [review-findings-1.md](T0040-apply-the-review-decisions-to-the-add-score/review-findings-1.md).
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
