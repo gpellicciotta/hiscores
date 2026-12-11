@@ -56,3 +56,9 @@ Size estimate: 2 files, 120 lines
   - Thirty after screenshots; no overflow or console errors.
   - Markdown lint passed; full check left to the parent session.
 
+- [2026-12-11] **[Doc]**
+  Added a Docs line under v0.2.1-pre in CHANGELOG.md and linked the screenshots.
+  - [Recycle bin 360 after](T0043-move-the-web-app-close-button-to-the/after-recycle-bin-360-light.png).
+  - [Settings 390 before](T0043-move-the-web-app-close-button-to-the/before-settings-390-light.png).
+  - [Settings 390 after](T0043-move-the-web-app-close-button-to-the/after-settings-390-light.png).
+
