@@ -1,6 +1,7 @@
 ---
 id: T0040
 owner: "@codex"
+session: codex-20261211-0131aa
 needs: []
 branch: task/T0040-apply-the-review-decisions-to-the-add-score
 worktree: .plan/work/T0040-apply-the-review-decisions-to-the-add-score
