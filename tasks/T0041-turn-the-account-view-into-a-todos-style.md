@@ -67,3 +67,6 @@ Size estimate: 9 files, 300 lines
 - [2026-12-11] **[Doc]**
   Updated the changelog and current Help text to describe Settings.
 
+- [2026-12-11] **[Visual]**
+  Compared [before](T0041-turn-the-account-view-into-a-todos-style/before-account-mobile-dark.png) and [after](T0041-turn-the-account-view-into-a-todos-style/after-account-mobile-dark.png) Settings captures.
+
