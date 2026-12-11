@@ -38,3 +38,7 @@ Size estimate: 2 files, 120 lines
 ## Execution Log
 - [2026-12-11] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Read]**
+  Read Todos T0440, commit e7c98946, and the hiscores wireframes; fast-forwarded the worktree branch to main to include T0035.
+
