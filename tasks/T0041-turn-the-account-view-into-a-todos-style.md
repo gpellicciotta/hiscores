@@ -58,3 +58,6 @@ Size estimate: 9 files, 300 lines
   - Captures: companion before-account and after-account PNGs.
   - Captures: companion before-help and after-help PNGs.
 
+- [2026-12-11] **[Verify]**
+  Project check passed; after the final Help text change, 214 web unit tests and 32 Help browser tests passed. Evidence is in validation-proof.md.
+
