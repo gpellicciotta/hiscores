@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 582.3, input: 99810, output: 14585, cache_read: 7671168, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T16:59:36Z"
 ---
 # T0040: Apply the review decisions to the add-score, game editor, and sharing token views
 
@@ -70,4 +73,7 @@ Size estimate: 10 files, 220 lines
 
 - [2026-12-11] **[Visual]**
   See [validation-proof.md](T0040-apply-the-review-decisions-to-the-add-score/validation-proof.md) for before and after screenshot links.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: agent).
 
