@@ -99,3 +99,6 @@ Size estimate: 10 files, 400 lines
 - [2026-12-11] **[Review]**
   Round 2 requested (mode: agent).
 
+- [2026-12-11] **[Verify]**
+  Re-ran the full project check successfully; final output is recorded in validation-proof.md.
+
