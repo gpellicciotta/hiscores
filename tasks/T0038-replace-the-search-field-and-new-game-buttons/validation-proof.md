@@ -161,3 +161,95 @@ BUILD SUCCESSFUL in 19s
 
 The full output is retained in [check-output.txt](check-output.txt).
 The check passed 600 web-app browser tests and 64 Admin Console browser tests.
+
+`npx playwright test tests/e2e/views.spec.js --project=desktop-light --grep "retries a failed" --reporter=line` (in `webapp`, exit 1):
+
+[... 20 lines omitted ...]
+```text
+  1) [desktop-light] › tests\e2e\views.spec.js:117:5 › dashboard › retries a failed availability check with the visible control 
+
+    TimeoutError: locator.click: Timeout 3000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Retry', exact: true })
+
+
+      130 |         await expect(page.getByText('Could not check the game name. Try again.')).toBeVisible();
+      131 |         await expect(search).toHaveValue('Pong');
+    > 132 |         await page.getByRole('button', { name: 'Retry', exact: true }).click({ timeout: 3000 });
+          |                                                                        ^
+      133 |         await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeEnabled();
+      134 |         await page.getByRole('button', { name: 'Add', exact: true }).click();
+      135 |         await expect(page).toHaveURL(/#\/games\/5\/edit$/u);
+        at C:\Dev-Projects\hiscores\.plan\work\T0038-replace-the-search-field-and-new-game-buttons\webapp\tests\e2e\views.spec.js:132:72
+
+    Error Context: test-results\views-dashboard-retries-a--c3865-ck-with-the-visible-control-desktop-light\error-context.md
+
+
+  2) [desktop-light] › tests\e2e\views.spec.js:139:5 › dashboard › retries a failed creation with the visible control 
+
+    TimeoutError: locator.click: Timeout 3000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Retry', exact: true })
+
+
+      154 |         await expect(page.getByText('The game could not be created. Try again.')).toBeVisible();
+      155 |         await expect(search).toHaveValue('Pong');
+    > 156 |         await page.getByRole('button', { name: 'Retry', exact: true }).click({ timeout: 3000 });
+          |                                                                        ^
+      157 |         await expect(page).toHaveURL(/#\/games\/5\/edit$/u);
+      158 |         expect(writes).toBe(2);
+      159 |     });
+        at C:\Dev-Projects\hiscores\.plan\work\T0038-replace-the-search-field-and-new-game-buttons\webapp\tests\e2e\views.spec.js:156:72
+
+    Error Context: test-results\views-dashboard-retries-a--23da2-on-with-the-visible-control-desktop-light\error-context.md
+
+
+  2 failed
+    [desktop-light] › tests\e2e\views.spec.js:117:5 › dashboard › retries a failed availability check with the visible control 
+    [desktop-light] › tests\e2e\views.spec.js:139:5 › dashboard › retries a failed creation with the visible control 
+```
+
+`npx playwright test tests/e2e/visual-retry-t0038.spec.js --reporter=dot` (in `webapp`, exit 0):
+
+```text
+[WebServer] (node:34072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 2 workers
+(node:25804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+··(node:23032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+··(node:11384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+··(node:5044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+··
+  8 passed (10.6s)
+```
+
+The visual harness exempted the deliberately mocked `503` and its browser error, and checked other errors and overflow.
