@@ -1,0 +1,46 @@
+---
+id: T0037
+owner: ~
+needs: [T0035]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0037: Add the Todos side bar, three-dot view menu slot, close button, and visitor menu to the web app shell
+
+## Goals
+Collapse, rail, and hide the side bar with a toggle as Todos does, with remembered state, resize, and the owner's games under My games.
+Add a three-dot view menu slot before the account button, with the glyph added locally, and a shared close button with Escape.
+Give visitors the user menu with Settings and Help, and Games in the navigation.
+Follow the approved wireframes.
+Completion check: `python scripts/devops.py check`
+Size estimate: 10 files, 400 lines
+
+### Declared Files
+- webapp/src/index.html
+- webapp/src/js/shell.js
+- webapp/src/js/main.js
+- webapp/src/js/view-actions.js
+- webapp/src/css/app.css
+- webapp/src/service-worker.js
+- webapp/tests/unit/shell.test.js
+- webapp/tests/e2e/shell.spec.js
+- CHANGELOG.md
+
+## Task Execution Steps
+- [ ] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
+- [ ] **[Implement]** Author failing tests for the new behavior.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Build the side bar, the view menu slot, the close button, and the visitor menu.
+- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
