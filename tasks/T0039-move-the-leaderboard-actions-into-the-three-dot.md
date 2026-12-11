@@ -48,3 +48,6 @@ Size estimate: 5 files, 200 lines
 - [2026-12-11] **[Verify]**
   Captured before and after screenshots at phone and desktop widths in both themes; browser diagnostics reported no errors.
 
+- [2026-12-11] **[Verify]**
+  Ran python scripts/devops.py check; its Playwright child used PID 25076. The command remains in progress.
+
