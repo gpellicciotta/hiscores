@@ -10,6 +10,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T14:43:08Z"
 ---
 # T0043: Move the web app close button to the position Todos settles on in its current redesign
 
@@ -71,4 +74,7 @@ Size estimate: 2 files, 120 lines
 - [2026-12-11] **[Verify]**
   Merged the design commit onto main as 0975dee and passed python scripts/devops.py check.
   - Proof appended to validation-proof.md.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: agent).
 
