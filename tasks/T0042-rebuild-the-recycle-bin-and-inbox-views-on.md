@@ -1,6 +1,6 @@
 ---
 id: T0042
-owner: "@codex"
+owner: "@claude-code"
 session: codex-20261211-6a3d8d
 needs: []
 branch: task/T0042-rebuild-the-recycle-bin-and-inbox-views-on
@@ -14,6 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 357.8, input: 66161, output: 8959, cache_read: 3799040, cache_write: 0}
 work_duration: 410.3
+contributors: "@codex"
 ---
 # T0042: Rebuild the Recycle bin and Inbox views on the Todos pattern
 
