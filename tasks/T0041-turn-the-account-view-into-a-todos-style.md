@@ -46,3 +46,7 @@ Size estimate: 9 files, 300 lines
 ## Execution Log
 - [2026-12-09] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Read]**
+  Reviewed the approved screen decisions and Todos Settings and Help sources.
+
