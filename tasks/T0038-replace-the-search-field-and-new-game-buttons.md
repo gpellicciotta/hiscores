@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 190.9, input: 57129, output: 5212, cache_read: 2022144, cache_write: 0}
 ---
 # T0038: Replace the search field and New game buttons with a Todos-style bottom search-and-add bar
 
