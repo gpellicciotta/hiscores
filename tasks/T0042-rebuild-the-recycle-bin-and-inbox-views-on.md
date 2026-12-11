@@ -41,7 +41,7 @@ Size estimate: 8 files, 450 lines
 - [x] **[Implement]** Author failing tests for the new behavior.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Rebuild both views.
-- [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
+- [x] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
 - [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
