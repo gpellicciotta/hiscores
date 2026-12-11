@@ -44,8 +44,11 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
 - `nav-item--sub`, `nav-item__mark`, and `panel-resize--sidebar`: owned games under My games, icon-rail monograms, and sidebar resize handle.
   Follows the Todos sidebar pattern; see [ui-wireframes.html](../design/ui-wireframes.html#dashboard).
 
-- `view-header--closable`: top-right close button paired with Escape on Settings, Recycle bin, Help, Inbox, and Sharing tokens.
-  See [ui-wireframes.html](../design/ui-wireframes.html#settings).
+- `app__view-close`: borderless top-bar `close` `.icon-button` on Settings, Recycle bin, Help, Inbox, and Sharing tokens.
+  It sits right before the account button, after the bell and any `app__view-actions`, as in Todos T0440.
+  It replaces `view-header--closable` and its in-view row; Escape, the return target, and accessible names stay.
+  Its accessible name gives the tooltip, without a `title`; primary views show no close button.
+  The brand name truncates before any top-bar button moves or clips; see [ui-wireframes.html](../design/ui-wireframes.html#recycle-bin).
 
 - `score-form` and `token-form`: single-line wide layouts from `64rem` for Add score and Sharing tokens.
   See [ui-wireframes.html](../design/ui-wireframes.html#add-score-token) and [ui-wireframes.html](../design/ui-wireframes.html#token-manager).
@@ -69,7 +72,7 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
 - Wide shell action bar: from `64rem`, `.app__action-bar` spans only the main column so the search-and-add bar stays beside the sidebar.
 - Three-dot glyph: `more-vertical` is added locally so `support.webapp` stays unchanged.
 - The Settings view (`#/settings`, renamed from Account) follows Todos and Auth with these differences:
-  - Appearance sits first and Account sits last, closed with a close button or Escape.
+  - Appearance sits first and Account sits last, closed with the top-bar close button or Escape.
   - Visitors can open Settings and Help, and see Games in the sidebar.
   - Sign out sits only in the Account card, not in the user menu.
   - Time zone is a browser-known select; Name and Email are read-only; Save profile stays disabled until changed.

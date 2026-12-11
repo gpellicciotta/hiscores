@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.2.1-pre
+- Docs: Moved the web app utility view close button into the top bar before the account button, following Todos.
 - Docs: Redrew web app wireframes and updated the visual style guide for Todos patterns and review decisions.
 - DevEx: Capped Vitest at two workers per run to reduce machine load; override with `VITEST_MAX_WORKERS`.
 - DevEx: Capped Playwright at two workers per run to reduce machine load; override with `PW_WORKERS`.

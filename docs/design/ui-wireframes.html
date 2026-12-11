@@ -310,9 +310,8 @@ function segmented(legend, options, current) {
     + '</div></fieldset>';
 }
 
-function viewHeader(title, text = '', { closeLabel = '', closeTarget = 'dashboard' } = {}) {
-  const close = closeLabel ? iconButton('close', closeLabel, `data-wf-go="${closeTarget}"`) : '';
-  return `<header class="view-header${close ? ' view-header--closable' : ''}"><h1 class="view-header__title">${esc(title)}</h1>${close}${text ? `<p class="view-header__text">${text}</p>` : ''}</header>`;
+function viewHeader(title, text = '') {
+  return `<header class="view-header"><h1 class="view-header__title">${esc(title)}</h1>${text ? `<p class="view-header__text">${text}</p>` : ''}</header>`;
 }
 const actionsRow = (html) => `<div class="form__actions">${html}</div>`;
 const meta = (html) => `<p class="wf-meta">${html}</p>`;
@@ -437,6 +436,14 @@ const brandLogo = () => '<svg class="app__brand-logo" xmlns="http://www.w3.org/2
   + '<polygon points="50.00,14.00 81.18,32.00 81.18,68.00 50.00,86.00 18.82,68.00 18.82,32.00" fill="#0e6eb8" stroke="#0e6eb8" stroke-width="16" stroke-linejoin="round"/>'
   + '<g fill="#ffffff"><rect x="24" y="46" width="14" height="23" rx="2"/><rect x="43" y="30" width="14" height="39" rx="2"/><rect x="62" y="54" width="14" height="15" rx="2"/></g></svg>';
 
+/**
+ * The close button of a utility view: a borderless icon button in the top bar, right before the account button, as in ToDo's.
+ * `o.close` is [accessible name, target screen]; primary views pass none. Its accessible name gives the tooltip, so it has no title.
+ */
+function viewClose(o) {
+  return o.close ? `<button class="icon-button app__view-close" type="button" aria-label="${esc(o.close[0])}" data-wf-go="${o.close[1]}">${icon('close')}</button>` : '';
+}
+
 function topBar(o) {
   const brand = o.admin ? link('Hiscores Admin', 'admin-overview', 'app__brand') : link(`${brandLogo()}<span>Hiscores</span>`, 'dashboard', 'app__brand');
   const navState = o.navState ?? 'open';
@@ -452,6 +459,7 @@ function topBar(o) {
     const entries = [['Settings', 'settings', 'settings'], ['Help', 'help', 'help']];
     actions = (o.viewActions ?? '')
       + button('Sign in', '', 'data-wf-go="dashboard/signed-in"')
+      + viewClose(o)
       + '<div class="account-menu">'
       + '<button class="account-menu__button" type="button" aria-expanded="false" aria-controls="wf-account" aria-haspopup="menu" aria-label="Visitor">'
       + `<span class="avatar avatar--sm" aria-hidden="true">${icon('user')}</span></button>`
@@ -465,6 +473,7 @@ function topBar(o) {
       : [['Settings', 'settings', 'settings'], ['Recycle bin', 'recycle-bin', 'bin'], ...(o.isAdmin ? [['Admin Console', 'admin-overview', 'overview']] : []), ['Help', 'help', 'help']];
     actions = (o.admin ? '' : bell(o))
       + (o.viewActions ?? '')
+      + viewClose(o)
       + '<div class="account-menu">'
       + `<button class="account-menu__button" type="button" aria-expanded="false" aria-controls="wf-account" aria-haspopup="menu" aria-label="${person.name}">`
       + `<span class="avatar avatar--sm avatar--initials" aria-hidden="true">${person.initials}</span></button>`
@@ -681,7 +690,7 @@ function tokenRows(tokens, confirm) {
 function tokenManager(o) {
   const s = o.state;
   const tokens = s === 'created' ? TOKENS : s === 'empty' ? [] : TOKENS.slice(1);
-  const head = viewHeader('Sharing tokens', 'Snake · anyone with a link can submit scores to this game', { closeLabel: 'Close sharing tokens', closeTarget: 'leaderboard' });
+  const head = viewHeader('Sharing tokens', 'Snake · anyone with a link can submit scores to this game');
   const createForm = `<form class="form token-form" id="form" novalidate>`
     + field('Expiry time', '', { type: 'datetime-local', hint: 'Optional. Leave empty for a token that never expires.' })
     + actionsRow(button('Create token', '', 'data-wf-go="token-manager/created"')) + '</form>';
@@ -695,7 +704,7 @@ function tokenManager(o) {
       `${button('Keep', 'button--secondary', 'data-dialog-close="cancel"')}${button('Revoke all', 'button--danger', 'data-dialog-close="revoke"')}`)
     : '';
   const toastHtml = s === 'created' ? toast('Token 249 created. Its link is at the top of the list.') : s === 'copied' ? toast('Link copied to the clipboard.') : '';
-  return spa({ user: true, current: 'My games', view: head + createForm + body + danger, overlay, toast: toastHtml });
+  return spa({ user: true, current: 'My games', close: ['Close sharing tokens', 'leaderboard'], view: head + createForm + body + danger, overlay, toast: toastHtml });
 }
 
 /* ---------- SPA: My games and My scores ---------- */
@@ -731,7 +740,7 @@ function settings(o) {
   const visitor = s === 'visitor';
   const pending = s === 'pending-deletion';
   const changed = s === 'changed';
-  const head = viewHeader('Settings', '', { closeLabel: 'Close Settings', closeTarget: 'dashboard' });
+  const head = viewHeader('Settings');
   const banners = pending ? banner('warning', 'Your account is marked for deletion and will be removed on <strong>2026-12-24</strong>.', button('Undo deletion', 'button--quiet')) : '';
   const appearance = `<section class="card" aria-labelledby="wf-theme"><h2 class="card__title" id="wf-theme">Appearance</h2>${segmented('Theme', ['System', 'Light', 'Dark'], 'System')}</section>`;
   let accountCard;
@@ -754,7 +763,7 @@ function settings(o) {
     : s === 'confirm-delete'
       ? dangerZone(text, inlineConfirm('Mark your account for deletion?', 'Mark for deletion'), { raw: true })
       : dangerZone(text, button('Delete account', 'button--danger', 'data-wf-go="settings/confirm-delete"'));
-  return spa({ user: !visitor, current: 'Settings', banners, view: head + `<div class="account-cards">${appearance}${accountCard}${danger}</div>`, toast: s === 'saved' ? toast('Profile saved.') : '' });
+  return spa({ user: !visitor, current: 'Settings', close: ['Close Settings', 'dashboard'], banners, view: head + `<div class="account-cards">${appearance}${accountCard}${danger}</div>`, toast: s === 'saved' ? toast('Profile saved.') : '' });
 }
 
 function authCallback(o) {
@@ -780,9 +789,10 @@ const BIN = [
 function recycleBin(o) {
   const s = o.state;
   const all = s === 'restored' ? BIN.slice(1) : BIN;
-  const head = viewHeader('Recycle bin', '', { closeLabel: 'Close the recycle bin', closeTarget: 'dashboard' });
+  const head = viewHeader('Recycle bin');
+  const close = ['Close the recycle bin', 'dashboard'];
   if (s === 'empty') {
-    return spa({ user: true, current: 'Recycle bin', view: head + emptyState('bin', 'The recycle bin is empty.', 'Deleted games and scores stay here for 30 days.') });
+    return spa({ user: true, current: 'Recycle bin', close, view: head + emptyState('bin', 'The recycle bin is empty.', 'Deleted games and scores stay here for 30 days.') });
   }
   const filtered = s === 'filtered';
   const items = filtered ? all.filter((item) => item.type === 'Score') : all;
@@ -824,7 +834,7 @@ function recycleBin(o) {
         + `${button(`${icon('close')}<span class="bin-row__purge-label">Delete permanently</span>${hidden(` ${item.name}`)}`, 'button--secondary button--danger bin-row__purge')}</div>`)
       + '</li>';
   }).join('')}</ul>`;
-  return spa({ user: true, current: 'Recycle bin', viewActions: actions, view: head + `<div class="bin">${toolbarHtml}${failed}${findHtml}${note}${bulk}${rows}</div>`,
+  return spa({ user: true, current: 'Recycle bin', viewActions: actions, close, view: head + `<div class="bin">${toolbarHtml}${failed}${findHtml}${note}${bulk}${rows}</div>`,
     toast: s === 'restored' ? toast('Tetris Clone restored. It is back in My games.') : '' });
 }
 
@@ -903,14 +913,14 @@ function help(o) {
       + '</div>'),
     'Release notes': releaseCards,
   };
-  const view = viewHeader('Help', '', { closeLabel: 'Close Help', closeTarget: 'dashboard' }) + '<div class="help-page"><div class="help-page__toolbar">'
+  const view = viewHeader('Help') + '<div class="help-page"><div class="help-page__toolbar">'
     + `<div class="help-page__search">${field('Search help', s === 'no-match' ? 'zzz' : '', { type: 'search', placeholder: 'Search guides, FAQ, or release notes' })}</div>`
     + `<div class="help-page__filters" role="group" aria-label="Help topics">${topic('All topics')}${topics.map(topic).join('')}</div></div>`
     + (s === 'no-match'
       ? emptyState('search', 'No help matches', 'Nothing in the help contains “zzz”. Try another word.', button('Clear search', 'button--secondary'))
       : `<div class="help-page__sections">${(picked === 'All topics' ? topics : [picked]).map((name) => cards[name]).join('')}</div>`)
     + '</div>';
-  return spa({ user: !visitor, current: 'Help', view });
+  return spa({ user: !visitor, current: 'Help', close: ['Close Help', 'dashboard'], view });
 }
 
 /** Example notifications, newest first; `source` names what the server generated them for. */
@@ -946,8 +956,8 @@ function inbox(o) {
       + `<fieldset class="selection inbox__selection"><legend class="visually-hidden">Inbox</legend>${bar}`
       + `<ul class="list row__list inbox__list" role="list" aria-label="Inbox">${items.map((item, i) => inboxRow(item, i < selected)).join('')}</ul></fieldset>`
     : emptyState('bell', 'No notifications', 'Messages about your games and scores show here.');
-  const head = viewHeader('Inbox', items.length ? `${unread} unread · ${items.length} total` : '', { closeLabel: 'Close the inbox', closeTarget: 'dashboard' });
-  return spa({ user: true, current: 'Inbox', unread, view: head + `<div class="inbox inbox-view">${body}</div>` });
+  const head = viewHeader('Inbox', items.length ? `${unread} unread · ${items.length} total` : '');
+  return spa({ user: true, current: 'Inbox', unread, close: ['Close the inbox', 'dashboard'], view: head + `<div class="inbox inbox-view">${body}</div>` });
 }
 
 /* ---------- Admin Console ---------- */
@@ -1140,7 +1150,7 @@ const SCREENS = [
   },
   {
     id: 'token-manager', group: 'spa', title: 'Sharing token manager', route: '#/games/{game-id}/tokens', api: 'GET/POST/DELETE /api/games/{game-id}/add-score-tokens · DELETE /api/games/{game-id}/add-score-tokens/{token-id}',
-    caption: 'Live layout with a close button instead of Back to leaderboard; on wide screens Expiry time and Create token sit on one line. Revoke all is a filled danger button in the Danger zone.',
+    caption: 'Live layout with a top-bar close button, right before the account button, instead of Back to leaderboard; on wide screens Expiry time and Create token sit on one line. Revoke all is a filled danger button in the Danger zone.',
     states: [state('list', 'Tokens'), state('created', 'Token created'), state('copied', 'Link copied'), state('revoke-one', 'Revoke one'), state('revoke-all', 'Revoke all'), state('empty', 'No tokens')],
     render: tokenManager,
   },
@@ -1158,7 +1168,7 @@ const SCREENS = [
   },
   {
     id: 'settings', group: 'spa', title: 'Settings', route: '#/settings', api: 'GET/PUT /api/users/me ({"delete": true} marks the account; {"undo-delete": true} undoes it) · DELETE /api/auth-token',
-    caption: 'Renamed from Account, with a close button and Escape. Appearance comes first and Account last; visitors can change theme or sign in. Save profile stays disabled until changed, and Delete account is a filled danger button.',
+    caption: 'Renamed from Account, with a top-bar close button before the account button, and Escape. Appearance comes first and Account last; visitors can change theme or sign in. Save profile stays disabled until changed, and Delete account is a filled danger button.',
     states: [state('profile', 'Signed in'), state('changed', 'Unsaved change'), state('saved', 'Saved'), state('confirm-delete', 'Confirm deletion'), state('pending-deletion', 'Marked for deletion'), state('visitor', 'Visitor')],
     render: settings,
   },
@@ -1170,19 +1180,19 @@ const SCREENS = [
   },
   {
     id: 'recycle-bin', group: 'spa', title: 'Recycle bin', route: '#/bin', api: 'GET /api/recycle-bin · PUT /api/games/{game-id} · POST /api/games/{game-id}/scores/{score-id}/restore · DELETE /api/recycle-bin',
-    caption: 'Built as in ToDo’s: close button, find field, type filter, checkboxes, bulk Restore and Delete in the toolbar, and Empty recycle bin in the top-bar three-dot menu. No Danger zone.',
+    caption: 'Built as in ToDo’s: find field, type filter, checkboxes, bulk Restore and Delete in the toolbar, and Empty recycle bin in the top-bar three-dot menu, followed by the close button before the account button. No Danger zone.',
     states: [state('entries', 'Entries'), state('selected', 'Rows selected'), state('filtered', 'Filtered'), state('menu', 'Actions menu'), state('confirm-empty', 'Confirm emptying'), state('restored', 'Restored'), state('restore-failed', 'Restore failed (409)'), state('empty', 'Empty')],
     render: recycleBin,
   },
   {
     id: 'help', group: 'spa', title: 'Help', route: '#/help', api: 'GET /api/status · GET /api/changelog',
-    caption: 'Matches the live content (App info with source and issue links, Welcome, Sharing links, Recycle bin, FAQ, and per-release changelog cards) with a close button and visitor access.',
+    caption: 'Matches the live content (App info with source and issue links, Welcome, Sharing links, Recycle bin, FAQ, and per-release changelog cards) with a top-bar close button before the account button, and visitor access.',
     states: [state('all', 'All topics'), state('faq', 'FAQ'), state('release-notes', 'Release notes'), state('no-match', 'No match'), state('visitor', 'Visitor')],
     render: help,
   },
   {
     id: 'inbox', group: 'spa', title: 'Inbox', route: '#/inbox', api: 'GET /api/notifications · POST /api/notifications/{notification-id}/read · DELETE /api/notifications/{notification-id} · POST /api/notifications/clear-all',
-    caption: 'Built as in ToDo’s: close button, sticky selection toolbar with Select all, Mark read, and Discard, and rows keeping only Open. Discarding all asks nothing; no Danger zone.',
+    caption: 'Built as in ToDo’s: a top-bar close button after the bell, a sticky selection toolbar with Select all, Mark read, and Discard, and rows keeping only Open. Discarding all asks nothing; no Danger zone.',
     states: [state('unread', 'With unread'), state('selected', 'Rows selected'), state('all-selected', 'All selected'), state('empty', 'No notifications'), state('offline', 'Offline')],
     render: inbox,
   },
@@ -1244,10 +1254,9 @@ window.wireframes = { screens: SCREENS };
 const PREVIEW_CSS = `.wf-meta { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm) }
 .wf-nowrap { white-space: nowrap }
 .account-menu__button > .avatar:not(.avatar--initials) { background-color: var(--color-surface-sunken); color: var(--color-text) }
-.view-header--closable { grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--space-2) }
-.view-header--closable > .icon-button { grid-column: 2; grid-row: 1; margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2) }
-.view-header--closable > .view-header__text { grid-column: 1 / -1 }
 .app__view-actions { display: flex; align-items: center }
+.app__brand { flex: 0 1 auto; min-inline-size: 0 }
+.app__brand > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .menu__item { text-decoration: none }
 .nav-item__label { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .nav-item--sub { padding-inline-start: calc(var(--space-3) + var(--icon-md) + var(--space-3)) }
