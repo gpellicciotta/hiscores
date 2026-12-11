@@ -45,3 +45,7 @@ Size estimate: 10 files, 400 lines
 ## Execution Log
 - [2026-12-09] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Decided]**
+  Close button sits in the top bar before the account button as in Todos; visitor Settings opens a /settings alias of Account until T0041.
+
