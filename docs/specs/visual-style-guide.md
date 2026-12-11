@@ -42,6 +42,7 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
 
 - `app__view-actions`: top-bar three-dot actions menu before the account button on Leaderboard and Recycle bin.
   Uses the `more-vertical` glyph of the local `img/icons.svg` sprite; see [ui-wireframes.html](../design/ui-wireframes.html#leaderboard).
+  The leaderboard menu offers authorized game actions and score limits; eligible score rows offer deletion with Undo.
 
 - `nav-item--sub`, `nav-item__mark`, and `panel-resize--sidebar`: owned games under My games, icon-rail monograms, and sidebar resize handle.
   Follows the Todos sidebar pattern; see [ui-wireframes.html](../design/ui-wireframes.html#dashboard).

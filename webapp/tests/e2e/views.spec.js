@@ -168,6 +168,54 @@ test.describe('dashboard', () => {
 });
 
 test.describe('leaderboard', () => {
+    test('deletes and restores an own score, while visitors cannot delete', async ({ page }) => {
+        let deleted = false;
+        await signInAs(page, OWNER);
+        const requests = await mockApi(page, {
+            'GET /api/games/2': SNAKE,
+            'GET /api/games/2/scores': () => deleted ? [SCORES[1]] : SCORES,
+            'DELETE /api/games/2/scores/12': () => {
+                deleted = true;
+                return { status: 204 };
+            },
+            'POST /api/games/2/scores/12/restore': () => {
+                deleted = false;
+                return SCORES[0];
+            }
+        });
+        await page.goto('/#/games/2');
+        await page.getByRole('button', { name: 'Delete score for Hilde' }).click();
+        await page.getByRole('button', { name: 'Move to recycle bin' }).click();
+        await expect(page.getByText('Hilde', { exact: true })).toHaveCount(0);
+        await page.getByRole('button', { name: 'Snake actions' }).click();
+        await page.getByRole('menuitem', { name: 'Show top 10' }).click();
+        await expect.poll(() => requests.filter(request => request.startsWith('GET /api/games/2/scores?limit=10')).length).toBe(1);
+        await page.getByRole('button', { name: 'Undo' }).click();
+        await expect(page.getByText('Hilde', { exact: true })).toBeVisible();
+        await expect.poll(() => requests.filter(request => request.startsWith('GET /api/games/2/scores?limit=10')).length).toBe(2);
+    });
+
+    test('keeps the selected size when a pending deletion finishes', async ({ page }) => {
+        await signInAs(page, OWNER);
+        const requests = await mockApi(page, { 'GET /api/games/2': SNAKE, 'GET /api/games/2/scores': SCORES });
+        let finishDelete;
+        const pending = new Promise(resolve => {
+            finishDelete = resolve;
+        });
+        await page.route('**/api/games/2/scores/12', async route => {
+            await pending;
+            await route.fulfill({ status: 204 });
+        });
+        await page.goto('/#/games/2');
+        await page.getByRole('button', { name: 'Delete score for Hilde' }).click();
+        await page.getByRole('button', { name: 'Move to recycle bin' }).click();
+        await page.getByRole('button', { name: 'Snake actions' }).click();
+        await page.getByRole('menuitem', { name: 'Show top 10' }).click();
+        await expect.poll(() => requests.filter(request => request.startsWith('GET /api/games/2/scores?limit=10')).length).toBe(1);
+        finishDelete();
+        await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+        await expect.poll(() => requests.filter(request => request.startsWith('GET /api/games/2/scores?limit=10')).length).toBe(2);
+    });
     test('shows the ranked scores of a game to a visitor', async ({ page }) => {
         const requests = await mockApi(page, { 'GET /api/games/2': SNAKE, 'GET /api/games/2/scores': SCORES });
         await page.goto('/#/games/2');
@@ -181,6 +229,7 @@ test.describe('leaderboard', () => {
         await expect(rows.nth(1)).toContainText('Anton');
         await expect(page.getByText('Have a sharing link for this game?')).toBeVisible();
         await expect(page.getByRole('link', { name: 'Add score' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: /Delete score/u })).toHaveCount(0);
         await expect(page.getByText('null', { exact: true })).toHaveCount(0);
         expect(requests.some(request => request.startsWith('GET /api/games/2/scores?limit=25'))).toBe(true);
     });
@@ -189,7 +238,8 @@ test.describe('leaderboard', () => {
         const requests = await mockApi(page, { 'GET /api/games/2': SNAKE, 'GET /api/games/2/scores': SCORES });
         await page.goto('/#/games/2');
         await expect(page.getByRole('table', { name: 'Snake leaderboard' })).toBeVisible();
-        await page.getByLabel('Show').selectOption('Top 10');
+        await page.getByRole('button', { name: 'Snake actions' }).click();
+        await page.getByRole('menuitem', { name: 'Show top 10' }).click();
         await expect.poll(() => requests.some(request => request.startsWith('GET /api/games/2/scores?limit=10'))).toBe(true);
     });
 
@@ -197,7 +247,8 @@ test.describe('leaderboard', () => {
         await signInAs(page, OWNER);
         await mockApi(page, { 'GET /api/games/2': SNAKE, 'GET /api/games/2/scores': SCORES });
         await page.goto('/#/games/2');
-        await expect(page.getByRole('link', { name: 'Add score' })).toHaveAttribute('href', '#/games/2/add-score');
+        await page.getByRole('button', { name: 'Snake actions' }).click();
+        await expect(page.getByRole('menuitem', { name: 'Add score' })).toHaveAttribute('href', '#/games/2/add-score');
         await expect(page.getByText('Have a sharing link for this game?')).toHaveCount(0);
     });
 

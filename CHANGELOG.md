@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.2.1-pre
+- FrontEnd: Moved leaderboard actions into its menu and added score deletion with Undo.
 - BackEnd: Added a registered-user game name availability check that includes deleted games.
 - FrontEnd: Added bottom search-and-add bars with retry controls to Games and My games, opening each new game's editor.
 - Docs: Moved the web app utility view close button into the top bar before the account button, following Todos.

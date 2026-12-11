@@ -1,8 +1,9 @@
 /* Leaderboard (`#/games/{{game-id}}`): the ranked top scores of a game, with a choice of how many to show. */
 
-import { dataTable, emptyState, h, select } from '../../vendor/design/js/dom-builders.js';
+import { dataTable, emptyState, h } from '../../vendor/design/js/dom-builders.js';
+import { createIcon } from '../../vendor/design/js/icon.js';
 import { canManageGame, formatDate, formatScore } from '../format.js';
-import { gameNotFound, isUnknownGame, loadFailure, loading, show, viewHeader } from './common.js';
+import { ask, gameNotFound, isUnknownGame, loadFailure, loading, show, viewHeader } from './common.js';
 
 const SIZES = [10, 25, 100];
 
@@ -15,19 +16,36 @@ export function sizesFor(scoreCount) {
     return [...SIZES.filter(size => size < scoreCount), scoreCount];
 }
 
+/** Whether the user may delete this score in the leaderboard. */
+export function canDeleteScore(user, score) {
+    return Boolean(user && (user.realms?.includes('admin') || (score['player-id'] != null && user.id === score['player-id'])));
+}
+
+/** Return the actions available to the user. */
+export function leaderboardActions(user, game, setSize = () => {}) {
+    const base = `#/games/${encodeURIComponent(game.id)}`;
+    const items = canManageGame(user, game) ? [
+        { label: 'Edit game', href: `${base}/edit` },
+        { label: 'Sharing tokens', href: `${base}/tokens` },
+        { label: 'Add score', href: `${base}/add-score` }
+    ] : [];
+    return [...items, ...sizesFor(game['score-count']).map(size => ({ label: `Show top ${size}`, onSelect: () => setSize(size) }))];
+}
+
 /**
  * Build the table of ranked scores.
  * @param {string} gameName the name of the game
  * @param {object[]} scores the scores, best first
  * @returns {HTMLElement} the table in its frame
  */
-function scoreTable(gameName, scores) {
-    const columns = [{ label: 'Rank', numeric: true }, 'Player', { label: 'Score', numeric: true }, 'Achieved'];
+function scoreTable(gameName, scores, user, remove) {
+    const columns = [{ label: 'Rank', numeric: true }, 'Player', { label: 'Score', numeric: true }, 'Achieved', ...(user ? ['Actions'] : [])];
     const rows = scores.map(score => h('tr', { 'data-score-id': score.id },
         h('td', { class: 'table__numeric' }, String(score.rank)),
         h('td', {}, score['player-name']),
         h('td', { class: 'table__numeric' }, formatScore(score.score)),
-        h('td', {}, formatDate(score['achievement-time']))));
+        h('td', {}, formatDate(score['achievement-time'])),
+        user ? h('td', {}, canDeleteScore(user, score) ? h('button', { type: 'button', class: 'icon-button', 'aria-label': `Delete score for ${score['player-name']}`, onclick: () => remove(score) }, createIcon(document, 'bin')) : null) : null));
     return dataTable(`${gameName} leaderboard`, columns, rows);
 }
 
@@ -36,9 +54,10 @@ function scoreTable(gameName, scores) {
  * @param {{root: HTMLElement, params: Record<string, string>, api: Record<string, Function>, app: {user: () => object | null}}} context the view context
  * @returns {() => void} drops the answers that are still pending when the view is left
  */
-export function showLeaderboard({ root, params, api, app }) {
+export function showLeaderboard({ root, params, api, app, toaster, viewActions, win }) {
     const id = params['game-id'];
     let sequence = 0;
+    let selectedSize;
 
     /** Load the game, then its scores, and show them. */
     async function loadGame() {
@@ -68,16 +87,15 @@ export function showLeaderboard({ root, params, api, app }) {
         const manage = canManageGame(app.user(), game);
         const details = [`Top ${game['score-count']}`, game.description, game['owner-name'] ? `by ${game['owner-name']}` : null].filter(Boolean).join(' · ');
         const body = h('div', { 'data-scores': '' });
-        const sizes = sizesFor(game['score-count']);
-        const limit = select(sizes.map(size => [String(size), `Top ${size}`]), String(game['score-count']), { id: 'score-limit' });
-        limit.addEventListener('change', () => loadScores(game, body, Number(limit.value), manage));
+        selectedSize = game['score-count'];
+        viewActions({ label: `${game.name} actions`, items: leaderboardActions(app.user(), game, next => {
+            selectedSize = next;
+            loadScores(game, body, selectedSize, manage);
+        }) });
         show(root,
             viewHeader(game.name, details),
-            manage ? h('div', { class: 'form__actions' }, h('a', { class: 'button', href: `#/games/${encodeURIComponent(game.id)}/add-score` }, 'Add score')) : null,
-            h('div', { class: 'toolbar', role: 'search', 'aria-label': 'Leaderboard size' },
-                h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'score-limit' }, 'Show'), limit)),
             body);
-        loadScores(game, body, game['score-count'], manage);
+        loadScores(game, body, selectedSize, manage);
     }
 
     /**
@@ -100,12 +118,38 @@ export function showLeaderboard({ root, params, api, app }) {
                     manage ? h('a', { class: 'button', href: `#/games/${encodeURIComponent(game.id)}/add-score` }, 'Add score') : null, { icon: 'note', title: 'No scores yet' }));
                 return;
             }
-            show(body, scoreTable(game.name, scores),
+            const remove = async score => {
+                const agreed = await ask(win.document, {
+                    title: 'Move this score to the recycle bin?',
+                    text: `${score['player-name']}'s score of ${formatScore(score.score)} at rank ${score.rank} leaves the leaderboard. You can restore it from the recycle bin for 30 days, as long as it still places.`,
+                    keep: 'Keep', confirm: 'Move to recycle bin', opener: win.document.activeElement
+                });
+                if (!agreed) {
+                    return;
+                }
+                try {
+                    await api.deleteScore(game.id, score.id);
+                    await loadScores(game, body, selectedSize, manage);
+                    toaster.show('Score moved to the recycle bin.', { onAction: async () => {
+                        try {
+                            await api.restoreScore(game.id, score.id);
+                            await loadScores(game, body, selectedSize, manage);
+                        }
+                        catch (error) {
+                            toaster.show(error.code === 'does-not-place' ? 'The score no longer places and remains in the recycle bin.' : 'The score could not be restored. Try again from the recycle bin.');
+                        }
+                    } });
+                }
+                catch {
+                    toaster.show('The score could not be deleted. Try again.');
+                }
+            };
+            show(body, scoreTable(game.name, scores, app.user(), remove),
                 manage ? null : h('p', { class: 'app-footer' }, 'Have a sharing link for this game? Open it to submit a score.'));
         }
         catch (error) {
             if (mine === sequence) {
-                body.replaceChildren(loadFailure('The scores', error, () => loadScores(game, body, size, manage)));
+                body.replaceChildren(loadFailure('The scores', error, () => loadScores(game, body, selectedSize, manage)));
             }
         }
     }
