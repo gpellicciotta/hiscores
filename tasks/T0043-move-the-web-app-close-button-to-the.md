@@ -68,3 +68,7 @@ Size estimate: 2 files, 120 lines
   - Lines touched: 62.
   - Reopenings: 0.
 
+- [2026-12-11] **[Verify]**
+  Merged the design commit onto main as 0975dee and passed python scripts/devops.py check.
+  - Proof appended to validation-proof.md.
+
