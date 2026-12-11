@@ -62,3 +62,9 @@ Size estimate: 2 files, 120 lines
   - [Settings 390 before](T0043-move-the-web-app-close-button-to-the/before-settings-390-light.png).
   - [Settings 390 after](T0043-move-the-web-app-close-button-to-the/after-settings-390-light.png).
 
+- [2026-12-11] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 2.
+  - Lines touched: 62.
+  - Reopenings: 0.
+
