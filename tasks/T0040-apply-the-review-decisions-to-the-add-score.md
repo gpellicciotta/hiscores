@@ -66,3 +66,6 @@ Size estimate: 10 files, 220 lines
   - Lines touched: 98.
   - Reopenings: 0.
 
+- [2026-12-11] **[Visual]**
+  See [validation-proof.md](T0040-apply-the-review-decisions-to-the-add-score/validation-proof.md) for before and after screenshot links.
+
