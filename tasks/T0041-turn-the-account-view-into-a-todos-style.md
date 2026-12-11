@@ -1,6 +1,7 @@
 ---
 id: T0041
 owner: "@codex"
+session: codex-20261211-c8b271
 needs: []
 branch: task/T0041-turn-the-account-view-into-a-todos-style
 worktree: .plan/work/T0041-turn-the-account-view-into-a-todos-style
