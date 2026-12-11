@@ -36,7 +36,7 @@ Size estimate: 10 files, 220 lines
 ## Task Execution Steps
 - [x] **[Read]**      Read docs/design/ui-review-2026-12-09.md and the Todos sources named in the technical spec.
 - [x] **[Implement]** Author failing tests for the new behavior.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Apply the changes of R05 to R14.
 - [ ] **[Verify]**    Run `python scripts/devops.py check` and screenshot the screens at phone and desktop width, light and dark.
 - [ ] **[Doc]**       Update CHANGELOG.md and the affected documents.
