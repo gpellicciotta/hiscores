@@ -76,3 +76,13 @@ Size estimate: 8 files, 300 lines
   - server/src/test/java/com/pellicciotta/hiscores/server/GameRepositoryIntegrationTest.java.
   - server/src/test/java/com/pellicciotta/hiscores/server/ServerEndToEndTest.java.
 
+- [2026-12-11] **[Size]**
+  Additional files connect and document the bar and keep existing tests current.
+  - webapp/src/js/api.js.
+  - webapp/tests/unit/api.test.js.
+  - webapp/tests/e2e/game-editor.spec.js.
+  - webapp/src/demo/visual-style-gallery.html.
+  - docs/design/ui-wireframes.html.
+  - docs/specs/visual-style-guide.md.
+  - docs/specs/rest-api-spec.md.
+
