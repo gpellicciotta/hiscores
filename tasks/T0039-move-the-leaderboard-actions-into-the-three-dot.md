@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-11T16:39:25Z"
 reviewed_by: "@codex"
 review_session: codex-20261211-383185
-work_duration: 553.8
+work_duration: 793.4
 ---
 # T0039: Move the leaderboard actions into the three-dot menu and add per-score delete with Undo
 
