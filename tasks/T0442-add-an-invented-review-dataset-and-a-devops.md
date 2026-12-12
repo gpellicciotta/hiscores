@@ -49,3 +49,8 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
   - Undeclared file: HiscoresServer.java passes the token and masks it.
   - Undeclared file: docs/specs/rest-api-spec.md documents the review route.
 
+- [2026-12-12] **[Verify]**
+  Docker is missing, so a harness ran the real start_review against a throwaway portable MariaDB; the e2e spec passed at 390 and 1280 px.
+  - A restart restored the dataset; the dev server served 404 and no meta.
+  - docker exec command lines are covered by unit tests only.
+
