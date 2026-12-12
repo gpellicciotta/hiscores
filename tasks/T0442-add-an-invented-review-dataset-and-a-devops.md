@@ -13,6 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 22.1, input: 14, output: 1127, cache_read: 257192, cache_write: 36658}
+work_duration: 22.1
 ---
 # T0442: Add an invented review dataset and a devops review command that starts a local instance preloaded with it
 
