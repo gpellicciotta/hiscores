@@ -570,11 +570,31 @@ function showBin({ root, api, toaster, viewActions }) {
             actions);
     }
 
+    /**
+     * Open the row question of a redrawn row again and focus the control that had the focus in it.
+     * @param {HTMLElement} target the row
+     * @param {string} answer the `data-inline-confirm-answer` of the focused control, or `''` for the question itself
+     * @returns {boolean} true when the row still has the question
+     */
+    function reopenQuestion(target, answer) {
+        const trigger = target?.querySelector('[data-inline-confirm-trigger]');
+        if (!trigger) {
+            return false;
+        }
+        trigger.click();
+        if (answer) {
+            target.querySelector(`[data-inline-confirm-answer="${answer}"]`)?.focus();
+        }
+        return true;
+    }
+
     /** Show the rows, the toolbar, and the find controls for the entries and the filter, keeping the focus in place. */
     function render() {
-        const focused = doc.activeElement?.closest?.('.bin-row');
+        const active = doc.activeElement;
+        const focused = active?.closest?.('.bin-row');
+        const question = active?.closest?.('[data-inline-confirm]');
         const memo = focused && list.contains(focused)
-            ? { key: focused.dataset.key, role: doc.activeElement.dataset.role, index: [...list.children].indexOf(focused) }
+            ? { key: focused.dataset.key, role: active.dataset.role, index: [...list.children].indexOf(focused), answer: question ? (active.dataset.inlineConfirmAnswer ?? '') : null }
             : null;
         const now = new Date();
         shownDay = now.toDateString();
@@ -611,6 +631,10 @@ function showBin({ root, api, toaster, viewActions }) {
         }
         if (memo) {
             const index = shown.findIndex(entry => keyOf(entry) === memo.key);
+            // A question with the focus stays open, so a redraw does not answer it or move the focus.
+            if (index >= 0 && memo.answer !== null && reopenQuestion(list.children[index], memo.answer)) {
+                return;
+            }
             focusRow(index < 0 ? memo.index : index, index < 0 ? 'restore' : memo.role);
         }
     }

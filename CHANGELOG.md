@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.2.1-pre
+- FrontEnd: Fixed the Recycle bin redraw at midnight, which closed an open row question and moved the focus to its checkbox.
 - DevOps: Added `devops.py review start|stop`, which serves a local instance on port 8090 preloaded with an invented review dataset.
 - BackEnd: Added the `--review-session-token` option, which signs a review instance's web app in without Auth and is refused in production.
 - FrontEnd: Rebuilt the Recycle bin on Todos with find, type filter, checkboxes, days left, batch restore and delete, and Empty in its menu.

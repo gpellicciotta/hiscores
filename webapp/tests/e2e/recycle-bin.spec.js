@@ -275,6 +275,27 @@ test.describe('recycle bin', () => {
         expect(fit).toEqual({ overflow: 0, inside: true });
     });
 
+    test('keeps an open row question and its focus when the rows redraw past midnight', async ({ page }) => {
+        await page.clock.install({ time: new Date('2026-11-25T23:59:30Z') });
+        await openBin(page);
+        const target = row(page, 'game', 5);
+        await expect(target).toContainText('25 days left');
+        await target.getByRole('button', { name: 'Delete Tetris permanently' }).click();
+        const question = target.getByRole('group', { name: 'Delete Tetris permanently' });
+        await expect(question).toBeFocused();
+        await page.clock.runFor(61_000);
+        await expect(target).toContainText('24 days left');
+        await expect(question).toBeVisible();
+        await expect(question).toBeFocused();
+        await target.getByRole('button', { name: 'Keep' }).focus();
+        await page.clock.fastForward(86_400_000);
+        await expect(target).toContainText('23 days left');
+        await expect(target.getByRole('button', { name: 'Keep' })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(question).toBeHidden();
+        await expect(target.getByRole('button', { name: 'Delete Tetris permanently' })).toBeFocused();
+    });
+
     test('deletes a game for good after an inline confirmation', async ({ page }) => {
         const log = await openBin(page, { 'DELETE /api/recycle-bin/games/5': { games: 1, scores: 4 } });
         const target = row(page, 'game', 5);
