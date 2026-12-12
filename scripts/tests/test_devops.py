@@ -1,4 +1,9 @@
+import logging
+import re
+
 import devops
+import review_data
+from local_services import LocalServices, server_script
 
 
 class Runner:
@@ -210,3 +215,150 @@ def test_set_version_leaves_the_manifests_alone_when_the_version_is_invalid(tmp_
     assert project(tmp_path, Runner()).set_version("not-a-version") is False
 
     assert '"version": "0.1.2-pre"' in (tmp_path / "webapp" / "package.json").read_text(encoding="utf-8")
+
+
+# The review instance
+
+
+class ReviewRecorder:
+    """Fake runner and query of the local services: the container runs, and every command succeeds."""
+
+    def __init__(self, db_start_exit=0):
+        self.commands = []
+        self.db_start_exit = db_start_exit
+
+    def run(self, argv, **kwargs):
+        self.commands.append((list(map(str, argv)), kwargs))
+        return 0
+
+    def query(self, argv, **kwargs):
+        if "healthcheck.sh" in argv:
+            return self.db_start_exit, ""
+        return 0, "running"
+
+
+def review_services(tmp_path, recorder):
+    return LocalServices(
+        tmp_path, runner=recorder.run, query=recorder.query, which=lambda name: "docker", sleep=lambda seconds: None
+    )
+
+
+def start_review(tmp_path, recorder, launched, upgrades, *, background=True):
+    return devops.start_review(
+        tmp_path,
+        review_services(tmp_path, recorder),
+        port=8090,
+        db_port=3306,
+        dataset=review_data.DATASET_FILE,
+        background=background,
+        logger=logging.getLogger("test"),
+        build=lambda: True,
+        upgrade=lambda environment: upgrades.append(dict(environment)) or 0,
+        launch=lambda environment, **options: launched.append((dict(environment), options)) or 0,
+    )
+
+
+def test_review_start_background_loads_the_dataset_and_launches_a_review_server(tmp_path):
+    recorder, launched, upgrades = ReviewRecorder(), [], []
+
+    assert start_review(tmp_path, recorder, launched, upgrades) == 0
+
+    [(environment, options)] = launched
+    assert options == {"background": True, "name": "review"}
+    assert environment["HISCORES_PORT"] == "8090"
+    assert environment["HISCORES_DB_JDBC_URL"] == "jdbc:mariadb://127.0.0.1:3306/hiscores_review"
+    assert re.fullmatch(r"[A-Za-z0-9_-]{43}", environment["HISCORES_REVIEW_SESSION_TOKEN"])
+    assert environment["HISCORES_WEBAPP_DIR"].endswith("src")
+    assert [upgrade["HISCORES_DB_JDBC_URL"] for upgrade in upgrades] == [environment["HISCORES_DB_JDBC_URL"]]
+    assert "HISCORES_REVIEW_SESSION_TOKEN" not in upgrades[0]
+    loaded = [kwargs["input"].decode("utf-8") for argv, kwargs in recorder.commands if "exec" in argv and "input" in kwargs]
+    assert any(environment["HISCORES_REVIEW_SESSION_TOKEN"] in sql for sql in loaded)
+
+
+def test_review_start_uses_a_new_session_token_at_every_start(tmp_path):
+    launched = []
+
+    start_review(tmp_path, ReviewRecorder(), launched, [])
+    start_review(tmp_path, ReviewRecorder(), launched, [])
+
+    first, second = (environment["HISCORES_REVIEW_SESSION_TOKEN"] for environment, _ in launched)
+    assert first != second
+
+
+def test_review_start_fails_without_launching_when_the_database_does_not_start(tmp_path):
+    launched = []
+
+    assert start_review(tmp_path, ReviewRecorder(db_start_exit=1), launched, []) == 1
+
+    assert launched == []
+
+
+def test_review_start_fails_without_launching_when_the_schema_upgrade_fails(tmp_path):
+    launched = []
+
+    code = devops.start_review(
+        tmp_path,
+        review_services(tmp_path, ReviewRecorder()),
+        port=8090,
+        db_port=3306,
+        dataset=review_data.DATASET_FILE,
+        background=True,
+        logger=logging.getLogger("test"),
+        build=lambda: True,
+        upgrade=lambda environment: 1,
+        launch=lambda environment, **options: launched.append(environment) or 0,
+    )
+
+    assert code == 1
+    assert launched == []
+
+
+class FakePopen:
+    calls = []
+
+    def __init__(self, argv, **kwargs):
+        FakePopen.calls.append((argv, kwargs))
+        self.pid = 4242
+
+
+def test_a_background_review_server_records_its_own_pid_and_log(tmp_path, monkeypatch):
+    script = server_script(tmp_path)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    FakePopen.calls = []
+    monkeypatch.setattr(devops.subprocess, "Popen", FakePopen)
+    environment = {"HISCORES_PORT": "8090", "HISCORES_REVIEW_SESSION_TOKEN": "review-secret"}
+
+    assert devops.launch_server(tmp_path, environment, background=True, logger=logging.getLogger("test"), name="review") == 0
+
+    assert (tmp_path / "output" / "review-server.pid").read_text(encoding="utf-8") == "4242"
+    assert not (tmp_path / "output" / "server.pid").exists()
+    assert (tmp_path / "output" / "review-server.log").is_file()
+    [(argv, kwargs)] = FakePopen.calls
+    assert argv == [str(script), "start"]
+    assert kwargs["env"]["HISCORES_REVIEW_SESSION_TOKEN"] == "review-secret"
+
+
+def test_review_stop_stops_the_review_server_and_leaves_the_dev_server(tmp_path, monkeypatch):
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "review-server.pid").write_text("4242", encoding="utf-8")
+    (output / "server.pid").write_text("1111", encoding="utf-8")
+    stopped = []
+    monkeypatch.setattr(devops, "terminate_process_tree", lambda pid: stopped.append(pid) or True)
+
+    assert devops.build_cli(tmp_path).run(["review", "stop"]) == 0
+
+    assert stopped == [4242]
+    assert not (output / "review-server.pid").exists()
+    assert (output / "server.pid").read_text(encoding="utf-8") == "1111"
+
+
+def test_review_stop_fails_when_no_review_server_is_recorded(tmp_path):
+    assert devops.build_cli(tmp_path).run(["review", "stop"]) == 1
+
+
+def test_cli_help_lists_the_review_action(tmp_path, capsys):
+    assert devops.build_cli(tmp_path).run(["help"]) == 0
+
+    assert "review" in capsys.readouterr().out

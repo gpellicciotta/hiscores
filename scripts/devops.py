@@ -9,6 +9,7 @@ Usage:
   python scripts/devops.py lint | format | test [--slow] | build | check | clean | versions | release
   python scripts/devops.py db start | stop | status | reset --yes
   python scripts/devops.py server start [--background] | stop | status
+  python scripts/devops.py review start [--background] [--port PORT] [--dataset FILE] | stop
   python scripts/devops.py deploy [VERSION] [--dry-run] [--yes] [--skip-ci-check]
   python scripts/devops.py gcp-setup [--credentials] [--dry-run] [--yes]
 """
@@ -40,15 +41,19 @@ except ImportError as exc:
     sys.exit(f"**[ERROR]** support-python is missing ({exc}); run `python scripts/bootstrap-dev-environment.py` first.")
 
 import cloud_run  # noqa: E402
+import review_data  # noqa: E402
 from local_services import (  # noqa: E402
     DEFAULT_DB_PORT,
     DEFAULT_SERVER_PORT,
     LocalServices,
     ServiceError,
     fetch_status,
+    log_file,
     pid_file,
     server_script,
 )
+
+DEFAULT_REVIEW_PORT = 8090
 
 
 class HiscoresProject(GradleProject):
@@ -244,6 +249,7 @@ def build_cli(root: Path = REPO_ROOT) -> DevopsCli:
         usage_suffix="start|stop|status [options]",
         configure_parser=configure_server,
     )
+    add_review_action(cli, project, services, root)
     add_cloud_run_actions(cli, project, root)
     cli.harness.set_examples(
         [
@@ -251,12 +257,103 @@ def build_cli(root: Path = REPO_ROOT) -> DevopsCli:
             "devops db start",
             "devops server start",
             "devops server start --background",
+            "devops review start --background",
             "devops versions",
             "devops deploy v0.2.0 --dry-run",
             "devops gcp-setup --dry-run",
         ]
     )
     return cli
+
+
+def add_review_action(cli: DevopsCli, project: HiscoresProject, services: LocalServices, root: Path) -> None:
+    """Register `review`, which runs a local instance preloaded with the invented review dataset."""
+
+    def review(args, logger) -> int:
+        if args.command == "stop":
+            return stop_server(root, logger, name="review")
+
+        def build() -> bool:
+            return project.run_command([str(project.wrapper), "--console=plain", ":server:installDist"])
+
+        def upgrade(environment: dict[str, str]) -> int:
+            return run_server_action(root, environment, "upgrade-repository")
+
+        def launch(environment: dict[str, str], **options) -> int:
+            return launch_server(root, environment, logger=logger, **options)
+
+        return start_review(
+            root,
+            services,
+            port=args.port,
+            db_port=args.db_port,
+            dataset=Path(args.dataset),
+            background=args.background,
+            logger=logger,
+            build=build,
+            upgrade=upgrade,
+            launch=launch,
+        )
+
+    def configure_review(parser) -> None:
+        parser.add_argument("command", choices=["start", "stop"])
+        parser.add_argument("--port", type=int, default=DEFAULT_REVIEW_PORT, help="port of the review server")
+        parser.add_argument("--db-port", type=int, default=DEFAULT_DB_PORT, help="host port of the MariaDB container")
+        parser.add_argument("--background", action="store_true", help="detach the server and log to output/review-server.log")
+        parser.add_argument("--dataset", default=str(review_data.DATASET_FILE), help="dataset file to load")
+
+    cli.add_action(
+        "review",
+        "start or stop a local review instance preloaded with the invented review dataset",
+        review,
+        detail=(
+            "Start a server on its own port and database, hiscores_review, reloaded from the dataset at every start.\n"
+            "Its web app signs the reviewer in without Auth; open the web app first, then /admin.\n"
+            "Changes stay until the next start. The dev server and its hiscores database are never touched."
+        ),
+        usage_suffix="start|stop [--port PORT] [--db-port PORT] [--background] [--dataset FILE]",
+        configure_parser=configure_review,
+    )
+
+
+def start_review(
+    root: Path,
+    services: LocalServices,
+    *,
+    port: int,
+    db_port: int,
+    dataset: Path,
+    background: bool,
+    logger,
+    build,
+    upgrade,
+    launch,
+) -> int:
+    """Build the server, reload the review database from the dataset, and launch a review server; return an exit code.
+
+    `build` installs the server, `upgrade` creates the schema with a server environment, and `launch` starts the server.
+    """
+    try:
+        environment = services.server_environment(db_port=db_port, port=port, database=review_data.REVIEW_DATABASE)
+        if not build():
+            return 1
+        token = review_data.load_review_database(services, dataset, upgrade=lambda: upgrade(environment), db_port=db_port)
+    except (ServiceError, review_data.ReviewDataError) as exc:
+        logger.error(str(exc))
+        return 1
+    logger.info(f"Loaded {Path(dataset).name} into {review_data.REVIEW_DATABASE}.")
+    logger.info(f"Review instance: http://localhost:{port}/ signs in {review_data.REVIEW_USER_EMAIL}; open it before /admin.")
+    return launch({**environment, "HISCORES_REVIEW_SESSION_TOKEN": token}, background=background, name="review")
+
+
+def run_server_action(root: Path, environment: dict[str, str], action: str) -> int:
+    """Run an action of the installed server, such as `upgrade-repository`, with the given environment."""
+    import os
+
+    script = server_script(root)
+    if not script.is_file():
+        return 1
+    return subprocess.run([str(script), action], env={**os.environ, **environment}, check=False).returncode
 
 
 def configure_deploy(parser) -> None:
@@ -349,8 +446,12 @@ def add_cloud_run_actions(cli: DevopsCli, project: HiscoresProject, root: Path) 
     )
 
 
-def launch_server(root: Path, environment: dict[str, str], *, background: bool, logger) -> int:
-    """Run the installed server with the given environment, in the foreground or detached."""
+def launch_server(root: Path, environment: dict[str, str], *, background: bool, logger, name: str = "server") -> int:
+    """Run the installed server with the given environment, in the foreground or detached.
+
+    A detached server records its PID and log under `output/`, apart for each `name`, so a review server and a dev
+    server can run at the same time.
+    """
     import os
 
     script = server_script(root)
@@ -365,23 +466,25 @@ def launch_server(root: Path, environment: dict[str, str], *, background: bool, 
             return subprocess.run(command, env=env, check=False).returncode
         except KeyboardInterrupt:
             return 0
-    log_path = Path(root) / "output" / "server.log"
+    log_path = log_file(root, name)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("ab") as log:
         flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
         process = subprocess.Popen(
             command, env=env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=flags
         )  # noqa: S603
-    pid_file(root).write_text(str(process.pid), encoding="utf-8")
-    logger.info(f"Server started in the background: PID {process.pid}, log {log_path}")
+    pid_file(root, name).write_text(str(process.pid), encoding="utf-8")
+    logger.info(
+        f"Server started in the background on http://localhost:{environment['HISCORES_PORT']}/: PID {process.pid}, log {log_path}"
+    )
     return 0
 
 
-def stop_server(root: Path, logger) -> int:
-    """Stop the background server that `server start --background` recorded."""
-    path = pid_file(root)
+def stop_server(root: Path, logger, name: str = "server") -> int:
+    """Stop the background server that `server start --background` or `review start --background` recorded."""
+    path = pid_file(root, name)
     if not path.is_file():
-        logger.error("No background server is recorded (output/server.pid is missing).")
+        logger.error(f"No background {name} server is recorded (output/{path.name} is missing).")
         return 1
     pid = int(path.read_text(encoding="utf-8").strip())
     logger.info(f"Stopping server PID {pid}")

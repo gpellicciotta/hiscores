@@ -1,0 +1,693 @@
+{
+  "format-version": 1,
+  "export-time": "2026-12-12T12:00:00Z",
+  "users": [
+    {
+      "id": 1,
+      "name": "Review User",
+      "email": "review@example.com",
+      "realms": [
+        "owner",
+        "admin"
+      ],
+      "timezone": "UTC",
+      "creation-time": "2026-10-03T12:00:00Z",
+      "last-activity-time": "2026-12-12T11:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Sam Sample",
+      "email": "sam.sample@example.com",
+      "realms": [
+        "owner"
+      ],
+      "timezone": "UTC",
+      "creation-time": "2026-10-08T12:00:00Z",
+      "last-activity-time": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": 3,
+      "name": "Alex Example",
+      "email": "alex.example@example.com",
+      "realms": [
+        "owner"
+      ],
+      "timezone": "UTC",
+      "creation-time": "2026-10-13T12:00:00Z",
+      "last-activity-time": "2026-12-08T12:00:00Z"
+    },
+    {
+      "id": 4,
+      "name": "Jamie Placeholder",
+      "email": "jamie.placeholder@example.com",
+      "realms": [
+        "owner"
+      ],
+      "timezone": "UTC",
+      "creation-time": "2026-10-15T12:00:00Z",
+      "last-activity-time": "2026-12-02T12:00:00Z",
+      "deletion-time": "2026-12-02T12:00:00Z"
+    }
+  ],
+  "games": [
+    {
+      "id": 1,
+      "owner-user-id": 1,
+      "name": "Tetromino Sprint",
+      "description": "Clear forty lines as fast as you can.",
+      "score-count": 10,
+      "creation-time": "2026-10-17T12:00:00Z",
+      "last-update-time": "2026-11-22T12:00:00Z",
+      "revision": 3
+    },
+    {
+      "id": 2,
+      "owner-user-id": 1,
+      "name": "Board Night",
+      "description": "A relaxed evening of tabletop classics, scored across every round of the night. Each player adds the points of all games played, from quick card rounds to the long strategy game that closes the evening. Ties are common, so the leaderboard shows who reached the score first. Bring snacks, keep the score sheet tidy, and enter the final total before everyone goes home.",
+      "score-count": 25,
+      "creation-time": "2026-10-19T12:00:00Z",
+      "last-update-time": "2026-10-19T12:00:00Z",
+      "revision": 1
+    },
+    {
+      "id": 3,
+      "owner-user-id": 1,
+      "name": "Puzzle Marathon",
+      "description": "A thousand puzzles, one long leaderboard.",
+      "score-count": 1000,
+      "creation-time": "2026-10-23T12:00:00Z",
+      "last-update-time": "2026-10-23T12:00:00Z",
+      "revision": 1
+    },
+    {
+      "id": 4,
+      "owner-user-id": 1,
+      "name": "Quick Draw",
+      "description": "Only the top three count.",
+      "score-count": 3,
+      "creation-time": "2026-10-28T12:00:00Z",
+      "last-update-time": "2026-11-12T12:00:00Z",
+      "revision": 2
+    },
+    {
+      "id": 5,
+      "owner-user-id": 1,
+      "name": "Orbit Runner",
+      "description": "New game, waiting for its first score.",
+      "score-count": 25,
+      "creation-time": "2026-12-09T12:00:00Z",
+      "last-update-time": "2026-12-09T12:00:00Z",
+      "revision": 1
+    },
+    {
+      "id": 6,
+      "owner-user-id": 1,
+      "name": "Pinball Practice",
+      "score-count": 25,
+      "creation-time": "2026-11-02T12:00:00Z",
+      "last-update-time": "2026-11-02T12:00:00Z",
+      "revision": 1
+    },
+    {
+      "id": 7,
+      "owner-user-id": 1,
+      "name": "Retro Racer",
+      "description": "Lap times turned into points.",
+      "score-count": 25,
+      "creation-time": "2026-10-25T12:00:00Z",
+      "last-update-time": "2026-12-11T12:00:00Z",
+      "deletion-time": "2026-12-11T12:00:00Z",
+      "revision": 2
+    },
+    {
+      "id": 8,
+      "owner-user-id": 2,
+      "name": "Word Ladder",
+      "description": "Climb from one word to another.",
+      "score-count": 25,
+      "creation-time": "2026-10-21T12:00:00Z",
+      "last-update-time": "2026-10-21T12:00:00Z",
+      "revision": 1
+    },
+    {
+      "id": 9,
+      "owner-user-id": 2,
+      "name": "Space Miners",
+      "description": "Mine asteroids before the fuel runs out.",
+      "score-count": 50,
+      "creation-time": "2026-10-26T12:00:00Z",
+      "last-update-time": "2026-10-26T12:00:00Z",
+      "revision": 1
+    },
+    {
+      "id": 10,
+      "owner-user-id": 3,
+      "name": "Kart Cup",
+      "description": "Four tracks, one cup.",
+      "score-count": 25,
+      "creation-time": "2026-10-29T12:00:00Z",
+      "last-update-time": "2026-10-29T12:00:00Z",
+      "revision": 1
+    }
+  ],
+  "scores": [
+    {
+      "id": 1,
+      "game-id": 1,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 98400,
+      "achievement-time": "2026-12-10T09:00:00Z",
+      "creation-time": "2026-12-10T09:04:00Z"
+    },
+    {
+      "id": 2,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Guest Gina",
+      "score": 91200,
+      "achievement-time": "2026-12-06T09:00:00Z",
+      "creation-time": "2026-12-06T09:04:00Z"
+    },
+    {
+      "id": 3,
+      "game-id": 1,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 88750,
+      "achievement-time": "2026-12-03T09:00:00Z",
+      "creation-time": "2026-12-03T09:04:00Z"
+    },
+    {
+      "id": 4,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Pat Player",
+      "score": 80300,
+      "achievement-time": "2026-11-29T09:00:00Z",
+      "creation-time": "2026-11-29T09:04:00Z"
+    },
+    {
+      "id": 5,
+      "game-id": 1,
+      "player-id": 3,
+      "player-name": "Alex Example",
+      "score": 77000,
+      "achievement-time": "2026-11-25T09:00:00Z",
+      "creation-time": "2026-11-25T09:04:00Z"
+    },
+    {
+      "id": 6,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Robin Rookie",
+      "score": 65400,
+      "achievement-time": "2026-11-20T09:00:00Z",
+      "creation-time": "2026-11-20T09:04:00Z"
+    },
+    {
+      "id": 7,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Casey Casual",
+      "score": 60150,
+      "achievement-time": "2026-11-15T09:00:00Z",
+      "creation-time": "2026-11-15T09:04:00Z"
+    },
+    {
+      "id": 8,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Morgan Mock",
+      "score": 52000,
+      "achievement-time": "2026-11-09T09:00:00Z",
+      "creation-time": "2026-11-09T09:04:00Z"
+    },
+    {
+      "id": 9,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Taylor Tester",
+      "score": 47300,
+      "achievement-time": "2026-11-01T09:00:00Z",
+      "creation-time": "2026-11-01T09:04:00Z"
+    },
+    {
+      "id": 10,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Guest Gina",
+      "score": 41000,
+      "achievement-time": "2026-10-23T09:00:00Z",
+      "creation-time": "2026-10-23T09:04:00Z"
+    },
+    {
+      "id": 11,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Typo Entry",
+      "score": 999999,
+      "achievement-time": "2026-12-10T12:00:00Z",
+      "creation-time": "2026-12-10T12:04:00Z",
+      "deletion-time": "2026-12-11T12:00:00Z",
+      "deleted-by-user-id": 1
+    },
+    {
+      "id": 12,
+      "game-id": 1,
+      "player-id": null,
+      "player-name": "Test Entry",
+      "score": 123,
+      "achievement-time": "2026-11-24T12:00:00Z",
+      "creation-time": "2026-11-24T12:04:00Z",
+      "deletion-time": "2026-11-27T12:00:00Z",
+      "deleted-by-user-id": 1
+    },
+    {
+      "id": 13,
+      "game-id": 2,
+      "player-id": null,
+      "player-name": "Pat Player",
+      "score": 1250,
+      "achievement-time": "2026-12-10T07:00:00Z",
+      "creation-time": "2026-12-10T07:04:00Z"
+    },
+    {
+      "id": 14,
+      "game-id": 2,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 1180,
+      "achievement-time": "2026-12-04T07:00:00Z",
+      "creation-time": "2026-12-04T07:04:00Z"
+    },
+    {
+      "id": 15,
+      "game-id": 2,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 980,
+      "achievement-time": "2026-11-27T07:00:00Z",
+      "creation-time": "2026-11-27T07:04:00Z"
+    },
+    {
+      "id": 16,
+      "game-id": 2,
+      "player-id": null,
+      "player-name": "Guest Gina",
+      "score": 980,
+      "achievement-time": "2026-12-01T07:00:00Z",
+      "creation-time": "2026-12-01T07:04:00Z"
+    },
+    {
+      "id": 17,
+      "game-id": 2,
+      "player-id": null,
+      "player-name": "Robin Rookie",
+      "score": 975,
+      "achievement-time": "2026-11-22T07:00:00Z",
+      "creation-time": "2026-11-22T07:04:00Z"
+    },
+    {
+      "id": 18,
+      "game-id": 2,
+      "player-id": 3,
+      "player-name": "Alex Example",
+      "score": 720,
+      "achievement-time": "2026-11-11T07:00:00Z",
+      "creation-time": "2026-11-11T07:04:00Z"
+    },
+    {
+      "id": 19,
+      "game-id": 2,
+      "player-id": null,
+      "player-name": "Casey Casual",
+      "score": 15,
+      "achievement-time": "2026-11-07T12:00:00Z",
+      "creation-time": "2026-11-07T12:04:00Z",
+      "deletion-time": "2026-11-27T12:00:00Z",
+      "deleted-by-user-id": 1
+    },
+    {
+      "id": 20,
+      "game-id": 3,
+      "player-id": null,
+      "player-name": "Guest Gina",
+      "score": 3400,
+      "achievement-time": "2026-12-06T05:00:00Z",
+      "creation-time": "2026-12-06T05:04:00Z"
+    },
+    {
+      "id": 21,
+      "game-id": 3,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 3150,
+      "achievement-time": "2026-11-30T05:00:00Z",
+      "creation-time": "2026-11-30T05:04:00Z"
+    },
+    {
+      "id": 22,
+      "game-id": 3,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 2980,
+      "achievement-time": "2026-11-23T05:00:00Z",
+      "creation-time": "2026-11-23T05:04:00Z"
+    },
+    {
+      "id": 23,
+      "game-id": 3,
+      "player-id": null,
+      "player-name": "Morgan Mock",
+      "score": 2500,
+      "achievement-time": "2026-11-18T05:00:00Z",
+      "creation-time": "2026-11-18T05:04:00Z"
+    },
+    {
+      "id": 24,
+      "game-id": 3,
+      "player-id": null,
+      "player-name": "Taylor Tester",
+      "score": 2210,
+      "achievement-time": "2026-11-13T05:00:00Z",
+      "creation-time": "2026-11-13T05:04:00Z"
+    },
+    {
+      "id": 25,
+      "game-id": 3,
+      "player-id": 3,
+      "player-name": "Alex Example",
+      "score": 1990,
+      "achievement-time": "2026-11-06T05:00:00Z",
+      "creation-time": "2026-11-06T05:04:00Z"
+    },
+    {
+      "id": 26,
+      "game-id": 3,
+      "player-id": null,
+      "player-name": "Robin Rookie",
+      "score": 1500,
+      "achievement-time": "2026-10-30T05:00:00Z",
+      "creation-time": "2026-10-30T05:04:00Z"
+    },
+    {
+      "id": 27,
+      "game-id": 3,
+      "player-id": null,
+      "player-name": "Pat Player",
+      "score": 990,
+      "achievement-time": "2026-10-20T05:00:00Z",
+      "creation-time": "2026-10-20T05:04:00Z"
+    },
+    {
+      "id": 28,
+      "game-id": 4,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 12,
+      "achievement-time": "2026-12-08T10:00:00Z",
+      "creation-time": "2026-12-08T10:04:00Z"
+    },
+    {
+      "id": 29,
+      "game-id": 4,
+      "player-id": null,
+      "player-name": "Casey Casual",
+      "score": 11,
+      "achievement-time": "2026-12-03T10:00:00Z",
+      "creation-time": "2026-12-03T10:04:00Z"
+    },
+    {
+      "id": 30,
+      "game-id": 4,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 11,
+      "achievement-time": "2026-11-28T10:00:00Z",
+      "creation-time": "2026-11-28T10:04:00Z"
+    },
+    {
+      "id": 31,
+      "game-id": 6,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 1840000,
+      "achievement-time": "2026-12-11T03:00:00Z",
+      "creation-time": "2026-12-11T03:04:00Z"
+    },
+    {
+      "id": 32,
+      "game-id": 6,
+      "player-id": null,
+      "player-name": "Pat Player",
+      "score": 1520000,
+      "achievement-time": "2026-12-05T03:00:00Z",
+      "creation-time": "2026-12-05T03:04:00Z"
+    },
+    {
+      "id": 33,
+      "game-id": 6,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 1210500,
+      "achievement-time": "2026-11-26T03:00:00Z",
+      "creation-time": "2026-11-26T03:04:00Z"
+    },
+    {
+      "id": 34,
+      "game-id": 6,
+      "player-id": null,
+      "player-name": "Guest Gina",
+      "score": 990000,
+      "achievement-time": "2026-11-17T03:00:00Z",
+      "creation-time": "2026-11-17T03:04:00Z"
+    },
+    {
+      "id": 35,
+      "game-id": 6,
+      "player-id": null,
+      "player-name": "Robin Rookie",
+      "score": 450000,
+      "achievement-time": "2026-11-04T03:00:00Z",
+      "creation-time": "2026-11-04T03:04:00Z"
+    },
+    {
+      "id": 36,
+      "game-id": 7,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 5120,
+      "achievement-time": "2026-12-02T08:00:00Z",
+      "creation-time": "2026-12-02T08:04:00Z"
+    },
+    {
+      "id": 37,
+      "game-id": 7,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 4870,
+      "achievement-time": "2026-11-21T08:00:00Z",
+      "creation-time": "2026-11-21T08:04:00Z"
+    },
+    {
+      "id": 38,
+      "game-id": 7,
+      "player-id": null,
+      "player-name": "Taylor Tester",
+      "score": 3300,
+      "achievement-time": "2026-11-12T08:00:00Z",
+      "creation-time": "2026-11-12T08:04:00Z"
+    },
+    {
+      "id": 39,
+      "game-id": 8,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 4200,
+      "achievement-time": "2026-12-09T06:00:00Z",
+      "creation-time": "2026-12-09T06:04:00Z"
+    },
+    {
+      "id": 40,
+      "game-id": 8,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 3900,
+      "achievement-time": "2026-12-02T06:00:00Z",
+      "creation-time": "2026-12-02T06:04:00Z"
+    },
+    {
+      "id": 41,
+      "game-id": 8,
+      "player-id": null,
+      "player-name": "Guest Gina",
+      "score": 3100,
+      "achievement-time": "2026-11-16T06:00:00Z",
+      "creation-time": "2026-11-16T06:04:00Z"
+    },
+    {
+      "id": 42,
+      "game-id": 8,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 2500,
+      "achievement-time": "2026-11-08T12:00:00Z",
+      "creation-time": "2026-11-08T12:04:00Z",
+      "deletion-time": "2026-11-13T12:00:00Z",
+      "deleted-by-user-id": 1
+    },
+    {
+      "id": 43,
+      "game-id": 9,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 15300,
+      "achievement-time": "2026-12-07T04:00:00Z",
+      "creation-time": "2026-12-07T04:04:00Z"
+    },
+    {
+      "id": 44,
+      "game-id": 9,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 14100,
+      "achievement-time": "2026-11-30T04:00:00Z",
+      "creation-time": "2026-11-30T04:04:00Z"
+    },
+    {
+      "id": 45,
+      "game-id": 9,
+      "player-id": 3,
+      "player-name": "Alex Example",
+      "score": 9800,
+      "achievement-time": "2026-11-19T04:00:00Z",
+      "creation-time": "2026-11-19T04:04:00Z"
+    },
+    {
+      "id": 46,
+      "game-id": 10,
+      "player-id": 4,
+      "player-name": "Jamie Placeholder",
+      "score": 330,
+      "achievement-time": "2026-11-14T11:00:00Z",
+      "creation-time": "2026-11-14T11:04:00Z"
+    },
+    {
+      "id": 47,
+      "game-id": 10,
+      "player-id": 2,
+      "player-name": "Sam Sample",
+      "score": 310,
+      "achievement-time": "2026-11-23T11:00:00Z",
+      "creation-time": "2026-11-23T11:04:00Z"
+    },
+    {
+      "id": 48,
+      "game-id": 10,
+      "player-id": 1,
+      "player-name": "Review User",
+      "score": 290,
+      "achievement-time": "2026-12-04T11:00:00Z",
+      "creation-time": "2026-12-04T11:04:00Z"
+    },
+    {
+      "id": 49,
+      "game-id": 10,
+      "player-id": null,
+      "player-name": "Robin Rookie",
+      "score": 205,
+      "achievement-time": "2026-10-27T11:00:00Z",
+      "creation-time": "2026-10-27T11:04:00Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": 1,
+      "user-id": 1,
+      "type": "info",
+      "source": "score-submitted",
+      "title": "New scores on Tetromino Sprint",
+      "message": "4 new scores on Tetromino Sprint.",
+      "action-url": "/#/games/1",
+      "creation-time": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": 2,
+      "user-id": 1,
+      "type": "warning",
+      "source": "game-removed",
+      "title": "Game moved to the recycle bin",
+      "message": "An administrator moved your game Retro Racer to the recycle bin.",
+      "action-url": "/#/bin",
+      "creation-time": "2026-12-11T12:00:00Z"
+    },
+    {
+      "id": 3,
+      "user-id": 1,
+      "type": "info",
+      "source": "score-submitted",
+      "title": "New score on Board Night",
+      "message": "Pat Player scored 1,250 and took rank 1.",
+      "action-url": "/#/games/2",
+      "creation-time": "2026-12-10T12:00:00Z",
+      "read-time": "2026-12-10T16:00:00Z"
+    },
+    {
+      "id": 4,
+      "user-id": 1,
+      "type": "info",
+      "source": "score-submitted",
+      "title": "New score on Puzzle Marathon",
+      "message": "Guest Gina scored 3,400 and took rank 1.",
+      "action-url": "/#/games/3",
+      "creation-time": "2026-12-06T12:00:00Z",
+      "read-time": "2026-12-07T12:00:00Z"
+    },
+    {
+      "id": 5,
+      "user-id": 1,
+      "type": "warning",
+      "source": "account-deletion-reminder",
+      "title": "Account deletion in 15 days",
+      "message": "Your account is deleted in 15 days. Restore it in Account.",
+      "action-url": "/#/account/pending-deletion",
+      "creation-time": "2026-11-22T12:00:00Z",
+      "read-time": "2026-11-23T12:00:00Z"
+    },
+    {
+      "id": 6,
+      "user-id": 1,
+      "type": "warning",
+      "source": "score-removed",
+      "title": "Score removed",
+      "message": "Your score of 2,500 on Word Ladder was moved to the recycle bin.",
+      "creation-time": "2026-11-13T12:00:00Z",
+      "read-time": "2026-11-14T12:00:00Z"
+    },
+    {
+      "id": 7,
+      "user-id": 2,
+      "type": "info",
+      "source": "score-submitted",
+      "title": "New score on Word Ladder",
+      "message": "Review User scored 4,200 and took rank 1.",
+      "action-url": "/#/games/8",
+      "creation-time": "2026-12-09T12:00:00Z"
+    }
+  ],
+  "tokens": [
+    {
+      "id": 1,
+      "type": "add-score",
+      "secret": "review-dataset-sharing-token-tetromino-sprint-not-a-secret",
+      "data": {
+        "game-id": 1
+      },
+      "creation-time": "2026-12-07T12:00:00Z",
+      "last-activity-time": "2026-12-11T12:00:00Z",
+      "expiry-time": "2027-01-06T12:00:00Z"
+    }
+  ]
+}

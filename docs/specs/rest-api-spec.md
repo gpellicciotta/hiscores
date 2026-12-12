@@ -90,6 +90,13 @@ The data model lives in [data-model-spec.md](data-model-spec.md); the screens th
   | `GET`    | `/api/tokens`              | served  | List every session and add-score token.     |
   | `DELETE` | `/api/tokens/{{token-id}}` | served  | Revoke any token by identifier.             |
 
+- Local review instance, outside `/api` and absent in production:
+
+  | Method | Path                | State  | Does                                                      |
+  | :----- | :------------------ | :----- | :-------------------------------------------------------- |
+  | `GET`  | `/__review/session` | served | Return the review server start identifier.                |
+  | `POST` | `/__review/session` | served | Open a separate review session.                           |
+
 ---
 
 ## Conventions
@@ -1316,6 +1323,54 @@ Revokes any session or `add-score` token at once; requires the Admin role.
 
 **Response**
 `200 OK` with a `Result` object.
+
+### Local Review Instance
+
+#### Get the Review Session
+```http
+GET /__review/session
+```
+Returns the start identifier of a local review instance; public.
+
+**Notes**
+- Only a server started with `--review-session-token` answers; any other server answers `404`, and production refuses the option.
+- Such a server also adds `<meta name="hiscores-review" content="on">` to the `index.html` of the web app.
+- `start-id` changes at every start of the server; the web app signs in once per `start-id`, so Sign out holds until the next start.
+- The answer carries `Cache-Control: no-store`.
+
+**Errors**
+- `404` (the server is no review instance)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "start-id": "0f6d5c1e-8f43-4f7a-9d55-3c9d8a2b7e10"
+}
+```
+
+#### Open a Review Session
+```http
+POST /__review/session
+```
+Creates a separate reviewer session in a local review instance; public.
+
+**Notes**
+- Signing out revokes only the session opened by that browser.
+- The answer carries `Cache-Control: no-store`.
+
+**Errors**
+- `404` (the server is no review instance)
+- `503` (the configured seed session is unavailable)
+
+**Response**
+`200 OK`
+```jsonc
+{
+  "token": "{{review-session-token}}",
+  "start-id": "0f6d5c1e-8f43-4f7a-9d55-3c9d8a2b7e10"
+}
+```
 
 ---
 

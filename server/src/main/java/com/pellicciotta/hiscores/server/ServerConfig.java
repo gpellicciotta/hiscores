@@ -28,11 +28,13 @@ import java.util.Map;
  * @param environment {@code production}, {@code test}, or {@code development}, as {@code GET /api/status} reports it
  * @param baseUrl the public URL of the API, as {@code GET /api/status} reports it
  * @param changelogFile the {@code CHANGELOG.md} that {@code GET /api/changelog} serves
+ * @param reviewSessionToken the session token that a review instance hands to the web app at
+ *     {@code GET /__review/session}, or {@code null} outside a review instance; a secret, refused in production
  */
 public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbPassword, Path webappDir, Path adminDir,
     List<String> corsAllowedOrigins, int rateLimitPerMinute, Map<String, String> minClientVersions,
     String authBaseUrl, String authAppName, String authAppSecret, String environment, String baseUrl,
-    Path changelogFile) {
+    Path changelogFile, String reviewSessionToken) {
   private static final String ENV_PREFIX = "HISCORES_";
   private static final int DEFAULT_RATE_LIMIT_PER_MINUTE = 120;
   private static final String DEFAULT_AUTH_BASE_URL = "https://auth.pellicciotta.com";
@@ -44,7 +46,7 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
   /** The setting names in listing order. */
   static final List<String> NAMES = List.of("port", "db-jdbc-url", "db-user", "db-password", "webapp-dir", "admin-dir",
       "cors-allowed-origins", "rate-limit-per-minute", "min-client-versions", "auth-base-url", "auth-app-name",
-      "auth-app-secret", "environment", "base-url", "changelog-file");
+      "auth-app-secret", "environment", "base-url", "changelog-file", "review-session-token");
 
   private static final Map<String, String> DEFAULTS = Map.ofEntries(
       Map.entry("port", "8080"),
@@ -60,7 +62,11 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
       Map.entry("environment", DEFAULT_ENVIRONMENT),
       Map.entry("changelog-file", "CHANGELOG.md"));
 
-  /** Copies the lists and maps, so the record stays immutable. */
+  /**
+   * Copies the lists and maps, so the record stays immutable, and checks the values.
+   *
+   * @throws IllegalArgumentException when the environment is unknown, or a review session token is set in production
+   */
   public ServerConfig {
     corsAllowedOrigins = List.copyOf(corsAllowedOrigins);
     minClientVersions = Map.copyOf(minClientVersions);
@@ -72,6 +78,12 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
     }
     if (changelogFile == null) {
       changelogFile = DEFAULT_CHANGELOG_FILE;
+    }
+    if (reviewSessionToken != null && reviewSessionToken.isEmpty()) {
+      reviewSessionToken = null;
+    }
+    if (reviewSessionToken != null && environment.equals("production")) {
+      throw new IllegalArgumentException("review-session-token is only for local review instances, not for production");
     }
   }
 
@@ -96,7 +108,7 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
       List<String> corsAllowedOrigins, int rateLimitPerMinute, Map<String, String> minClientVersions,
       String authBaseUrl, String authAppName, String authAppSecret) {
     this(port, dbJdbcUrl, dbUser, dbPassword, webappDir, adminDir, corsAllowedOrigins, rateLimitPerMinute,
-        minClientVersions, authBaseUrl, authAppName, authAppSecret, DEFAULT_ENVIRONMENT, null, null);
+        minClientVersions, authBaseUrl, authAppName, authAppSecret, DEFAULT_ENVIRONMENT, null, null, null);
   }
 
   /**
@@ -107,7 +119,21 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
    */
   public ServerConfig withChangelogFile(Path file) {
     return new ServerConfig(port, dbJdbcUrl, dbUser, dbPassword, webappDir, adminDir, corsAllowedOrigins,
-        rateLimitPerMinute, minClientVersions, authBaseUrl, authAppName, authAppSecret, environment, baseUrl, file);
+        rateLimitPerMinute, minClientVersions, authBaseUrl, authAppName, authAppSecret, environment, baseUrl, file,
+        reviewSessionToken);
+  }
+
+  /**
+   * Returns a copy of the settings with another review session token.
+   *
+   * @param token the session token a review instance hands to the web app, or {@code null} for none
+   * @return the copy
+   * @throws IllegalArgumentException when a token is set in production
+   */
+  public ServerConfig withReviewSessionToken(String token) {
+    return new ServerConfig(port, dbJdbcUrl, dbUser, dbPassword, webappDir, adminDir, corsAllowedOrigins,
+        rateLimitPerMinute, minClientVersions, authBaseUrl, authAppName, authAppSecret, environment, baseUrl,
+        changelogFile, token);
   }
 
   /**
@@ -178,7 +204,8 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
         values.get("auth-app-secret"),
         values.get("environment"),
         values.get("base-url"),
-        Path.of(values.get("changelog-file")));
+        Path.of(values.get("changelog-file")),
+        values.get("review-session-token"));
   }
 
   /**
@@ -192,7 +219,7 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
   }
 
   /**
-   * Describes the settings, one per line, with the password redacted.
+   * Describes the settings, one per line, with the secrets redacted.
    *
    * @return the listing
    */
@@ -214,7 +241,8 @@ public record ServerConfig(int port, String dbJdbcUrl, String dbUser, String dbP
     text.append("  auth-app-secret: ").append(authAppSecret == null ? "<unset>" : "***").append('\n');
     text.append("  environment: ").append(environment).append('\n');
     text.append("  base-url: ").append(baseUrl).append('\n');
-    text.append("  changelog-file: ").append(changelogFile.toString().replace('\\', '/'));
+    text.append("  changelog-file: ").append(changelogFile.toString().replace('\\', '/')).append('\n');
+    text.append("  review-session-token: ").append(reviewSessionToken == null ? "<unset>" : "***");
     return text.toString();
   }
 

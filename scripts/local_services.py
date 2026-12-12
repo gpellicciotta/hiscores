@@ -7,6 +7,7 @@ without Docker. Secrets live only in the git-ignored ``.env/hiscores-local.env``
 from __future__ import annotations
 
 import json
+import os
 import secrets
 import shutil
 import subprocess
@@ -134,6 +135,19 @@ class LocalServices:
             self.sleep(1)
             waited += 1
 
+    def mariadb_exec(self, sql: str, *, database: str | None = None) -> int:
+        """Run SQL as the MariaDB root user inside the container and return the exit code of the client.
+
+        The SQL goes through standard input, and the root password through the ``MYSQL_PWD`` environment variable,
+        so neither appears on a command line.
+        """
+        docker = self._docker()
+        password = self.ensure_env_file()["MARIADB_ROOT_PASSWORD"]
+        argv = [docker, "exec", "-i", "-e", "MYSQL_PWD", CONTAINER_NAME, "mariadb", "-uroot"]
+        if database:
+            argv.append(database)
+        return self.runner(argv, input=sql.encode("utf-8"), env={**os.environ, "MYSQL_PWD": password})
+
     def db_stop(self) -> int:
         """Stop the container, keeping its data volume."""
         return 0 if self.runner([self._docker(), "stop", CONTAINER_NAME]) == 0 else 1
@@ -146,12 +160,17 @@ class LocalServices:
         self.runner([docker, "rm", "-f", CONTAINER_NAME])
         return 0 if self.runner([docker, "volume", "rm", VOLUME_NAME]) in (0, 1) else 1
 
-    def server_environment(self, *, db_port: int = DEFAULT_DB_PORT, port: int = DEFAULT_SERVER_PORT) -> dict[str, str]:
-        """Return the ``HISCORES_*`` environment that points the server at the container and this checkout."""
+    def server_environment(
+        self, *, db_port: int = DEFAULT_DB_PORT, port: int = DEFAULT_SERVER_PORT, database: str | None = None
+    ) -> dict[str, str]:
+        """Return the ``HISCORES_*`` environment that points the server at a database of the container and this checkout.
+
+        Without ``database``, the server uses the normal database of the env file.
+        """
         values = self.ensure_env_file()
         return {
             "HISCORES_PORT": str(port),
-            "HISCORES_DB_JDBC_URL": f"jdbc:mariadb://127.0.0.1:{db_port}/{values['MARIADB_DATABASE']}",
+            "HISCORES_DB_JDBC_URL": f"jdbc:mariadb://127.0.0.1:{db_port}/{database or values['MARIADB_DATABASE']}",
             "HISCORES_DB_USER": values["MARIADB_USER"],
             "HISCORES_DB_PASSWORD": values["MARIADB_PASSWORD"],
             "HISCORES_WEBAPP_DIR": str(self.root / "webapp" / "src"),
@@ -183,9 +202,14 @@ def server_script(root: Path) -> Path:
     )
 
 
-def pid_file(root: Path) -> Path:
-    """Return the file that records the PID of a background server."""
-    return Path(root) / "output" / "server.pid"
+def pid_file(root: Path, name: str = "server") -> Path:
+    """Return the file that records the PID of a background server: ``server.pid``, or ``review-server.pid``."""
+    return Path(root) / "output" / (f"{name}.pid" if name == "server" else f"{name}-server.pid")
+
+
+def log_file(root: Path, name: str = "server") -> Path:
+    """Return the log of a background server: ``server.log``, or ``review-server.log``."""
+    return Path(root) / "output" / (f"{name}.log" if name == "server" else f"{name}-server.log")
 
 
 def fetch_status(port: int, *, timeout_seconds: float = 3.0) -> dict | None:

@@ -4,11 +4,13 @@ import com.pellicciotta.support.http.JdkHttpServerWebServer;
 import java.nio.file.Files;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** The running web server: API routes, the Admin Console at {@code /admin}, and the web app at {@code /}. */
 public final class HiscoresServer {
@@ -146,6 +148,9 @@ public final class HiscoresServer {
     logs = new LogBuffer(LOG_CAPACITY);
     shutdownToken = StatusRoutes.randomToken();
     logs.addSecret(shutdownToken);
+    if (config.reviewSessionToken() != null) {
+      logs.addSecret(config.reviewSessionToken());
+    }
     logs.install();
     operations = new StatusRoutes(probe, config, store::countActiveSessions, logs, shutdownToken, this::stop);
     operations.shutdownDelay(shutdownDelay);
@@ -178,7 +183,7 @@ public final class HiscoresServer {
     if (Files.isDirectory(config.adminDir())) {
       server.add(new WebAppHandler(config.adminDir(), "/admin"));
     }
-    server.add(new WebAppHandler(config.webappDir(), null));
+    server.add(new WebAppHandler(config.webappDir(), null, reviewSessions()));
     server.start();
     webServer = server;
     if (purger != null) {
@@ -187,6 +192,31 @@ public final class HiscoresServer {
     stopped = new CountDownLatch(1);
     operations.state(StatusRoutes.State.RUNNING);
     LOG.log(System.Logger.Level.INFO, "Server started on port " + config.port());
+  }
+
+  /**
+   * Returns what opens a review session: a new 30-day session of the user whose session is the configured review
+   * session token. That seed session itself is never handed out, so no Sign out revokes it.
+   *
+   * @return the session opener, or {@code null} outside a review instance
+   */
+  private Supplier<String> reviewSessions() {
+    String seed = config.reviewSessionToken();
+    if (seed == null) {
+      return null;
+    }
+    return () -> {
+      try {
+        return store.findActiveBySecret(seed).filter(token -> token.type() == TokenRepository.Type.SESSION)
+            .map(token -> store.createSession(token.userId(),
+                clock.instant().plus(AuthTokenRoutes.SESSION_DAYS, ChronoUnit.DAYS)).secret())
+            .orElse(null);
+      }
+      catch (RuntimeException e) {
+        LOG.log(System.Logger.Level.WARNING, "Could not open a review session", e);
+        return null;
+      }
+    };
   }
 
   /**

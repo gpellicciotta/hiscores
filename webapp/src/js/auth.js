@@ -7,6 +7,9 @@
  * 3. `signIn` rejects a `state` that differs from the one sent (login CSRF), trades the code for a one-time passcode and
  *    the passcode for a Bearer session token, and fetches the signed-in user.
  * 4. `createSessionStore` keeps the session in `localStorage` until it expires or the user signs out.
+ *
+ * A local review instance (`devops review start`) marks its page with a review meta tag; `reviewSignIn` then signs the
+ * reviewer in without Auth.
  */
 
 export const AUTH_URL = 'https://auth.pellicciotta.com';
@@ -17,6 +20,10 @@ export const CALLBACK_ROUTE = '#/auth-callback';
 
 const SESSION_KEY = 'hiscores.session';
 const PENDING_KEY = 'hiscores.sign-in';
+/** The path at which a review instance hands out its session. */
+export const REVIEW_SESSION_PATH = '/__review/session';
+/** The `localStorage` key of the review instance start that last signed the reviewer in. */
+export const REVIEW_START_KEY = 'hiscores.review-start-id';
 
 /** A sign-in that did not finish, with its reason: `rejected`, `network`, `not-started`, or `state-mismatch`. */
 export class AuthError extends Error {
@@ -160,5 +167,61 @@ export async function signIn(api, returned, pending, useToken) {
     }
     catch (error) {
         throw new AuthError(error?.code === 'network' ? 'network' : 'rejected', error?.message);
+    }
+}
+
+/**
+ * Sign the reviewer of a local review instance in, once per start of the instance.
+ *
+ * The page of a review instance carries `<meta name="hiscores-review" content="on">`, and the instance answers
+ * `GET /__review/session` with a `start-id` that changes at every start. POST opens a separate session. A start signs in only
+ * once, so after Sign out the reviewer stays signed out until the next start. Anywhere else, including a cached page
+ * whose instance is gone, this does nothing.
+ * @param {object} options the page and the services
+ * @param {{querySelector: (selector: string) => object | null}} options.document the page
+ * @param {typeof fetch} options.fetch the fetch function
+ * @param {Storage} options.storage `localStorage`, which remembers the start
+ * @param {{token: () => string | null}} options.session the session store
+ * @param {{getUser: (id: string) => Promise<object>}} options.api the API client
+ * @param {(token: string | null) => void} options.useToken receives the token the client sends: the review token, or the previous one again on failure
+ * @returns {Promise<{token: string, expiry: null, user: object} | null>} the review session to keep, or null when nothing changes
+ */
+export async function reviewSignIn({ document, fetch: fetchImpl, storage, session, api, useToken }) {
+    if (!document.querySelector('meta[name="hiscores-review"][content="on"]')) {
+        return null;
+    }
+    let review;
+    try {
+        const response = await fetchImpl(REVIEW_SESSION_PATH, { cache: 'no-store' });
+        review = response.ok ? await response.json() : null;
+    }
+    catch {
+        return null;
+    }
+    const startId = review?.['start-id'];
+    if (typeof startId !== 'string' || !startId || storage.getItem(REVIEW_START_KEY) === startId) {
+        return null;
+    }
+    try {
+        const response = await fetchImpl(REVIEW_SESSION_PATH, { method: 'POST', cache: 'no-store' });
+        review = response.ok ? await response.json() : null;
+    }
+    catch {
+        return null;
+    }
+    const token = review?.token;
+    if (typeof token !== 'string' || !token || review?.['start-id'] !== startId) {
+        return null;
+    }
+    const previous = session.token();
+    useToken(token);
+    try {
+        const user = await api.getUser('me');
+        storage.setItem(REVIEW_START_KEY, startId);
+        return { token, expiry: null, user };
+    }
+    catch {
+        useToken(previous);
+        return null;
     }
 }

@@ -9,6 +9,8 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.2.1-pre
+- DevOps: Added `devops.py review start|stop`, which serves a local instance on port 8090 preloaded with an invented review dataset.
+- BackEnd: Added the `--review-session-token` option, which signs a review instance's web app in without Auth and is refused in production.
 - FrontEnd: Rebuilt the Recycle bin on Todos with find, type filter, checkboxes, days left, batch restore and delete, and Empty in its menu.
 - FrontEnd: Rebuilt the Inbox on Todos with a sticky selection toolbar, Open-only cards, batch mark read and discard, and live refresh.
 - FrontEnd: Renamed Account to Settings, added visitor appearance controls, and aligned Help release notes with the shared renderer.

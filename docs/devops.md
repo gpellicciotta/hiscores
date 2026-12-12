@@ -34,6 +34,7 @@ python scripts/devops.py test --slow
 python scripts/devops.py check
 python scripts/devops.py db start
 python scripts/devops.py server start
+python scripts/devops.py review start
 ```
 
 | Action                       | Runs                                                                                       |
@@ -46,6 +47,7 @@ python scripts/devops.py server start
 | `db reset --yes`             | Remove the container and its data volume.                                                  |
 | `server start`               | Start the database, build the server, and run it on port 8080; `--background` detaches it. |
 | `server stop`, `status`      | Stop a background server, or query `GET /api/status`.                                      |
+| `review start`, `stop`       | Start a local review instance with the invented review dataset on port 8090, or stop it.   |
 | `deploy {{version}}`         | Deploy a released version to Cloud Run; see Pushing to Production.                         |
 | `gcp-setup`                  | Prepare the GCP project once: registry, accounts, database, secrets, and GitHub access.    |
 
@@ -79,6 +81,7 @@ Configuration files are not supported yet.
 | `--environment`           | `HISCORES_ENVIRONMENT`           | `development`                            | `production`, `test`, or `development`, as `GET /api/status` reports it.                                          |
 | `--base-url`              | `HISCORES_BASE_URL`              | `http://localhost:{{port}}/api`          | Public URL of the API, as `GET /api/status` reports it.                                                           |
 | `--changelog-file`        | `HISCORES_CHANGELOG_FILE`        | `CHANGELOG.md`                           | Changelog that `GET /api/changelog` serves; the distribution ships it at its root.                                |
+| `--review-session-token`  | `HISCORES_REVIEW_SESSION_TOKEN`  | none                                     | Session that a review instance hands to its web app; a secret, never logged, and refused in `production`.         |
 
 The server counts requests per client address from the first `X-Forwarded-For` entry that the proxy in front of the server sets.
 Without that header, all requests share one address, because the HTTP layer does not expose the socket address.
@@ -93,6 +96,38 @@ The token changes with every start, and the server never writes it to the log.
 Server actions: `start`, `test-db-connectivity`, `upgrade-repository`, `version`, and `help`; run `server/build/install/hiscores/bin/hiscores help` after `gradlew :server:installDist`.
 Exit codes: `0` success, `1` operational error, `2` invalid arguments.
 
+### Review Instance
+Reviewers, human or agent, check UI work on a local instance that already holds realistic data and a signed-in user:
+
+```bash
+python scripts/devops.py review start --background
+python scripts/devops.py review stop
+```
+
+- `review start` builds the server and serves the apps on `http://localhost:8090/`; `--port` changes the port.
+  `--db-port` and `--background` work as for `server start`, and `--dataset {{file}}` loads another dataset.
+- At every start it reloads [review-dataset.json](../scripts/review-dataset.json) into the `hiscores_review` database of the `hiscores-mariadb` container:
+  1. Start the container.
+  2. Drop and recreate `hiscores_review` as root, and grant the `hiscores` user access.
+  3. Create the schema with `upgrade-repository`.
+  4. Insert the dataset with its ids, and a new 30-day session of `review@example.com`.
+- Changes stay until the next `review start`; the `hiscores` database of `server start` is never touched.
+- The web app signs the reviewer in without Auth; open it first, then `/admin`, which shares its session.
+  After Sign out it stays signed out until the next start, so the signed-out views stay reviewable.
+- A background review server records `output/review-server.pid` and logs to `output/review-server.log`.
+  So it runs beside a background dev server.
+- All dataset content is invented, with `example.com` emails.
+  Its times shift by the whole days since its `export-time`, so recent data stays recent.
+- [review-instance.spec.js](../webapp/tests/e2e/review-instance.spec.js) checks a running instance when `HISCORES_REVIEW_URL` names it.
+  `HISCORES_REVIEW_SCREENSHOTS` names a directory for screenshots of each view at 390 and 1280 px.
+
+```bash
+HISCORES_REVIEW_URL=http://localhost:8090 npx playwright test tests/e2e/review-instance.spec.js --project desktop-light
+```
+
+The server serves `GET /__review/session` and marks its `index.html` only with `--review-session-token`, which `review start` sets.
+Production refuses that option with exit code `2`, so neither the dataset nor the review sign-in reaches it.
+
 ### Layout
 - `server/`: Java 25 Gradle module; `gradle.properties` holds the version for all manifests.
 - `webapp/`: vanilla ES module SPA generated from support.webapp v0.6.0 with the `bright` look; `src/` is the web root and `src/vendor/design/` the vendored design system.
@@ -102,6 +137,7 @@ Exit codes: `0` success, `1` operational error, `2` invalid arguments.
   `npm run serve` in `admin/` serves both apps like the server does, at `http://127.0.0.1:4174/admin/`.
 - `server/Dockerfile`: the Cloud Run image, built from the `dockerBuildContext` Gradle task.
 - `scripts/`: Python devops and bootstrap scripts with their tests in `scripts/tests/`; `cloud_run.py` holds the Cloud Run commands.
+  `review_data.py` loads the invented `review-dataset.json` of the review instance.
 
 ### App Icons
 The icons come from the support.webapp [app icons spec](https://github.com/gpellicciotta/support.webapp/blob/main/docs/specs/app-icons.md) at tag v0.6.0; never edit them here.

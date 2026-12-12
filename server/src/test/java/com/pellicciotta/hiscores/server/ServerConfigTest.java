@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -120,5 +123,48 @@ class ServerConfigTest {
     assertFalse(text.contains("s3cret"));
     assertTrue(text.contains("db-password: ***"));
     assertTrue(text.contains("port: 8080"));
+  }
+
+  @Test
+  void reviewSessionTokenDefaultsToNoneAndResolvesFromTheEnvironmentAndCommandLine() {
+    assertNull(ServerConfig.resolve(List.of(), Map.of()).reviewSessionToken());
+    assertEquals("env-review",
+        ServerConfig.resolve(List.of(), Map.of("HISCORES_REVIEW_SESSION_TOKEN", "env-review")).reviewSessionToken());
+    assertEquals("cli-review", ServerConfig.resolve(List.of("--review-session-token=cli-review"),
+        Map.of("HISCORES_REVIEW_SESSION_TOKEN", "env-review")).reviewSessionToken());
+  }
+
+  @Test
+  void reviewSessionTokenIsRefusedInProduction() {
+    assertThrows(IllegalArgumentException.class, () -> ServerConfig.resolve(
+        List.of("--review-session-token=review", "--environment=production"), Map.of()));
+    assertThrows(IllegalArgumentException.class, () -> ServerConfig.resolve(List.of(),
+        Map.of("HISCORES_REVIEW_SESSION_TOKEN", "review", "HISCORES_ENVIRONMENT", "production")));
+    assertEquals("production", ServerConfig.resolve(List.of("--environment=production"), Map.of()).environment());
+  }
+
+  @Test
+  void startRefusesTheReviewSessionTokenInProductionWithExitCode2() {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    ByteArrayOutputStream err = new ByteArrayOutputStream();
+
+    int code = Cli.run(new String[] {"start", "--review-session-token=review-s3cret", "--environment=production"},
+        Map.of(), new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(err, true, StandardCharsets.UTF_8));
+
+    assertEquals(Cli.EXIT_USAGE, code);
+    String error = err.toString(StandardCharsets.UTF_8);
+    assertTrue(error.contains("review-session-token"), error);
+    assertFalse(error.contains("review-s3cret"), error);
+    assertEquals("", out.toString(StandardCharsets.UTF_8));
+  }
+
+  @Test
+  void describeHidesTheReviewSessionToken() {
+    String unset = ServerConfig.resolve(List.of(), Map.of()).describe();
+    String set = ServerConfig.resolve(List.of("--review-session-token=review-s3cret"), Map.of()).describe();
+
+    assertTrue(unset.contains("review-session-token: <unset>"), unset);
+    assertTrue(set.contains("review-session-token: ***"), set);
+    assertFalse(set.contains("review-s3cret"), set);
   }
 }

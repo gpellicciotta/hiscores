@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
-    AUTH_URL, AuthError, APP_NAME, createPendingSignIn, createSessionStore, readReturn, randomState, signIn, signInUrl
+    AUTH_URL, AuthError, APP_NAME, createPendingSignIn, createSessionStore, readReturn, randomState, REVIEW_START_KEY, reviewSignIn,
+    signIn, signInUrl
 } from '../../src/js/auth.js';
 
 /**
@@ -172,5 +173,116 @@ describe('signIn', () => {
         } };
         await expect(signIn(failing, { code: 'abc', state: 's1' }, { state: 's1', returnTo: '#/' }, () => {}))
             .rejects.toMatchObject({ reason: 'network' });
+    });
+});
+
+describe('reviewSignIn', () => {
+    const USER = { id: 1, name: 'Review User', realms: ['owner', 'admin'] };
+
+    /**
+     * Build the page, the fetch, the storage, and the API of a review boot.
+     * @param {{meta?: boolean, answer?: Response | Error, user?: object | Error, stored?: object, startId?: string}} [options] the setup
+     * @returns {object} the options of reviewSignIn with the stubs to inspect
+     */
+    function setup({ meta = true, answer, user = USER, stored, startId } = {}) {
+        const storage = memoryStorage();
+        const session = createSessionStore(storage);
+        if (stored) {
+            session.save(stored);
+        }
+        if (startId) {
+            storage.setItem(REVIEW_START_KEY, startId);
+        }
+        const doc = { querySelector: selector => (meta && selector === 'meta[name="hiscores-review"][content="on"]' ? {} : null) };
+        const fetchImpl = vi.fn(async (_url, options) => {
+            if (answer instanceof Error) {
+                throw answer;
+            }
+            return answer ?? new Response(JSON.stringify(options?.method === 'POST'
+                ? { token: 'review-token', 'start-id': 'start-1' } : { 'start-id': 'start-1' }), { status: 200 });
+        });
+        const api = { getUser: vi.fn(async () => {
+            if (user instanceof Error) {
+                throw user;
+            }
+            return user;
+        }) };
+        const tokens = [];
+        return { document: doc, fetch: fetchImpl, storage, session, api, useToken: value => tokens.push(value), tokens };
+    }
+
+    it('does nothing without the review meta tag', async () => {
+        const options = setup({ meta: false });
+
+        await expect(reviewSignIn(options)).resolves.toBeNull();
+
+        expect(options.fetch).not.toHaveBeenCalled();
+    });
+
+    it('signs the reviewer in with the review token and remembers the start', async () => {
+        const options = setup();
+
+        const signedIn = await reviewSignIn(options);
+
+        expect(options.fetch).toHaveBeenCalledWith('/__review/session', { cache: 'no-store' });
+        expect(options.fetch).toHaveBeenCalledWith('/__review/session', { method: 'POST', cache: 'no-store' });
+        expect(options.tokens).toEqual(['review-token']);
+        expect(options.api.getUser).toHaveBeenCalledWith('me');
+        expect(signedIn).toEqual({ token: 'review-token', expiry: null, user: USER });
+        expect(options.storage.getItem(REVIEW_START_KEY)).toBe('start-1');
+    });
+
+    it('replaces a stored session that has another token', async () => {
+        const options = setup({ stored: { token: 'old-token', expiry: null, user: { id: 9 } } });
+
+        const signedIn = await reviewSignIn(options);
+
+        expect(signedIn?.token).toBe('review-token');
+    });
+
+    it('signs in only once per start, so a Sign out stays signed out', async () => {
+        const options = setup({ startId: 'start-1' });
+
+        await expect(reviewSignIn(options)).resolves.toBeNull();
+
+        expect(options.api.getUser).not.toHaveBeenCalled();
+        expect(options.fetch).toHaveBeenCalledTimes(1);
+        expect(options.tokens).toEqual([]);
+    });
+
+    it('signs in again once the start changes', async () => {
+        const options = setup({ startId: 'start-0' });
+
+        await expect(reviewSignIn(options)).resolves.not.toBeNull();
+
+        expect(options.storage.getItem(REVIEW_START_KEY)).toBe('start-1');
+    });
+
+    it('does nothing when the review path answers 404', async () => {
+        const options = setup({ answer: new Response('Not found', { status: 404 }) });
+
+        await expect(reviewSignIn(options)).resolves.toBeNull();
+
+        expect(options.api.getUser).not.toHaveBeenCalled();
+        expect(options.storage.getItem(REVIEW_START_KEY)).toBeNull();
+    });
+
+    it('does nothing when the review path fails or answers no token', async () => {
+        for (const answer of [new TypeError('offline'), new Response('{}', { status: 200 }), new Response('<html>', { status: 200 })]) {
+            const options = setup({ answer });
+
+            await expect(reviewSignIn(options)).resolves.toBeNull();
+
+            expect(options.tokens).toEqual([]);
+        }
+    });
+
+    it('restores the previous token and forgets the start when the user cannot be loaded', async () => {
+        const options = setup({ stored: { token: 'old-token', expiry: null, user: { id: 9 } }, user: new Error('401') });
+
+        await expect(reviewSignIn(options)).resolves.toBeNull();
+
+        expect(options.tokens).toEqual(['review-token', 'old-token']);
+        expect(options.storage.getItem(REVIEW_START_KEY)).toBeNull();
     });
 });

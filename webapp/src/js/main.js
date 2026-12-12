@@ -5,7 +5,7 @@ import { createLiveRegion } from '../vendor/design/js/live-region.js';
 import { watchWorkerUpdates } from '../vendor/design/js/sw-update.js';
 import { createToast } from '../vendor/design/js/toast.js';
 import { createApiClient } from './api.js';
-import { CALLBACK_ROUTE, createPendingSignIn, createSessionStore, randomState, signIn, signInUrl } from './auth.js';
+import { CALLBACK_ROUTE, createPendingSignIn, createSessionStore, randomState, reviewSignIn, signIn, signInUrl } from './auth.js';
 import { fetchUnreadCount } from './notifications.js';
 import { matchRoute, parseHash } from './router.js';
 import { createShell } from './shell.js';
@@ -229,6 +229,28 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
         }
     }
 
+    /** In a local review instance, sign the reviewer in and show the current route signed in. */
+    async function signInReviewer() {
+        const reviewed = await reviewSignIn({
+            document: doc,
+            fetch: fetchImpl ? fetchImpl : win.fetch.bind(win),
+            storage: win.localStorage,
+            session,
+            api,
+            useToken: value => {
+                token = value;
+            }
+        });
+        if (reviewed) {
+            session.save(reviewed);
+            expired = false;
+            renderShell();
+            syncNotificationPolling();
+            refreshUnreadCount();
+            route();
+        }
+    }
+
     /** Show the shell for the current session. */
     function renderShell() {
         shell.render({ user: app.user(), expired });
@@ -278,6 +300,7 @@ export function initApp(doc, { fetch: fetchImpl } = {}) {
     syncNotificationPolling();
     refreshUnreadCount();
     route();
+    signInReviewer();
     return { toaster, app };
 }
 
