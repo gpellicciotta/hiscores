@@ -43,3 +43,9 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
 
 - [2026-12-12] **[Doc]**
   Specified from the owner's 2026-12-12 request for the hiscores equivalent of todos.webapp T0452.
+
+- [2026-12-12] **[Implement]**
+  Added the dataset, loader, review option, web app sign-in, and devops review command; red phase failed in all three suites first.
+  - Undeclared file: HiscoresServer.java passes the token and masks it.
+  - Undeclared file: docs/specs/rest-api-spec.md documents the review route.
+
