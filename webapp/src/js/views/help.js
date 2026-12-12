@@ -247,7 +247,7 @@ function guideSections() {
                 'Deleted games and scores stay in the recycle bin for 30 days before being removed permanently.',
                 definitionList([
                     ['Restoring items', 'Open Recycle bin from the account menu and choose Restore. A score that no longer places in the top scores of its game stays in the bin.'],
-                    ['Permanent deletion', 'Delete one entry for good or empty the recycle bin from its Danger zone when you do not want to wait 30 days.'],
+                    ['Permanent deletion', 'Delete entries one by one, in bulk, or empty the recycle bin from its three-dot menu when you do not want to wait 30 days.'],
                     ['Account deletion', 'Accounts marked for deletion in Settings also have a 30-day recovery period with an Undo deletion option.']
                 ])
             ]

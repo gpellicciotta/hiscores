@@ -65,7 +65,16 @@ async function openBin(page, extra = {}, entries = [HILDE, ANTON, TETRIS]) {
     return log;
 }
 
+
 const row = (page, type, id) => page.locator(`li[data-bin-type="${type}"][data-bin-id="${id}"]`);
+const find = page => page.getByRole('searchbox', { name: 'Find in the recycle bin' });
+const menuButton = page => page.getByRole('button', { name: 'Recycle bin actions' });
+
+// Days ago and days left count calendar days, so the clock and the time zone are fixed.
+test.use({ timezoneId: 'UTC' });
+test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-25T12:00:00Z'));
+});
 
 test.describe('recycle bin', () => {
     test('asks a visitor to sign in', async ({ page }) => {
@@ -74,37 +83,55 @@ test.describe('recycle bin', () => {
         await expect(page.getByRole('heading', { name: 'Sign in to see your recycle bin' })).toBeVisible();
     });
 
-    test('lists the deleted games and scores with their deletion and purge days', async ({ page }) => {
+    test('lists the deleted games and scores with the days left, and no Danger zone', async ({ page }) => {
         const log = await openBin(page);
         await expect(page.getByRole('heading', { name: 'Recycle bin', level: 1 })).toBeVisible();
-        await expect(page.getByText('3 entries · deleted games and scores stay here for 30 days')).toBeVisible();
         await expect(page.locator('li[data-bin-id]')).toHaveCount(3);
+        await expect(page.locator('.bin__info')).toContainText('3 entries');
+        await expect(page.locator('.bin__note')).toHaveText('Deleted games and scores stay here for 30 days.');
         await expect(row(page, 'game', 5)).toContainText('Tetris');
-        await expect(row(page, 'game', 5)).toContainText('Game');
-        await expect(row(page, 'game', 5)).toContainText('Purged on');
-        await expect(row(page, 'score', 12)).toContainText('Hilde · 4,200 in Snake');
-        await expect(page.getByRole('heading', { name: 'Danger zone' })).toBeVisible();
+        await expect(row(page, 'game', 5)).toContainText('25 days left');
+        await expect(row(page, 'score', 12)).toContainText('29 days left');
+        await expect(page.getByRole('heading', { name: 'Danger zone' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Close the recycle bin' })).toBeVisible();
         expect(log.requests).toContain('GET /api/recycle-bin');
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 
-    test('starts the second line of a row at the same position as the first', async ({ page }) => {
+    test('shows the deletion day beside the days left on a wide screen only', async ({ page }, testInfo) => {
         await openBin(page);
-        const main = row(page, 'score', 12).locator('.row__main');
-        const left = locator => locator.evaluate(element => element.getBoundingClientRect().left);
-        expect(await left(main.locator('strong'))).toBe(await left(main.locator('.row-meta')));
+        const deleted = row(page, 'game', 5).locator('.bin-row__deleted');
+        if (testInfo.project.name.startsWith('mobile')) {
+            await expect(deleted).toBeHidden();
+        }
+        else {
+            await expect(deleted).toHaveText('Deleted 5 days ago · ');
+        }
     });
 
-    test('shows an empty state and no Danger zone for an empty bin', async ({ page }) => {
+    test('shows an empty state and no menu for an empty bin', async ({ page }) => {
         await openBin(page, {}, []);
-        await expect(page.getByRole('heading', { name: 'The recycle bin is empty' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Danger zone' })).toHaveCount(0);
+        await expect(page.getByText('The recycle bin is empty.')).toBeVisible();
+        await expect(find(page)).toBeHidden();
+        await expect(menuButton(page)).toHaveCount(0);
     });
 
     test('offers a retry when the bin cannot be loaded', async ({ page }) => {
         await openBin(page, { 'GET /api/recycle-bin': ERROR(500, 'internal-error', 'Failed') });
         await expect(page.getByText('The recycle bin could not be loaded. Try again.')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+    });
+
+    test('finds entries by text, counts the matches, and resets', async ({ page }) => {
+        await openBin(page);
+        await find(page).fill('snake');
+        await expect(page.locator('li[data-bin-id]')).toHaveCount(2);
+        await expect(page.locator('.bin__info')).toContainText('2 of 3 entries');
+        await find(page).fill('pacman');
+        await expect(page.getByText('Nothing in the recycle bin matches "pacman".')).toBeVisible();
+        await page.getByRole('button', { name: 'Reset' }).click();
+        await expect(page.locator('li[data-bin-id]')).toHaveCount(3);
+        await expect(find(page)).toHaveValue('');
     });
 
     test('filters the entries by type', async ({ page }) => {
@@ -116,6 +143,75 @@ test.describe('recycle bin', () => {
         await expect(page.locator('li[data-bin-id]')).toHaveCount(2);
         await page.getByLabel('All', { exact: true }).check();
         await expect(page.locator('li[data-bin-id]')).toHaveCount(3);
+    });
+
+    test('filters entries and restores a selection in one batch', async ({ page }) => {
+        let restored = false;
+        const log = await openBin(page, {
+            'GET /api/recycle-bin': () => (restored ? [TETRIS] : [HILDE, ANTON, TETRIS]),
+            'POST /api/recycle-bin/restore': () => {
+                restored = true;
+                return { games: 0, scores: 2, restored: [{ type: 'score', id: 12 }, { type: 'score', id: 14 }], failed: [] };
+            }
+        });
+        await find(page).fill('snake');
+        await expect(page.locator('li[data-bin-id]')).toHaveCount(2);
+        await page.getByRole('checkbox', { name: 'Select all' }).check();
+        await expect(page.getByText('2 selected')).toBeVisible();
+        await expect(row(page, 'score', 12).getByRole('button', { name: /^Restore/ })).toHaveCount(0);
+        await page.getByRole('button', { name: 'Restore 2' }).click();
+        await expect(toastText(page, 'Restored 2 scores.')).toBeVisible();
+        expect(log.writes).toEqual([{ method: 'POST', path: '/api/recycle-bin/restore', query: '', body: { entries: [{ type: 'score', id: 12 }, { type: 'score', id: 14 }] } }]);
+    });
+
+    test('restores the matches of the filter without a selection', async ({ page }) => {
+        const log = await openBin(page, { 'POST /api/recycle-bin/restore': { games: 1, scores: 0, restored: [{ type: 'game', id: 5 }], failed: [] } });
+        await page.getByLabel('Games', { exact: true }).check();
+        await page.getByRole('button', { name: 'Restore 1' }).click();
+        await expect(toastText(page, 'Restored 1 game.')).toBeVisible();
+        expect(log.writes[0].body).toEqual({ entries: [{ type: 'game', id: 5 }] });
+    });
+
+    test('explains a selected entry that could not be restored', async ({ page }) => {
+        await openBin(page, {
+            'POST /api/recycle-bin/restore': { games: 0, scores: 1, restored: [{ type: 'score', id: 12 }], failed: [{ type: 'score', id: 14, code: 'does-not-place', message: 'No' }] }
+        });
+        await row(page, 'score', 12).getByRole('checkbox').check();
+        await row(page, 'score', 14).getByRole('checkbox').check();
+        await page.getByRole('button', { name: 'Restore 2' }).click();
+        await expect(toastText(page, 'Restored 1 score. Anton · 3,650 in Snake could not be restored: it no longer places')).toBeVisible();
+    });
+
+    test('selects a range of rows with Shift', async ({ page }) => {
+        await openBin(page);
+        await row(page, 'score', 12).getByRole('checkbox').check();
+        await row(page, 'game', 5).getByRole('checkbox').click({ modifiers: ['Shift'] });
+        await expect(page.getByText('3 selected')).toBeVisible();
+        await expect(page.getByRole('checkbox', { name: 'Select all' })).toBeChecked();
+    });
+
+    test('deletes a selection in one batch after an inline question', async ({ page }) => {
+        const log = await openBin(page, { 'POST /api/recycle-bin/purge': { games: 1, scores: 5, purged: [{ type: 'game', id: 5 }, { type: 'score', id: 12 }], failed: [] } });
+        await row(page, 'game', 5).getByRole('checkbox').check();
+        await row(page, 'score', 12).getByRole('checkbox').check();
+        await page.getByRole('button', { name: 'Delete 2 permanently' }).click();
+        const question = page.getByRole('group', { name: 'Delete the selection permanently' });
+        await expect(question).toContainText('Permanently delete 1 game and 1 score? This cannot be undone.');
+        await expect(question.getByRole('button', { name: 'Keep' })).toBeFocused();
+        await question.getByRole('button', { name: 'Delete all' }).click();
+        await expect(toastText(page, 'Deleted 1 game and 5 scores permanently.')).toBeVisible();
+        expect(log.writes).toEqual([{ method: 'POST', path: '/api/recycle-bin/purge', query: '', body: { entries: [{ type: 'score', id: 12 }, { type: 'game', id: 5 }] } }]);
+    });
+
+    test('keeps the selection when the bulk question is answered with Escape', async ({ page }) => {
+        const log = await openBin(page);
+        await row(page, 'game', 5).getByRole('checkbox').check();
+        await page.getByRole('button', { name: 'Delete 1 permanently' }).click();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('group', { name: 'Delete the selection permanently' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Delete 1 permanently' })).toBeFocused();
+        await expect(page).toHaveURL(/#\/bin$/);
+        expect(log.writes).toEqual([]);
     });
 
     test('restores a game with undo-delete and removes its row', async ({ page }) => {
@@ -131,7 +227,7 @@ test.describe('recycle bin', () => {
         await row(page, 'score', 12).getByRole('button', { name: 'Restore Hilde · 4,200 in Snake' }).click();
         await expect(toastText(page, 'Hilde · 4,200 in Snake restored. It is back on the leaderboard.')).toBeVisible();
         await expect(row(page, 'score', 12)).toHaveCount(0);
-        await expect(page.getByText('2 entries · deleted games and scores stay here for 30 days')).toBeVisible();
+        await expect(page.locator('.bin__info')).toContainText('2 entries');
         expect(log.writes).toEqual([{ method: 'POST', path: '/api/games/2/scores/12/restore', query: '', body: null }]);
     });
 
@@ -161,6 +257,24 @@ test.describe('recycle bin', () => {
         expect(log.writes).toEqual([]);
     });
 
+    test('fits the row question inside the screen and hides Restore while it asks', async ({ page }) => {
+        await openBin(page, {}, [HILDE, ANTON, { ...TETRIS, description: 'Tetris Championship Edition Deluxe' }]);
+        const target = row(page, 'score', 12);
+        await target.getByRole('button', { name: 'Delete Hilde · 4,200 in Snake permanently' }).click();
+        await expect(target.getByText('Delete this for good?')).toBeVisible();
+        await expect(target.getByRole('button', { name: 'Restore Hilde · 4,200 in Snake' })).toBeHidden();
+        const fit = await page.evaluate(() => {
+            const main = document.querySelector('#main');
+            const question = document.querySelector('li[data-bin-id="12"] .inline-confirm:not([hidden])');
+            const edges = [...question.querySelectorAll('button')].map(answer => answer.getBoundingClientRect());
+            return {
+                overflow: main.scrollWidth - main.clientWidth,
+                inside: edges.every(edge => edge.left >= 0 && edge.right <= window.innerWidth)
+            };
+        });
+        expect(fit).toEqual({ overflow: 0, inside: true });
+    });
+
     test('deletes a game for good after an inline confirmation', async ({ page }) => {
         const log = await openBin(page, { 'DELETE /api/recycle-bin/games/5': { games: 1, scores: 4 } });
         const target = row(page, 'game', 5);
@@ -169,16 +283,6 @@ test.describe('recycle bin', () => {
         await expect(toastText(page, 'Tetris deleted permanently.')).toBeVisible();
         await expect(target).toHaveCount(0);
         expect(log.writes).toEqual([{ method: 'DELETE', path: '/api/recycle-bin/games/5', query: '', body: null }]);
-    });
-
-    test('deletes a score for good after an inline confirmation', async ({ page }) => {
-        const log = await openBin(page, { 'DELETE /api/recycle-bin/scores/12': { games: 0, scores: 1 } });
-        const target = row(page, 'score', 12);
-        await target.getByRole('button', { name: 'Delete Hilde · 4,200 in Snake permanently' }).click();
-        await target.getByRole('button', { name: 'Delete', exact: true }).click();
-        await expect(toastText(page, 'Hilde · 4,200 in Snake deleted permanently.')).toBeVisible();
-        await expect(target).toHaveCount(0);
-        expect(log.writes).toEqual([{ method: 'DELETE', path: '/api/recycle-bin/scores/12', query: '', body: null }]);
     });
 
     test('keeps the row and reports a failed permanent deletion', async ({ page }) => {
@@ -190,7 +294,7 @@ test.describe('recycle bin', () => {
         await expect(target).toBeVisible();
     });
 
-    test('empties the bin from the Danger zone after a confirmation', async ({ page }) => {
+    test('empties the bin from the three-dot menu after an inline question', async ({ page }) => {
         let emptied = false;
         const log = await openBin(page, {
             'GET /api/recycle-bin': () => (emptied ? [] : [HILDE, ANTON, TETRIS]),
@@ -199,19 +303,24 @@ test.describe('recycle bin', () => {
                 return { games: 1, scores: 2 };
             }
         });
-        await page.getByRole('button', { name: 'Empty recycle bin' }).click();
-        const dialog = page.getByRole('dialog', { name: 'Empty the recycle bin?' });
-        await expect(dialog).toContainText('1 game and 2 scores');
-        await dialog.getByRole('button', { name: 'Delete all' }).click();
+        await menuButton(page).click();
+        await page.getByRole('menuitem', { name: 'Empty recycle bin' }).click();
+        const question = page.getByRole('group', { name: 'Empty recycle bin' });
+        await expect(question).toContainText('Permanently delete 1 game and 2 scores? This cannot be undone.');
+        await question.getByRole('button', { name: 'Delete all' }).click();
         await expect(toastText(page, 'Recycle bin emptied: 1 game and 2 scores deleted permanently.')).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'The recycle bin is empty' })).toBeVisible();
+        await expect(page.getByText('The recycle bin is empty.')).toBeVisible();
+        await expect(menuButton(page)).toHaveCount(0);
         expect(log.writes).toEqual([{ method: 'DELETE', path: '/api/recycle-bin', query: '?before=2026-11-24T10%3A20%3A01Z', body: null }]);
     });
 
-    test('keeps everything when emptying is cancelled', async ({ page }) => {
+    test('keeps everything and returns to the menu button when emptying is kept', async ({ page }) => {
         const log = await openBin(page);
-        await page.getByRole('button', { name: 'Empty recycle bin' }).click();
-        await page.getByRole('dialog').getByRole('button', { name: 'Keep' }).click();
+        await menuButton(page).click();
+        await page.getByRole('menuitem', { name: 'Empty recycle bin' }).click();
+        await page.getByRole('group', { name: 'Empty recycle bin' }).getByRole('button', { name: 'Keep' }).click();
+        await expect(page.getByRole('group', { name: 'Empty recycle bin' })).toHaveCount(0);
+        await expect(menuButton(page)).toBeFocused();
         await expect(page.locator('li[data-bin-id]')).toHaveCount(3);
         expect(log.writes).toEqual([]);
     });

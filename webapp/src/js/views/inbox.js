@@ -1,13 +1,20 @@
-/* Inbox (`#/inbox`): the notifications of the user as cards, read by opening or marking them, discarded one by one, in bulk, or all at once from the Danger zone. */
+/*
+ * Inbox (`#/inbox`): the notifications of the user as cards, built on the Todos Inbox.
+ *
+ * A toolbar heads the cards and stays at the top while they scroll: Select all, the selected count, and,
+ * while cards are checked, Mark read and Discard, which each send one batch request. Discarding every card asks nothing.
+ * The cards keep only Open, which marks the notification read and follows its link.
+ * While the view shows, it reads the notifications again every minute and when the tab shows again, keeping the selection.
+ */
 
+import { attachAutoRefresh } from '../../vendor/design/js/auto-refresh.js';
 import { createInbox } from '../../vendor/design/js/inbox.js';
-import { button, h } from '../../vendor/design/js/dom-builders.js';
 import { actionHash, clearedText, countUnread, formatFullTime, formatRelativeTime } from '../notifications.js';
-import { ask, loadFailure, signInNotice, viewHeader } from './common.js';
+import { loadFailure, signInNotice, viewHeader } from './common.js';
 
 const OFFLINE_TEXT = 'The server cannot be reached. Check your connection and try again.';
-/** Code of the error that says the notification has left the inbox, such as when it was discarded in another window. */
-const GONE_CODE = 'unknown-notification';
+/** How often the open inbox reads the notifications again. */
+const REFRESH_MS = 60_000;
 
 const LABELS = {
     title: 'Inbox',
@@ -15,14 +22,12 @@ const LABELS = {
     emptyTitle: 'No notifications',
     emptyText: 'Messages about your games and scores show here.',
     markRead: 'Mark read',
-    clearSelection: 'Clear selection',
     loading: 'Loading the inbox…'
 };
 
 /**
- * Word what happened to the notifications that an action could not change.
+ * Word what happened to some notifications.
  * @param {object[]} notes the notifications
- * @param {string} outcome what did not work, such as `could not be discarded. Try again.`
  * @param {string} single what to say of one notification, with `{{title}}` for its title
  * @param {string} several what to say of several, with `{{count}}` for their number
  * @returns {string} the text of the toast
@@ -34,7 +39,7 @@ function describe(notes, single, several) {
 /**
  * Show the inbox.
  * @param {object} context the view context
- * @returns {(() => void) | undefined} drops the answers that are still pending when the view is left
+ * @returns {(() => void) | undefined} stops the refresh and drops the answers that are still pending when the view is left
  */
 export function showInbox(context) {
     if (!context.app.user()) {
@@ -46,65 +51,91 @@ export function showInbox(context) {
 
 /**
  * Show the inbox of a signed-in user.
- * @param {{root: HTMLElement, api: Record<string, Function>, win: Window, toaster: {show: Function}}} context the view context
- * @returns {() => void} drops the answers that are still pending when the view is left
+ * @param {{root: HTMLElement, api: Record<string, Function>, app: object, win: Window, toaster: {show: Function}}} context the view context
+ * @returns {() => void} stops the refresh and drops the answers that are still pending when the view is left
  */
 function showNotifications({ root, api, app, win, toaster }) {
     const doc = root.ownerDocument;
     let live = true;
-    let confirmation = null;
-    let inbox = null;
+    let busy = false;
     let notes = [];
-    const busy = new Set();
-    const clearText = h('p', {});
-    const danger = h('section', { class: 'danger-zone', 'aria-labelledby': 'inbox-danger-zone' },
-        h('h2', { class: 'card__title', id: 'inbox-danger-zone' }, 'Danger zone'),
-        clearText,
-        h('div', { class: 'danger-zone__actions' }, button('Clear all', () => clearAll(), { kind: 'secondary', danger: true })));
+    let refresher = null;
+    const inbox = createInbox(doc, {
+        loading: true,
+        headingLevel: 1,
+        labels: LABELS,
+        formatRelativeTime,
+        formatTime: formatFullTime,
+        onAction: ({ action, ids }) => act(action, ids),
+        onNavigate: (href, { notification }) => open(notes.find(own => own.id === notification.id) ?? notification, href)
+    });
+    const element = inbox.element;
+    element.classList.add('inbox-view');
+    element.querySelector('h1').tabIndex = -1;
+    // The toolbar takes Select all, the count, and the bulk actions above the cards; Select all replaces
+    // the pattern's Clear selection, and the bulk Discard its Discard all footer.
+    const selectionRoot = element.querySelector('[data-inbox-selection]');
+    const toolbar = doc.createElement('div');
+    toolbar.className = 'inbox-view__toolbar';
+    toolbar.append(selectionRoot.querySelector('[data-selection-all]').closest('label'), selectionRoot.querySelector('[data-selection-count]'),
+        selectionRoot.querySelector('[data-selection-bar]'));
+    selectionRoot.querySelector('[data-inbox-list]').before(toolbar);
+    toolbar.querySelector('[data-selection-clear]').remove();
+    element.querySelector('.inbox__footer').remove();
 
-    /** Show the notifications on screen, with the Danger zone only while there are some. */
+    /** Show the notifications with only Open on each card, keeping the checked cards and the focus. */
     function render() {
+        const checked = new Set([...element.querySelectorAll('[data-selection-item]:checked')].map(box => box.value));
+        const focused = element.contains(doc.activeElement) ? doc.activeElement : null;
+        const focusedId = focused?.closest('[data-inbox-item]')?.dataset.inboxItem ?? null;
+        const focusedRole = focused?.dataset.inboxAction ? `[data-inbox-action="${focused.dataset.inboxAction}"]` : '[data-selection-item]';
         app.setUnreadCount?.(countUnread(notes));
         inbox.setNotifications(notes.map(note => ({ ...note, source: '' })));
-        if (notes.length === 0) {
-            danger.remove();
+        for (const action of element.querySelectorAll('[data-inbox-item] :is([data-inbox-action="mark-read"], [data-inbox-action="discard"])')) {
+            action.remove();
         }
-        else {
-            clearText.textContent = `Discards all ${notes.length} ${notes.length === 1 ? 'notification' : 'notifications'} for good. This cannot be undone.`;
-            if (!danger.isConnected) {
-                root.append(danger);
+        for (const actions of element.querySelectorAll('[data-inbox-item] .inbox__actions:empty')) {
+            actions.remove();
+        }
+        let kept = false;
+        for (const box of element.querySelectorAll('[data-selection-item]')) {
+            if (checked.has(box.value)) {
+                box.checked = true;
+                kept = true;
             }
+        }
+        if (kept) {
+            selectionRoot.dispatchEvent(new win.Event('change', { bubbles: true }));
+        }
+        if (focused && !focused.isConnected) {
+            const card = [...element.querySelectorAll('[data-inbox-item]')].find(item => item.dataset.inboxItem === focusedId);
+            (card?.querySelector(focusedRole) ?? card?.querySelector('[data-selection-item]') ?? element.querySelector('[data-selection-item]') ?? element.querySelector('h1')).focus();
         }
     }
 
-    /** Load the notifications and show them. */
-    async function load() {
-        inbox?.destroy();
-        inbox = createInbox(doc, {
-            loading: true,
-            headingLevel: 1,
-            labels: LABELS,
-            formatRelativeTime,
-            formatTime: formatFullTime,
-            onAction: ({ action, notifications, scope }) => act(action, notifications.map(note => notes.find(own => own.id === note.id) ?? note), scope),
-            onNavigate: (href, { notification }) => open(notes.find(own => own.id === notification.id) ?? notification, href)
-        });
-        // The Danger zone below the list replaces the button of the pattern.
-        inbox.element.querySelector('.inbox__footer')?.remove();
-        inbox.element.querySelector('h1').tabIndex = -1;
-        root.replaceChildren(inbox.element);
+    /**
+     * Read the notifications and show them when they changed.
+     * @param {boolean} first true for the first read, whose failure replaces the view
+     */
+    async function load(first) {
         try {
             const loaded = await api.listNotifications();
-            if (live) {
+            if (live && !busy && (first || JSON.stringify(loaded) !== JSON.stringify(notes))) {
                 notes = loaded;
                 render();
             }
+            // The view refreshes itself only once it has shown the notifications, so a failed first read waits for Retry.
+            if (live && first && !refresher) {
+                refresher = attachAutoRefresh({ document: doc, interval: REFRESH_MS, longAbsence: 0, onPoll: () => load(false), onReturn: () => load(false) });
+            }
         }
         catch (error) {
-            if (live) {
-                inbox.destroy();
-                inbox = null;
-                root.replaceChildren(viewHeader('Inbox'), loadFailure('The inbox', error, load));
+            if (live && first) {
+                root.replaceChildren(viewHeader('Inbox'), loadFailure('The inbox', error, () => {
+                    root.replaceChildren(element);
+                    inbox.setLoading(true);
+                    load(true);
+                }));
             }
         }
     }
@@ -129,116 +160,63 @@ function showNotifications({ root, api, app, win, toaster }) {
     }
 
     /**
-     * Put the focus on a card, or on the title when no card is left.
-     * @param {number} index the position in the list of the card to focus; a position past the end takes the last card
+     * Mark the checked notifications read, or discard them, with one batch request.
+     * @param {'mark-read' | 'discard'} action what the user asked for
+     * @param {number[]} ids the checked notifications; for Mark read, only the unread ones
      */
-    function focusCard(index) {
-        const cards = [...root.querySelectorAll('[data-inbox-item]')];
-        const target = cards[Math.min(index, cards.length - 1)]?.querySelector('[data-inbox-action]');
-        (target ?? root.querySelector('h1'))?.focus();
-    }
-
-    /**
-     * Read, discard, or clear notifications.
-     * @param {'mark-read' | 'discard' | 'discard-all'} action what the user asked for
-     * @param {object[]} targets the notifications it applies to
-     * @param {'row' | 'bulk' | 'all'} scope where the user asked for it
-     */
-    function act(action, targets, scope) {
-        if (action === 'mark-read') {
-            run(targets, scope, note => api.markNotificationRead(note.id), (note, result) => result ?? { ...note, 'read-time': new Date().toISOString(), read: true }, 'marked read');
-        }
-        else if (action === 'discard') {
-            run(targets, scope, note => api.discardNotification(note.id), () => null, 'discarded');
-        }
-    }
-
-    /**
-     * Send one request per notification and show what came of them.
-     * @param {object[]} targets the notifications
-     * @param {'row' | 'bulk' | 'all'} scope where the user asked for it
-     * @param {(note: object) => Promise<unknown>} request sends the request of one notification
-     * @param {(note: object, result: unknown) => object | null} update gives the notification as it is after the request; null drops it
-     * @param {string} done what the request does, such as `discarded`, for the failure text
-     */
-    async function run(targets, scope, request, update, done) {
-        const todo = targets.filter(note => !busy.has(note.id));
-        if (todo.length === 0) {
+    async function act(action, ids) {
+        if (busy || (action !== 'mark-read' && action !== 'discard')) {
             return;
         }
-        for (const note of todo) {
-            busy.add(note.id);
-        }
-        const position = notes.findIndex(note => note.id === todo[0].id);
-        const outcomes = await Promise.all(todo.map(note => request(note).then(result => ({ note, result }), error => ({ note, error }))));
-        for (const note of todo) {
-            busy.delete(note.id);
-        }
-        if (!live) {
-            return;
-        }
-        const failed = [];
-        const gone = [];
-        for (const { note, result, error } of outcomes) {
-            if (!error) {
-                notes = notes.flatMap(own => (own.id === note.id ? [update(own, result)].filter(Boolean) : [own]));
-            }
-            else if (error.code === GONE_CODE) {
-                notes = notes.filter(own => own.id !== note.id);
-                gone.push(note);
-            }
-            else {
-                failed.push({ note, error });
-            }
-        }
-        render();
-        if (gone.length > 0) {
-            toaster.show(describe(gone, '{{title}} is no longer in your inbox.', '{{count}} notifications are no longer in your inbox.'));
-        }
-        if (failed.length > 0) {
-            toaster.show(failed.some(({ error }) => error.status === 0)
-                ? OFFLINE_TEXT
-                : describe(failed.map(({ note }) => note), `{{title}} could not be ${done}. Try again.`, `{{count}} notifications could not be ${done}. Try again.`));
-        }
-        if (scope === 'row') {
-            focusCard(position);
-        }
-    }
-
-    /** Discard every notification, after a confirmation. */
-    async function clearAll() {
-        const count = notes.length;
-        const agreed = await ask(doc, {
-            title: 'Clear the inbox?',
-            text: `Permanently discards all ${count} ${count === 1 ? 'notification' : 'notifications'}. This cannot be undone.`,
-            keep: 'Keep', confirm: 'Clear all', opener: win.document.activeElement,
-            onOpen: dialog => {
-                confirmation = dialog;
-            }
-        });
-        if (!agreed || !live) {
-            return;
-        }
+        const targets = ids.map(id => notes.find(note => note.id === id)).filter(Boolean);
+        const discarding = action === 'discard';
+        const everything = discarding && targets.length === notes.length;
+        busy = true;
         try {
-            await api.clearNotifications();
-            if (live) {
-                notes = [];
-                render();
-                toaster.show(clearedText(count));
-                root.querySelector('h1')?.focus();
+            const result = await (discarding ? api.discardNotifications(ids) : api.markNotificationsRead(ids));
+            if (!live) {
+                return;
+            }
+            const failed = result.failed ?? [];
+            const goneIds = new Set(failed.filter(entry => entry.code === 'unknown-notification').map(entry => entry.id));
+            const doneIds = new Set(discarding ? result.discarded ?? [] : (result.read ?? []).map(note => note.id));
+            const updated = new Map((result.read ?? []).map(note => [note.id, note]));
+            notes = notes.filter(note => !goneIds.has(note.id) && !(discarding && doneIds.has(note.id))).map(note => updated.get(note.id) ?? note);
+            for (const box of element.querySelectorAll('[data-selection-item]:checked')) {
+                box.checked = false;
+            }
+            render();
+            const gone = targets.filter(note => goneIds.has(note.id));
+            const rest = targets.filter(note => !goneIds.has(note.id) && !doneIds.has(note.id));
+            if (everything && rest.length === 0 && gone.length === 0) {
+                toaster.show(clearedText(doneIds.size));
+            }
+            if (gone.length > 0) {
+                toaster.show(describe(gone, '{{title}} is no longer in your inbox.', '{{count}} notifications are no longer in your inbox.'));
+            }
+            if (rest.length > 0) {
+                toaster.show(describe(rest, `{{title}} could not be ${discarding ? 'discarded' : 'marked read'}. Try again.`,
+                    `{{count}} notifications could not be ${discarding ? 'discarded' : 'marked read'}. Try again.`));
             }
         }
         catch (error) {
             if (live) {
-                toaster.show(error.status === 0 ? OFFLINE_TEXT : 'The inbox could not be cleared. Try again.');
+                toaster.show(error.status === 0
+                    ? OFFLINE_TEXT
+                    : describe(targets, `{{title}} could not be ${discarding ? 'discarded' : 'marked read'}. Try again.`,
+                        `{{count}} notifications could not be ${discarding ? 'discarded' : 'marked read'}. Try again.`));
             }
+        }
+        finally {
+            busy = false;
         }
     }
 
-    load();
+    root.replaceChildren(element);
+    load(true);
     return () => {
         live = false;
-        confirmation?.close('cancel');
-        inbox?.destroy();
+        refresher?.destroy();
+        inbox.destroy();
     };
 }

@@ -4,6 +4,9 @@
 export const CLIENT_NAME = 'hiscores.webapp';
 export const CLIENT_VERSION = '0.2.1';
 
+/** The most items one request of a batch route takes; the client splits longer lists. */
+const BATCH_LIMIT = 200;
+
 /** A failed API call: an error answer of the server, or `status` 0 and code `network` when it cannot be reached. */
 export class ApiError extends Error {
     /**
@@ -108,6 +111,24 @@ export function createApiClient({ fetch: fetchImpl, baseUrl = '', clientName = C
         return answer;
     }
 
+    /**
+     * Send a batch route once per `BATCH_LIMIT` items, in order, and merge the answers.
+     * @param {string} path the route
+     * @param {'entries' | 'ids'} field the body field that holds the items
+     * @param {unknown[]} items the items
+     * @returns {Promise<Record<string, unknown>>} the answers, with counts added up and lists joined
+     */
+    async function batch(path, field, items) {
+        const merged = {};
+        for (let start = 0; start < items.length; start += BATCH_LIMIT) {
+            const answer = await request('POST', path, { body: { [field]: items.slice(start, start + BATCH_LIMIT) } });
+            for (const [key, value] of Object.entries(answer ?? {})) {
+                merged[key] = Array.isArray(value) ? [...(merged[key] ?? []), ...value] : (merged[key] ?? 0) + value;
+            }
+        }
+        return merged;
+    }
+
     const get = (path, query) => request('GET', path, { query });
     const post = (path, body) => request('POST', path, { body });
     const put = (path, body, headers) => request('PUT', path, { body, headers });
@@ -169,9 +190,15 @@ export function createApiClient({ fetch: fetchImpl, baseUrl = '', clientName = C
         purgeBinScore: id => del(`/recycle-bin/scores/${encodeURIComponent(id)}`),
         /** Empty the bin; `before` limits it to the entries deleted before that UTC timestamp, which defaults to now. */
         emptyRecycleBin: before => request('DELETE', '/recycle-bin', { query: { before } }),
+        /** Restore `{type, id}` entries; each fails on its own in `failed`. */
+        restoreBinEntries: entries => batch('/recycle-bin/restore', 'entries', entries),
+        /** Delete `{type, id}` entries for good; each fails on its own in `failed`. */
+        purgeBinEntries: entries => batch('/recycle-bin/purge', 'entries', entries),
         // Notifications
         listNotifications: () => get('/notifications'),
         markNotificationRead: id => post(`/notifications/${encodeURIComponent(id)}/read`),
+        markNotificationsRead: ids => batch('/notifications/read', 'ids', ids),
+        discardNotifications: ids => batch('/notifications/discard', 'ids', ids),
         discardNotification: id => del(`/notifications/${encodeURIComponent(id)}`),
         clearNotifications: () => post('/notifications/clear-all')
     };

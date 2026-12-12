@@ -189,6 +189,10 @@ describe('createApiClient endpoints', () => {
         ['markNotificationRead', [5], 'POST', '/api/notifications/5/read'],
         ['discardNotification', [5], 'DELETE', '/api/notifications/5'],
         ['clearNotifications', [], 'POST', '/api/notifications/clear-all'],
+        ['restoreBinEntries', [[{ type: 'game', id: 5 }]], 'POST', '/api/recycle-bin/restore'],
+        ['purgeBinEntries', [[{ type: 'score', id: 12 }]], 'POST', '/api/recycle-bin/purge'],
+        ['markNotificationsRead', [[88, 89]], 'POST', '/api/notifications/read'],
+        ['discardNotifications', [[88, 89]], 'POST', '/api/notifications/discard'],
         ['listTokens', [{ page: 'first', 'page-size': 20 }], 'GET', '/api/tokens?page=first&page-size=20'],
         ['revokeToken', [91], 'DELETE', '/api/tokens/91'],
         ['listLogs', [], 'GET', '/api/logs'],
@@ -198,5 +202,39 @@ describe('createApiClient endpoints', () => {
         const { fetch, calls } = fakeFetch([{ body: {} }]);
         await createApiClient({ fetch, getToken: () => 't' })[name](...args);
         expect({ method: calls[0].options.method, url: calls[0].url }).toEqual({ method, url });
+    });
+});
+
+describe('createApiClient batch routes', () => {
+    it('sends the entries and identifiers in the body', async () => {
+        const { fetch, calls } = fakeFetch([{ body: { games: 1, scores: 0, restored: [], failed: [] } }, { body: { discarded: [88], failed: [] } }]);
+        const api = createApiClient({ fetch, getToken: () => 't' });
+        await api.restoreBinEntries([{ type: 'game', id: 5 }]);
+        await api.discardNotifications([88]);
+        expect(JSON.parse(calls[0].options.body)).toEqual({ entries: [{ type: 'game', id: 5 }] });
+        expect(JSON.parse(calls[1].options.body)).toEqual({ ids: [88] });
+    });
+
+    it('splits more than 200 items into several requests and merges their answers', async () => {
+        const ids = Array.from({ length: 250 }, (_, index) => index + 1);
+        const { fetch, calls } = fakeFetch([
+            { body: { discarded: ids.slice(0, 200), failed: [] } },
+            { body: { discarded: ids.slice(200, 249), failed: [{ id: 250, code: 'unknown-notification', message: 'No such notification' }] } }
+        ]);
+        const result = await createApiClient({ fetch, getToken: () => 't' }).discardNotifications(ids);
+        expect(calls.map(call => JSON.parse(call.options.body).ids.length)).toEqual([200, 50]);
+        expect(result.discarded).toHaveLength(249);
+        expect(result.failed).toEqual([{ id: 250, code: 'unknown-notification', message: 'No such notification' }]);
+    });
+
+    it('adds up the counts of a split purge', async () => {
+        const entries = Array.from({ length: 201 }, (_, index) => ({ type: 'score', id: index + 1 }));
+        const { fetch } = fakeFetch([
+            { body: { games: 0, scores: 200, purged: entries.slice(0, 200), failed: [] } },
+            { body: { games: 0, scores: 1, purged: entries.slice(200), failed: [] } }
+        ]);
+        const result = await createApiClient({ fetch, getToken: () => 't' }).purgeBinEntries(entries);
+        expect(result).toMatchObject({ games: 0, scores: 201, failed: [] });
+        expect(result.purged).toHaveLength(201);
     });
 });

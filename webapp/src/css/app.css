@@ -252,28 +252,174 @@
     white-space: nowrap;
 }
 
-/* A row of the Recycle bin: the type chip beside the name and the dates, which start at the same position. */
-.bin-main {
+/* Recycle bin, as in Todos: the toolbar, the find row, Select all, and rows with a checkbox, a type glyph, the days left, and actions. */
+.bin {
     display: grid;
-    grid-template-columns: calc(var(--target-min) * 1.5) minmax(0, 1fr);
-    grid-template-areas: "type name" "type meta";
-    align-items: center;
-    column-gap: var(--space-3);
-}
-
-.bin-main__type {
-    grid-area: type;
-    justify-self: start;
-}
-
-.bin-main__name {
-    grid-area: name;
+    gap: var(--space-3);
     min-inline-size: 0;
-    overflow-wrap: anywhere;
 }
 
-.bin-main__meta {
-    grid-area: meta;
+.bin__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+}
+
+.bin__toolbar > .inline-confirm {
+    flex: 1 1 auto;
+}
+
+.bin__find,
+.bin__bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.bin__field {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+}
+
+.bin__type {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.bin__info {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: baseline;
+    gap: var(--space-3);
+}
+
+.bin__info,
+.bin__note,
+.bin__nomatch,
+.bin__selected {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.bin__select-all {
+    flex: none;
+    padding-inline: calc(var(--space-1) + (var(--target-min) - var(--icon-md)) / 2);
+}
+
+.bin__list {
+    container: bin-list / inline-size;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bin-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-block-size: var(--target-min);
+    padding: var(--space-2) var(--space-1);
+    border-block-end: var(--border-width) solid var(--color-border);
+    background-color: var(--color-surface);
+}
+
+.bin-row--selected {
+    background-color: var(--color-surface-hover);
+}
+
+.bin-row__select {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--target-min);
+    block-size: var(--target-min);
+    cursor: pointer;
+}
+
+.bin-row__type {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--target-min);
+    color: var(--color-text-muted);
+}
+
+.bin-row__text {
+    display: grid;
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+.bin-row__name {
+    overflow: hidden;
+    font-weight: var(--weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bin-row__meta {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.bin-row__actions {
+    display: flex;
+    flex: none;
+    gap: var(--space-2);
+}
+
+/* While a row asks, its question replaces Restore and may shrink and wrap. */
+.bin-row__actions:has(.inline-confirm:not([hidden])) {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+}
+
+.bin-row__actions:has(.inline-confirm:not([hidden])) > [data-role="restore"] {
+    display: none;
+}
+
+.bin-row__actions > [data-inline-confirm-slot] {
+    min-inline-size: 0;
+}
+
+/* Narrow rows show the days left only and an icon-only Delete permanently; wide rows show its label instead. */
+@container bin-list (width < 36rem) {
+    .bin-row {
+        column-gap: var(--space-2);
+    }
+
+    .bin-row__type {
+        inline-size: var(--icon-md);
+    }
+
+    .bin-row__purge {
+        padding-inline: 0;
+    }
+
+    .bin-row__purge-label,
+    .bin-row__deleted {
+        display: none;
+    }
+
+    /* The question takes a line of its own under the row, as in Todos. */
+    .bin-row__actions:has(.inline-confirm:not([hidden])) {
+        flex-basis: 100%;
+    }
+
+    .bin-row__actions > [data-inline-confirm-slot] {
+        flex: 1 1 auto;
+    }
+}
+
+@container bin-list (width >= 36rem) {
+    .bin-row__purge .icon {
+        display: none;
+    }
 }
 
 /* The sharing link of a token wraps at any character, so a long token never widens the phone screen. */
@@ -304,11 +450,11 @@
 
 /* The three theme options and the three Recycle bin filters stay on one row, also on a phone. */
 .account-cards .segmented__options,
-[data-bin-filter] .segmented__options {
+.bin__type .segmented__options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-/* Each notification of the Inbox is a card of its own, with a gap between the cards; the Danger zone follows with a gap too. */
+/* Each notification of the Inbox is a card of its own, with a gap between the cards. */
 .inbox > .inbox__selection {
     padding: 0;
     border: 0;
@@ -325,8 +471,30 @@
     border-radius: var(--radius-card);
 }
 
-.inbox + .danger-zone {
-    margin-block-start: var(--space-5);
+/* The Inbox toolbar heads the cards and stays at the top of the main column while they scroll. */
+.inbox-view__toolbar {
+    position: sticky;
+    inset-block-start: calc(0px - var(--space-4));
+    z-index: var(--layer-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-4);
+    background-color: var(--color-bg);
+}
+
+.inbox-view__toolbar > .inbox__count {
+    margin-inline-end: auto;
+}
+
+.inbox-view__toolbar > .selection__bar {
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    background: none;
 }
 
 /* Danger zone: a card with a danger border, an explanation, and right-aligned destructive actions. */
@@ -376,5 +544,9 @@
     .token-create-form > .form__actions {
         flex-wrap: nowrap;
         padding-block-start: calc(var(--text-base) * var(--leading-normal) + var(--space-1));
+    }
+
+    .inbox-view__toolbar {
+        padding-inline: calc(var(--space-2) + var(--border-width));
     }
 }

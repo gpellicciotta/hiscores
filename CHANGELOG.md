@@ -9,6 +9,8 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.2.1-pre
+- FrontEnd: Rebuilt the Recycle bin on Todos with find, type filter, checkboxes, days left, batch restore and delete, and Empty in its menu.
+- FrontEnd: Rebuilt the Inbox on Todos with a sticky selection toolbar, Open-only cards, batch mark read and discard, and live refresh.
 - FrontEnd: Renamed Account to Settings, added visitor appearance controls, and aligned Help release notes with the shared renderer.
 - FrontEnd: Updated score submission, game editing, and sharing token views to match the reviewed layouts.
 - FrontEnd: Moved leaderboard actions into its menu and added score deletion with Undo.

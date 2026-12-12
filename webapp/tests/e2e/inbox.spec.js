@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test';
 
 const OWNER = { id: 3, name: 'Hilde Jansen', email: 'hilde@example.com', realms: ['owner'] };
 const ERROR = (status, code, message) => ({ status, json: { status: 'error', code, message } });
-/** A `Result` body, which the mock must send as a `200` because its own `status` field is no HTTP status. */
-const RESULT = message => ({ status: 200, json: { status: 'ok', message } });
 const minutesAgo = minutes => new Date(Date.now() - minutes * 60_000).toISOString().replace(/\.\d+Z$/, 'Z');
 
 const SCORE = {
@@ -85,6 +83,8 @@ async function openInbox(page, extra = {}, notes = NOTES) {
 
 const card = (page, id) => page.locator(`li[data-inbox-item="${id}"]`);
 const readResult = note => ({ ...note, 'read-time': '2026-11-24T10:30:00Z', read: true });
+const toolbar = page => page.locator('.inbox-view__toolbar');
+const bulk = page => page.getByRole('group', { name: 'Bulk actions' });
 
 test.describe('inbox', () => {
     test('asks a visitor to sign in', async ({ page }) => {
@@ -93,7 +93,7 @@ test.describe('inbox', () => {
         await expect(page.getByRole('heading', { name: 'Sign in to see your inbox' })).toBeVisible();
     });
 
-    test('lists each notification as a card with its title, message, time, and unread mark', async ({ page }) => {
+    test('lists each notification as a card with its title, message, time, unread mark, and only Open', async ({ page }) => {
         const log = await openInbox(page);
         await expect(page.getByRole('heading', { name: 'Inbox', level: 1 })).toBeVisible();
         await expect(page.getByText('3 unread · 4 total')).toBeVisible();
@@ -107,6 +107,11 @@ test.describe('inbox', () => {
         await expect(card(page, 86).locator('[data-inbox-unread-badge]')).toHaveCount(0);
         await expect(card(page, 85)).toContainText('last week');
         await expect(card(page, 88).locator('[data-inbox-source]')).toHaveCount(0);
+        await expect(card(page, 88).getByRole('button')).toHaveCount(0);
+        await expect(card(page, 88).getByRole('link', { name: 'Open: New score on Snake' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Danger zone' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: /Discard all|Clear all/ })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Close the inbox' })).toBeVisible();
         expect(log.requests).toContain('GET /api/notifications');
         expect(log.writes).toEqual([]);
     });
@@ -122,17 +127,44 @@ test.describe('inbox', () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 
-    test('shows an empty state and no Danger zone without notifications', async ({ page }) => {
+    test('heads the cards with a sticky toolbar that holds Select all, the count, and the bulk actions', async ({ page }) => {
+        await openInbox(page);
+        await expect(toolbar(page)).toBeVisible();
+        expect(await toolbar(page).evaluate(element => getComputedStyle(element).position)).toBe('sticky');
+        await expect(toolbar(page).getByRole('checkbox', { name: 'Select all' })).toBeVisible();
+        await expect(toolbar(page)).toContainText('0 selected');
+        await expect(bulk(page)).toBeHidden();
+        await card(page, 88).getByRole('checkbox').check();
+        await expect(toolbar(page)).toContainText('1 selected');
+        await expect(bulk(page).getByRole('button')).toHaveText(['Mark read', 'Discard']);
+        const before = await toolbar(page).evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('[data-inbox-list]')) & Node.DOCUMENT_POSITION_FOLLOWING));
+        expect(before).toBe(true);
+    });
+
+    test('shows an empty state and no toolbar without notifications', async ({ page }) => {
         await openInbox(page, {}, []);
         await expect(page.getByRole('heading', { name: 'No notifications' })).toBeVisible();
         await expect(page.getByText('Messages about your games and scores show here.')).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Danger zone' })).toBeHidden();
+        await expect(toolbar(page)).toBeHidden();
     });
 
     test('offers a retry when the inbox cannot be loaded', async ({ page }) => {
         await openInbox(page, { 'GET /api/notifications': ERROR(500, 'internal-error', 'Failed') });
         await expect(page.getByText('The inbox could not be loaded. Try again.')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+    });
+
+    test('does not refresh the inbox in the background after it could not be loaded', async ({ page }) => {
+        await page.clock.install();
+        const log = await openInbox(page, { 'GET /api/notifications': ERROR(500, 'internal-error', 'Failed') });
+        await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+        const reads = () => log.requests.filter(request => request === 'GET /api/notifications').length;
+        const before = reads();
+        await page.clock.runFor(61_000);
+        // Only the unread count of the top bar polls; the failed inbox waits for Retry.
+        await expect.poll(reads).toBe(before + 1);
+        await page.clock.runFor(1_000);
+        expect(reads()).toBe(before + 1);
     });
 
     test('opens a notification: marks it read and follows its action-url', async ({ page }) => {
@@ -155,96 +187,75 @@ test.describe('inbox', () => {
         await expect(page).toHaveURL(/#\/my-scores$/);
     });
 
-    test('offers no Open link for a notification without an action-url', async ({ page }) => {
+    test('offers no action on a card without an action-url', async ({ page }) => {
         await openInbox(page);
         await expect(card(page, 85).getByRole('link')).toHaveCount(0);
-        await expect(card(page, 85).getByRole('button', { name: 'Mark read: Welcome to Hiscores' })).toBeVisible();
+        await expect(card(page, 85).getByRole('button')).toHaveCount(0);
+        await expect(card(page, 85).getByRole('checkbox', { name: 'Select Welcome to Hiscores' })).toBeVisible();
     });
 
-    test('marks a notification read without leaving the inbox', async ({ page }) => {
-        const log = await openInbox(page, { 'POST /api/notifications/85/read': readResult(PLAIN) });
-        await card(page, 85).getByRole('button', { name: 'Mark read: Welcome to Hiscores' }).click();
-        await expect(card(page, 85).locator('[data-inbox-unread-badge]')).toHaveCount(0);
-        await expect(page.getByText('2 unread · 4 total')).toBeVisible();
-        await expect(page).toHaveURL(/#\/inbox$/);
-        expect(log.writes).toEqual([{ method: 'POST', path: '/api/notifications/85/read', query: '', body: null }]);
+    test('marks the selected unread notifications read in one batch', async ({ page }) => {
+        const log = await openInbox(page, { 'POST /api/notifications/read': { read: [readResult(SCORE), readResult(PLAIN)], failed: [] } });
+        await card(page, 88).getByRole('checkbox').check();
+        await card(page, 86).getByRole('checkbox').check();
+        await card(page, 85).getByRole('checkbox').check();
+        await bulk(page).getByRole('button', { name: 'Mark read' }).click();
+        await expect(page.getByText('1 unread · 4 total')).toBeVisible();
+        await expect(card(page, 88).locator('[data-inbox-unread-badge]')).toHaveCount(0);
+        await expect(toolbar(page)).toContainText('0 selected');
+        expect(log.writes).toEqual([{ method: 'POST', path: '/api/notifications/read', query: '', body: { ids: [88, 85] } }]);
     });
 
-    test('keeps the notification unread and says so when marking it read fails', async ({ page }) => {
-        await openInbox(page, { 'POST /api/notifications/85/read': ERROR(500, 'internal-error', 'Failed') });
-        await card(page, 85).getByRole('button', { name: 'Mark read: Welcome to Hiscores' }).click();
-        await expect(toastText(page, 'Welcome to Hiscores could not be marked read. Try again.')).toBeVisible();
-        await expect(card(page, 85).locator('[data-inbox-unread-badge]')).toHaveText('Unread');
+    test('discards selected notifications in one batch', async ({ page }) => {
+        const log = await openInbox(page, { 'POST /api/notifications/discard': { discarded: [88, 87], failed: [] } });
+        await card(page, 88).getByRole('checkbox').check();
+        await card(page, 87).getByRole('checkbox').check();
+        await bulk(page).getByRole('button', { name: 'Discard' }).click();
+        await expect(page.locator('li[data-inbox-item]')).toHaveCount(2);
+        await expect(page.getByText('1 unread · 2 total')).toBeVisible();
+        expect(log.writes).toEqual([{ method: 'POST', path: '/api/notifications/discard', query: '', body: { ids: [88, 87] } }]);
     });
 
-    test('discards one notification and moves the focus to the next card', async ({ page }) => {
-        const log = await openInbox(page, { 'DELETE /api/notifications/88': RESULT('Notification #88 has been discarded') });
-        await card(page, 88).getByRole('button', { name: 'Discard: New score on Snake' }).click();
-        await expect(card(page, 88)).toHaveCount(0);
-        await expect(page.locator('li[data-inbox-item]')).toHaveCount(3);
-        await expect(page.getByText('2 unread · 3 total')).toBeVisible();
-        await expect(card(page, 87).locator('[data-inbox-action]').first()).toBeFocused();
-        expect(log.writes).toEqual([{ method: 'DELETE', path: '/api/notifications/88', query: '', body: null }]);
+    test('discards every notification without a question when all are selected', async ({ page }) => {
+        const log = await openInbox(page, { 'POST /api/notifications/discard': { discarded: [88, 87, 86, 85], failed: [] } });
+        await toolbar(page).getByRole('checkbox', { name: 'Select all' }).check();
+        await bulk(page).getByRole('button', { name: 'Discard' }).click();
+        await expect(page.getByRole('heading', { name: 'No notifications' })).toBeVisible();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(toastText(page, '4 notifications discarded.')).toBeVisible();
+        expect(log.writes).toEqual([{ method: 'POST', path: '/api/notifications/discard', query: '', body: { ids: [88, 87, 86, 85] } }]);
     });
 
-    test('keeps the notification and says so when discarding fails', async ({ page }) => {
-        await openInbox(page, { 'DELETE /api/notifications/88': ERROR(500, 'internal-error', 'Failed') });
-        await card(page, 88).getByRole('button', { name: 'Discard: New score on Snake' }).click();
-        await expect(toastText(page, 'New score on Snake could not be discarded. Try again.')).toBeVisible();
-        await expect(card(page, 88)).toBeVisible();
-    });
-
-    test('drops a notification that is already gone', async ({ page }) => {
-        await openInbox(page, { 'DELETE /api/notifications/88': ERROR(404, 'unknown-notification', 'Unknown') });
-        await card(page, 88).getByRole('button', { name: 'Discard: New score on Snake' }).click();
+    test('drops notifications that are already gone and keeps those that failed', async ({ page }) => {
+        await openInbox(page, {
+            'POST /api/notifications/discard': { discarded: [], failed: [{ id: 88, code: 'unknown-notification', message: 'No such notification' }] }
+        });
+        await card(page, 88).getByRole('checkbox').check();
+        await bulk(page).getByRole('button', { name: 'Discard' }).click();
         await expect(card(page, 88)).toHaveCount(0);
         await expect(toastText(page, 'New score on Snake is no longer in your inbox.')).toBeVisible();
     });
 
-    test('marks the selected notifications read and discards them in bulk', async ({ page }) => {
-        const log = await openInbox(page, {
-            'POST /api/notifications/88/read': readResult(SCORE),
-            'POST /api/notifications/87/read': readResult(REMOVED),
-            'DELETE /api/notifications/86': RESULT('Discarded')
-        });
-        await page.getByLabel('Select New score on Snake').check();
-        await page.getByLabel('Select Score removed').check();
-        await page.getByRole('button', { name: 'Mark read', exact: true }).first().click();
-        await expect(page.getByText('1 unread · 4 total')).toBeVisible();
-        await page.getByLabel('Select Game moved to the recycle bin').check();
-        await page.getByRole('group', { name: 'Bulk actions' }).getByRole('button', { name: 'Discard' }).click();
-        await expect(card(page, 86)).toHaveCount(0);
-        expect(log.writes.map(write => `${write.method} ${write.path}`).sort()).toEqual([
-            'DELETE /api/notifications/86', 'POST /api/notifications/87/read', 'POST /api/notifications/88/read'
-        ]);
-    });
-
-    test('clears all notifications from the Danger zone after a confirmation', async ({ page }) => {
-        const log = await openInbox(page, { 'POST /api/notifications/clear-all': RESULT('4 notifications discarded') });
-        await expect(page.getByRole('heading', { name: 'Danger zone' })).toBeVisible();
-        await page.getByRole('button', { name: 'Clear all' }).click();
-        const dialog = page.getByRole('dialog', { name: 'Clear the inbox?' });
-        await expect(dialog).toContainText('4 notifications');
-        await dialog.getByRole('button', { name: 'Clear all' }).click();
-        await expect(toastText(page, '4 notifications discarded.')).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'No notifications' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Danger zone' })).toBeHidden();
-        expect(log.writes).toEqual([{ method: 'POST', path: '/api/notifications/clear-all', query: '', body: null }]);
-    });
-
-    test('keeps everything when clearing is cancelled', async ({ page }) => {
-        const log = await openInbox(page);
-        await page.getByRole('button', { name: 'Clear all' }).click();
-        await page.getByRole('dialog').getByRole('button', { name: 'Keep' }).click();
+    test('keeps the notifications and says so when discarding fails', async ({ page }) => {
+        await openInbox(page, { 'POST /api/notifications/discard': ERROR(500, 'internal-error', 'Failed') });
+        await card(page, 88).getByRole('checkbox').check();
+        await card(page, 87).getByRole('checkbox').check();
+        await bulk(page).getByRole('button', { name: 'Discard' }).click();
+        await expect(toastText(page, '2 notifications could not be discarded. Try again.')).toBeVisible();
         await expect(page.locator('li[data-inbox-item]')).toHaveCount(4);
-        expect(log.writes).toEqual([]);
     });
 
-    test('keeps the notifications and says so when clearing fails', async ({ page }) => {
-        await openInbox(page, { 'POST /api/notifications/clear-all': ERROR(500, 'internal-error', 'Failed') });
-        await page.getByRole('button', { name: 'Clear all' }).click();
-        await page.getByRole('dialog').getByRole('button', { name: 'Clear all' }).click();
-        await expect(toastText(page, 'The inbox could not be cleared. Try again.')).toBeVisible();
-        await expect(page.locator('li[data-inbox-item]')).toHaveCount(4);
+    test('shows new notifications while it stays open, keeping the selection', async ({ page }) => {
+        await page.clock.install();
+        let notes = [REMOVED, GAME];
+        await openInbox(page, { 'GET /api/notifications': () => notes });
+        await expect(page.locator('li[data-inbox-item]')).toHaveCount(2);
+        await card(page, 86).getByRole('checkbox').check();
+        notes = [SCORE, REMOVED, GAME];
+        await page.clock.runFor(61_000);
+        await expect(page.locator('li[data-inbox-item]')).toHaveCount(3);
+        await expect(page.getByText('2 unread · 3 total')).toBeVisible();
+        await expect(card(page, 86).getByRole('checkbox')).toBeChecked();
+        await expect(toolbar(page)).toContainText('1 selected');
     });
 });
