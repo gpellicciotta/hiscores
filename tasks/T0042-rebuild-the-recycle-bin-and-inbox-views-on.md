@@ -20,9 +20,11 @@ size_estimate: 10 files, 1529 lines
 size_approved: 10 files, 1529 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-12T11:29:21Z"
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-12T12:11:59Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261212-04b3b6
 ---
 # T0042: Rebuild the Recycle bin and Inbox views on the Todos pattern
 
@@ -120,4 +122,12 @@ Size estimate: 8 files, 450 lines
 
 - [2026-12-12] **[Review]**
   Started the agent review with completion on approval: plan agents review T0042 --complete --yes, PID 18584, reviewer session antigravity-20261212-04b3b6.
+
+- [2026-12-12] **[Review]**
+  Round 1 rejected by @gemini: Both views match the Todos patterns, wireframes, and batch API routes, and all relevant linters, unit tests, and 156 Playwright.
+  - Findings: [review-findings-1.md](T0042-rebuild-the-recycle-bin-and-inbox-views-on/review-findings-1.md).
+
+- [2026-12-12] **[Implement]**
+  Fixed review round 1: the row question fits phones and hides Restore, row controllers are destroyed on redraw, and the inbox refresh waits for a successful load.
+  - Commit 9ec12da; two new e2e regressions.
 
