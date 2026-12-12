@@ -5,8 +5,8 @@ session: claude-20261212-32e359
 needs: []
 branch: task/T0442-add-an-invented-review-dataset-and-a-devops
 worktree: .plan/work/T0442-add-an-invented-review-dataset-and-a-devops
-status: suspended
-started_at: "2026-12-12T11:31:37Z"
+status: ready
+started_at: —
 ended_at: —
 review: agent
 preview: none
