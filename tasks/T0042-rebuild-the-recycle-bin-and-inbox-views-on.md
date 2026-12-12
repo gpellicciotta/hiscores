@@ -20,10 +20,9 @@ size_estimate: 10 files, 1529 lines
 size_approved: 10 files, 1529 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-12T11:29:21Z"
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-12T12:11:59Z"
-reviewed_by: "@gemini"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-12T12:24:39Z"
 review_session: antigravity-20261212-04b3b6
 ---
 # T0042: Rebuild the Recycle bin and Inbox views on the Todos pattern
@@ -139,4 +138,7 @@ Size estimate: 8 files, 450 lines
   - Files touched: 10.
   - Lines touched: 1589.
   - Reopenings: 0.
+
+- [2026-12-12] **[Review]**
+  Round 2 requested (mode: agent).
 

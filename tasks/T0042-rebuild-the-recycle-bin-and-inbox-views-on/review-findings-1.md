@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 1
 reviewer: "@gemini"
-reviewed_at: 2026-12-12T12:12:16Z
+reviewed_at: 2026-12-12T12:20:02Z
 reviewed_commit: "93c8528"
 base_commit: "6bad489"
 branch: task/T0042-rebuild-the-recycle-bin-and-inbox-views-on
+session: antigravity-20261212-04b3b6
+session_agent: antigravity
+session_created_at: 2026-12-12T12:12:16Z
 ---
 # Review Findings: Task T0042 (Round 1)
 

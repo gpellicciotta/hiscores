@@ -107,3 +107,57 @@ Command: C:\Dev-Projects\hiscores\.plan\work\T0042-rebuild-the-recycle-bin-and-i
 BUILD SUCCESSFUL in 14s
 18 actionable tasks: 7 executed, 1 from cache, 10 up-to-date
 ```
+
+### Review Round 1 Rework
+Fixed the blocking finding and both non-blocking findings of [review-findings-1.md](review-findings-1.md).
+- The row question replaces Restore and takes a line of its own below `36rem`, as in Todos.
+- Each redraw destroys the row question controllers of the rows it replaces, through view-owned builders.
+- The inbox starts its background refresh only after a successful first load.
+
+Red: `npx playwright test tests/e2e/recycle-bin.spec.js -g "fits the row question"` (exit 1) before the CSS fix.
+
+```text
+    Locator:  locator('li[data-bin-type="score"][data-bin-id="12"]').getByRole('button', { name: 'Restore Hilde · 4,200 in Snake' })
+    Expected: hidden
+    Received: visible
+  4 failed
+    [desktop-light] › tests\e2e\recycle-bin.spec.js:260:5 › recycle bin › fits the row question inside the screen and hides Restore while it asks
+    [desktop-dark] › tests\e2e\recycle-bin.spec.js:260:5 › recycle bin › fits the row question inside the screen and hides Restore while it asks
+    [mobile-light] › tests\e2e\recycle-bin.spec.js:260:5 › recycle bin › fits the row question inside the screen and hides Restore while it asks
+    [mobile-dark] › tests\e2e\recycle-bin.spec.js:260:5 › recycle bin › fits the row question inside the screen and hides Restore while it asks
+```
+
+Red: `npx playwright test tests/e2e/inbox.spec.js -g "does not refresh the inbox"` (exit 1) before the inbox fix.
+
+```text
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 3
+    Received: 4
+  4 failed
+    [desktop-light] › tests\e2e\inbox.spec.js:157:5 › inbox › does not refresh the inbox in the background after it could not be loaded
+    [desktop-dark] › tests\e2e\inbox.spec.js:157:5 › inbox › does not refresh the inbox in the background after it could not be loaded
+    [mobile-light] › tests\e2e\inbox.spec.js:157:5 › inbox › does not refresh the inbox in the background after it could not be loaded
+    [mobile-dark] › tests\e2e\inbox.spec.js:157:5 › inbox › does not refresh the inbox in the background after it could not be loaded
+```
+
+Green: `npx playwright test tests/e2e/recycle-bin.spec.js tests/e2e/inbox.spec.js` (exit 0).
+
+```text
+[163/164] [mobile-dark] › tests\e2e\recycle-bin.spec.js:317:5 › recycle bin › keeps everything and returns to the menu button when emptying is kept
+[164/164] [mobile-dark] › tests\e2e\recycle-bin.spec.js:328:5 › recycle bin › the account menu links to the recycle bin
+  164 passed (53.8s)
+```
+
+Green: `npm run lint` (exit 0), `npx vitest run` (exit 0), and `npm run check:design` (exit 0) in `webapp/`.
+
+```text
+> hiscores-webapp@0.2.1-pre lint
+> eslint .
+ Test Files  17 passed (17)
+      Tests  233 passed (233)
+integrity: PASS
+conformance: PASS
+```
+
+Row question at 390 px: [before](screenshots/before-bin-row-question-mobile-light.png), [after](screenshots/after-bin-row-question-mobile-light.png).
+At 1440 px: [before](screenshots/before-bin-row-question-desktop-light.png), [after](screenshots/after-bin-row-question-desktop-light.png).
