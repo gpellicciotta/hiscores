@@ -14,9 +14,11 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1425.0, input: 246, output: 99966, cache_read: 22410657, cache_write: 251006}
 work_duration: 40.9
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-12T12:31:46Z"
+reviewed_by: "@codex"
+review_session: codex-20261212-44aa62
 ---
 # T0442: Add an invented review dataset and a devops review command that starts a local instance preloaded with it
 
@@ -77,4 +79,8 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
 
 - [2026-12-12] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-12] **[Review]**
+  Round 1 rejected by @codex: [Decided]** Reject: signing out revokes the shared review token, preventing subsequent reviewers from signing in until restart.
+  - Findings: [review-findings-1.md](T0442-add-an-invented-review-dataset-and-a-devops/review-findings-1.md).
 

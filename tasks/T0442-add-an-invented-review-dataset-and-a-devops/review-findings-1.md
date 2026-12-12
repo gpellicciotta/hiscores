@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 1
 reviewer: "@codex"
-reviewed_at: 2026-12-12T12:31:47Z
+reviewed_at: 2026-12-12T12:32:50Z
 reviewed_commit: "61c5e2e"
 base_commit: "6bad489"
 branch: task/T0442-add-an-invented-review-dataset-and-a-devops
+session: codex-20261212-44aa62
+session_agent: codex
+session_created_at: 2026-12-12T12:31:47Z
 ---
 # Review Findings: Task T0442 (Round 1)
 
