@@ -66,3 +66,9 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
   - Lines touched: 767.
   - Reopenings: 0.
 
+- [2026-12-12] **[Visual]**
+  Before: the empty signed-out dev server; after: the signed-in review instance.
+  - Before: [390](T0442-add-an-invented-review-dataset-and-a-devops/before-dev-server-signed-out-390.png), [1280](T0442-add-an-invented-review-dataset-and-a-devops/before-dev-server-signed-out-1280.png).
+  - After: [games](T0442-add-an-invented-review-dataset-and-a-devops/after-review-games-390.png), [games wide](T0442-add-an-invented-review-dataset-and-a-devops/after-review-games-1280.png), [bin](T0442-add-an-invented-review-dataset-and-a-devops/after-review-recycle-bin-390.png).
+  - After: [admin users](T0442-add-an-invented-review-dataset-and-a-devops/after-review-admin-users-1280.png), [inbox](T0442-add-an-invented-review-dataset-and-a-devops/after-review-inbox-1280.png).
+
