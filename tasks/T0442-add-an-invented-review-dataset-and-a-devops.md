@@ -1,6 +1,6 @@
 ---
 id: T0442
-owner: "@claude"
+owner: "@codex"
 session: claude-20261212-32e359
 needs: []
 branch: task/T0442-add-an-invented-review-dataset-and-a-devops
@@ -20,6 +20,7 @@ review_round: 1
 review_requested_at: "2026-12-12T12:31:46Z"
 reviewed_by: "@codex"
 review_session: codex-20261212-44aa62
+contributors: "@claude"
 ---
 # T0442: Add an invented review dataset and a devops review command that starts a local instance preloaded with it
 
