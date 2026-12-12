@@ -86,3 +86,8 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
   Round 1 rejected by @codex: [Decided]** Reject: signing out revokes the shared review token, preventing subsequent reviewers from signing in until restart.
   - Findings: [review-findings-1.md](T0442-add-an-invented-review-dataset-and-a-devops/review-findings-1.md).
 
+- [2026-12-12] **[Verify]**
+  Started portable MariaDB for review regression verification.
+  - Command: mariadbd.exe --console --datadir=output/mariadb/data --port=33062.
+  - PID: 21264.
+
