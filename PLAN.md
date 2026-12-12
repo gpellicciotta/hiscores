@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0441 [protocol: adhoc] Adapt devops.py versions to support-python 3.1, which renamed set_version to sync_versions and breaks three script tests.
+- [~] T0441 [owner: @claude] [protocol: adhoc] Adapt devops.py versions to support-python 3.1, which renamed set_version to sync_versions and breaks three script tests.
 - [x] T0043 Move the web app close button to the position Todos settles on in its current redesign.
 - [x] T0035 Redraw the web app wireframes with the Todos UI patterns and the review decisions of 2026-12-09.
 - [x] T0036 Let players delete and restore their own scores, and add batch recycle bin and inbox routes.
