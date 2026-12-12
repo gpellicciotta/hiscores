@@ -54,3 +54,6 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
   - A restart restored the dataset; the dev server served 404 and no meta.
   - docker exec command lines are covered by unit tests only.
 
+- [2026-12-12] **[Implement]**
+  Size note: 12 counted files and 767 lines exceed the typical line and the 10-file estimate; the combined task stays below the large line.
+
