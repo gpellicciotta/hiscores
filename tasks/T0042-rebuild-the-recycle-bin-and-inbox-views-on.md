@@ -5,8 +5,8 @@ session: codex-20261211-6a3d8d
 needs: []
 branch: task/T0042-rebuild-the-recycle-bin-and-inbox-views-on
 worktree: .plan/work/T0042-rebuild-the-recycle-bin-and-inbox-views-on
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-12T12:11:57Z"
 ended_at: —
 review: agent
 preview: none
@@ -20,6 +20,9 @@ size_estimate: 10 files, 1529 lines
 size_approved: 10 files, 1529 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-12T11:29:21Z"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T12:11:59Z"
 ---
 # T0042: Rebuild the Recycle bin and Inbox views on the Todos pattern
 
@@ -111,4 +114,7 @@ Size estimate: 8 files, 450 lines
   - Files touched: 10.
   - Lines touched: 1529.
   - Reopenings: 0.
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: agent).
 
