@@ -1,5 +1,45 @@
 ## Walkthrough & Validation
 
+### Review regression verification
+The browser regression uses portable MariaDB because Docker is unavailable.
+
+`npm test -- --run tests/unit/auth.test.js` in `webapp/`, exit code 1 before the client fix:
+```text
+ Test Files  1 failed (1)
+      Tests  4 failed | 24 passed (28)
+```
+
+`npm test -- --run tests/unit/auth.test.js` in `webapp/`, exit code 0 after the client fix:
+```text
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+```
+
+`$env:HISCORES_REVIEW_URL='http://localhost:8090'; npx playwright test tests/e2e/review-instance.spec.js --project desktop-light --reporter=line` in `webapp/`, exit code 0:
+```text
+[4/6] [desktop-light] › tests\e2e\review-instance.spec.js:101:5 › shows the dataset users and games in the Admin Console at 1280 px
+[5/6] [desktop-light] › tests\e2e\review-instance.spec.js:113:1 › keeps a change across a reload
+[6/6] [desktop-light] › tests\e2e\review-instance.spec.js:130:1 › signing out keeps this browser signed out and lets a fresh browser sign in
+  6 passed (12.9s)
+```
+
+`.\gradlew.bat --console=plain :server:test --tests *WebAppHandlerTest`, exit code 0:
+```text
+WebAppHandlerTest > signingOutRevokesOnlyThatBrowsersSessionSoAnotherBrowserStillSignsIn() PASSED
+
+BUILD SUCCESSFUL in 3s
+4 actionable tasks: 2 executed, 2 up-to-date
+```
+
+`python scripts/devops.py check`, exit code 0:
+```text
+> Task :server:check
+> Task :server:build
+BUILD SUCCESSFUL in 15s
+18 actionable tasks: 4 executed, 14 up-to-date
+```
+The general check skipped database-dependent Java integration tests without their configured database.
+
 ### Summary
 - `scripts/review-dataset.json`: invented users, games, scores, recycle bin entries, notifications, and one sharing token.
   [generate-dataset.py](generate-dataset.py) produced it once; all emails use `example.com`.
