@@ -134,3 +134,9 @@ Size estimate: 8 files, 450 lines
 - [2026-12-12] **[Visual]**
   Row question screenshots at 390 and 1440 px, before and after, linked in validation-proof.md.
 
+- [2026-12-12] **[Verify]**
+  Size note: rework brings the task to 10 counted files and 1589 lines, within the approved overrun.
+  - Files touched: 10.
+  - Lines touched: 1589.
+  - Reopenings: 0.
+
