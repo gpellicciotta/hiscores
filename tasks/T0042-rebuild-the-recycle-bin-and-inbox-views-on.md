@@ -131,3 +131,6 @@ Size estimate: 8 files, 450 lines
   Fixed review round 1: the row question fits phones and hides Restore, row controllers are destroyed on redraw, and the inbox refresh waits for a successful load.
   - Commit 9ec12da; two new e2e regressions.
 
+- [2026-12-12] **[Visual]**
+  Row question screenshots at 390 and 1440 px, before and after, linked in validation-proof.md.
+
