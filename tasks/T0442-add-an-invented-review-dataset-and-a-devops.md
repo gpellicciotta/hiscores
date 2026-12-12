@@ -96,3 +96,8 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
   - Command: python review-harness.py . output/mariadb/mariadb-11.8.10-winx64/bin output/review-root.txt.
   - Review server PID: 33132.
 
+- [2026-12-12] **[Verify]**
+  Review sign-out regression passed against portable MariaDB and the full devops check passed.
+  - Docker unavailable; container integration remains unverified.
+  - Database-dependent Java integration tests skipped without configured database.
+
