@@ -15,10 +15,9 @@ usage:
   worker: {turns: 4, duration_s: 2114.2, input: 74812, output: 120415, cache_read: 30838472, cache_write: 273841}
   review: {turns: 1, duration_s: 61.1, input: 45591, output: 1782, cache_read: 297344, cache_write: 0}
 work_duration: 4394.7
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-12T12:31:46Z"
-reviewed_by: "@codex"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-12T14:40:48Z"
 review_session: codex-20261212-44aa62
 contributors: "@claude"
 ---
@@ -100,4 +99,7 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
   Review sign-out regression passed against portable MariaDB and the full devops check passed.
   - Docker unavailable; container integration remains unverified.
   - Database-dependent Java integration tests skipped without configured database.
+
+- [2026-12-12] **[Review]**
+  Round 2 requested (mode: agent).
 
