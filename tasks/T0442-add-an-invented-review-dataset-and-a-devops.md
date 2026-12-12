@@ -31,7 +31,7 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Write the dataset, the date-shifting loader, the server review option, the SPA hook, and the command.
 - [x] **[Verify]**    Start a review instance, check it at 390 and 1280 px with screenshots, and run all tests.
-- [ ] **[Doc]**       Update `docs/devops.md`, `docs/specs/rest-api-spec.md`, and `CHANGELOG.md`.
+- [x] **[Doc]**       Update `docs/devops.md`, `docs/specs/rest-api-spec.md`, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
