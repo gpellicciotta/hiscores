@@ -1,7 +1,7 @@
 ---
 id: T0442
 owner: "@codex"
-session: claude-20261212-32e359
+session: codex-20261212-0874b3
 needs: []
 branch: task/T0442-add-an-invented-review-dataset-and-a-devops
 worktree: .plan/work/T0442-add-an-invented-review-dataset-and-a-devops
