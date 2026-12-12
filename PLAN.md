@@ -6,4 +6,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0042 Rebuild the Recycle bin and Inbox views on the Todos pattern.
 
 ## Backlog
-*(Currently no tasks)*
+- [ ] T0443 [protocol: adhoc] Keep the focus in place when the recycle bin redraws while a row question is open.
