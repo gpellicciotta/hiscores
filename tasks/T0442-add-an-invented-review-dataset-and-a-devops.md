@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1425.0, input: 246, output: 99966, cache_read: 22410657, cache_write: 251006}
 work_duration: 40.9
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T12:31:46Z"
 ---
 # T0442: Add an invented review dataset and a devops review command that starts a local instance preloaded with it
 
@@ -71,4 +74,7 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
   - Before: [390](T0442-add-an-invented-review-dataset-and-a-devops/before-dev-server-signed-out-390.png), [1280](T0442-add-an-invented-review-dataset-and-a-devops/before-dev-server-signed-out-1280.png).
   - After: [games](T0442-add-an-invented-review-dataset-and-a-devops/after-review-games-390.png), [games wide](T0442-add-an-invented-review-dataset-and-a-devops/after-review-games-1280.png), [bin](T0442-add-an-invented-review-dataset-and-a-devops/after-review-recycle-bin-390.png).
   - After: [admin users](T0442-add-an-invented-review-dataset-and-a-devops/after-review-admin-users-1280.png), [inbox](T0442-add-an-invented-review-dataset-and-a-devops/after-review-inbox-1280.png).
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: agent).
 
