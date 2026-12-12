@@ -1,11 +1,11 @@
 ---
 id: T0442
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0442-add-an-invented-review-dataset-and-a-devops
+worktree: .plan/work/T0442-add-an-invented-review-dataset-and-a-devops
+status: active
+started_at: "2026-12-12T11:31:37Z"
 ended_at: —
 review: agent
 preview: none
