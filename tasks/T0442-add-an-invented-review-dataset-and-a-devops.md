@@ -26,3 +26,7 @@ Add an invented review dataset and a devops review command that starts a local i
 ## Execution Log
 - [2026-12-12] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-12] **[Decided]**
+  Did not start work: task is suspended with reason 'specification being written; do not start yet'. Awaiting the specification before implementation.
+
