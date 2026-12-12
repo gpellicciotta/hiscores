@@ -1,0 +1,8 @@
+{
+  "plan-version": "6.0.0",
+  "work-agents": [
+    "claude",
+    "antigravity",
+    "codex"
+  ]
+}
