@@ -57,3 +57,6 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
 - [2026-12-12] **[Implement]**
   Size note: 12 counted files and 767 lines exceed the typical line and the 10-file estimate; the combined task stays below the large line.
 
+- [2026-12-12] **[Visual]**
+  Captured before and after screenshots at 390 and 1280 px; see [validation-proof.md](T0442-add-an-invented-review-dataset-and-a-devops/validation-proof.md#screenshots).
+
