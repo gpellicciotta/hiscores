@@ -26,7 +26,7 @@ Combined task: the dataset, its loader, the review sign-in, and the command only
 See the technical spec for the design, tests, and files; it mirrors todos.webapp T0452.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, the data model, `local_services.py`, `devops.py`, `ServerConfig.java`, `WebAppHandler.java`, and `auth.js`.
+- [x] **[Read]**      Read the technical spec, the data model, `local_services.py`, `devops.py`, `ServerConfig.java`, `WebAppHandler.java`, and `auth.js`.
 - [ ] **[Implement]** Add failing pytest, JUnit, unit, and e2e tests for the dataset, loader, review sign-in, and command.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Write the dataset, the date-shifting loader, the server review option, the SPA hook, and the command.
