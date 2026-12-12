@@ -6,7 +6,7 @@
 - Inbox: sticky toolbar with Select all, count, Mark read, and Discard; cards keep only Open; Danger zone removed.
 - Inbox: bulk actions use `POST /api/notifications/read` and `/discard`; the open view refreshes every minute.
 - API client: `restoreBinEntries`, `purgeBinEntries`, `markNotificationsRead`, `discardNotifications`, split into batches of 200.
-- Screenshots: [screenshots/](screenshots/) holds before and after captures for four projects.
+- Screenshots: the `screenshots` folder holds before and after captures for four projects.
 
 ### Red: new unit tests before the rebuild
 
