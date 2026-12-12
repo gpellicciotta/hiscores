@@ -91,3 +91,8 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
   - Command: mariadbd.exe --console --datadir=output/mariadb/data --port=33062.
   - PID: 21264.
 
+- [2026-12-12] **[Verify]**
+  Started the review regression harness.
+  - Command: python review-harness.py . output/mariadb/mariadb-11.8.10-winx64/bin output/review-root.txt.
+  - Review server PID: 33132.
+
