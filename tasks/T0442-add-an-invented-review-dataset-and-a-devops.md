@@ -5,9 +5,9 @@ session: codex-20261212-0874b3
 needs: []
 branch: task/T0442-add-an-invented-review-dataset-and-a-devops
 worktree: .plan/work/T0442-add-an-invented-review-dataset-and-a-devops
-status: active
+status: completed
 started_at: "2026-12-12T12:08:12Z"
-ended_at: —
+ended_at: "2026-12-12T14:47:43Z"
 review: agent
 preview: none
 protocol: standard
@@ -21,6 +21,7 @@ review_requested_at: "2026-12-12T14:40:48Z"
 review_session: claude-20261212-7ea8e9
 contributors: "@claude"
 reviewed_by: "@claude"
+completion-commit: 156fee39717af44ccd863bda4892e625ddd749d4
 ---
 # T0442: Add an invented review dataset and a devops review command that starts a local instance preloaded with it
 
@@ -107,4 +108,7 @@ See the technical spec for the design, tests, and files; it mirrors todos.webapp
 - [2026-12-12] **[Review]**
   Round 2 approved by @claude: [Decided]** Approve: commit `0d9d8bb` resolves the round 1 blocking defect, and the rework introduces no blocking defects.
   - Findings: [review-findings-2.md](T0442-add-an-invented-review-dataset-and-a-devops/review-findings-2.md).
+
+- [2026-12-12] **[Complete]**
+  Task completed successfully.
 
