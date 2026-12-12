@@ -18,12 +18,20 @@ work_duration: 40.9
 # T0442: Add an invented review dataset and a devops review command that starts a local instance preloaded with it
 
 ## Goals
-Add an invented review dataset and a devops review command that starts a local instance preloaded with it.
+Add an invented, anonymized review dataset of users, games, scores, recycle bin entries, notifications, and sharing tokens.
+Add `python scripts/devops.py review start|stop`, which serves the app on its own port and database and reloads the dataset at every start.
+The review instance signs its reviewer in without Auth, so every signed-in view shows data at once.
+Production and the normal dev server never load the dataset or offer the review sign-in.
+Combined task: the dataset, its loader, the review sign-in, and the command only make sense together and cannot merge separately.
+See the technical spec for the design, tests, and files; it mirrors todos.webapp T0452.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0442.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec, the data model, `local_services.py`, `devops.py`, `ServerConfig.java`, `WebAppHandler.java`, and `auth.js`.
+- [ ] **[Implement]** Add failing pytest, JUnit, unit, and e2e tests for the dataset, loader, review sign-in, and command.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Write the dataset, the date-shifting loader, the server review option, the SPA hook, and the command.
+- [ ] **[Verify]**    Start a review instance, check it at 390 and 1280 px with screenshots, and run all tests.
+- [ ] **[Doc]**       Update `docs/devops.md`, `docs/specs/rest-api-spec.md`, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -33,3 +41,5 @@ Add an invented review dataset and a devops review command that starts a local i
 - [2026-12-12] **[Decided]**
   Did not start work: task is suspended with reason 'specification being written; do not start yet'. Awaiting the specification before implementation.
 
+- [2026-12-12] **[Doc]**
+  Specified from the owner's 2026-12-12 request for the hiscores equivalent of todos.webapp T0452.
