@@ -3,7 +3,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [!] T0442 [reason: specification written; awaiting owner go-ahead before the work loop starts it] [owner: @claude] Add an invented review dataset and a devops review command that starts a local instance preloaded with it.
-- [!] T0441 [reason: needs review: already done on main by 2b38833 (support-python v4.0.0 sync_versions hook); 66 script tests and ruff pass; recommend cancelling as superseded] [owner: @claude, session: claude-20261212-ce526f] [protocol: adhoc] Adapt devops.py versions to support-python 3.1, which renamed set_version to sync_versions and breaks three script tests.
+- [-] T0441 [owner: @claude, session: claude-20261212-ce526f] [protocol: adhoc] [reason: Superseded: 2b38833 on main already adapted devops.py to sync_versions, and the script tests pass.] Adapt devops.py versions to support-python 3.1, which renamed set_version to sync_versions and breaks three script tests.
 - [x] T0043 Move the web app close button to the position Todos settles on in its current redesign.
 - [x] T0035 Redraw the web app wireframes with the Todos UI patterns and the review decisions of 2026-12-09.
 - [x] T0036 Let players delete and restore their own scores, and add batch recycle bin and inbox routes.
