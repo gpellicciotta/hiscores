@@ -46,3 +46,7 @@ See the technical spec for the causes, values, and tests.
   - Completion check: 124 passed.
   - Full suite: 668 passed, 24 review-instance skipped.
 
+- [2026-12-13] **[Visual]**
+  Compared before and after shots of both menus and Settings at 390 and 1280 px, light and dark.
+  - Links: [validation-proof.md](T0444-give-the-web-app-menus-clear-hover-and/validation-proof.md).
+
