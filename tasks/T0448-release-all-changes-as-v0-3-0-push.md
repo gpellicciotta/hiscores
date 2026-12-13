@@ -21,7 +21,7 @@ The owner fully authorized the push and the deploy on 2026-12-13.
 The technical spec quotes that approval, sets its limits, and holds the steps and checks.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, above all its authorization and its limits.
+- [x] **[Read]**      Read the technical spec, above all its authorization and its limits.
 - [ ] **[Implement]** Commit the pending `.gitignore` change, complete the changelog, and start version 0.3.0-pre.
 - [ ] **[Verify]**    Run `devops.py check` and the release dry run on a clean `main`.
 - [ ] **[Implement]** Release v0.3.0 and push `main` and the tag.
