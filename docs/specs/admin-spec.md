@@ -15,7 +15,7 @@ The layout, controls, and wording follow the Admin Consoles of [Auth](https://au
   ([wireframe](../design/ui-wireframes.html#admin-access-denied)).
 - Uses hash routes `#/overview`, `#/users`, `#/users/{{user-id}}`, `#/games`, `#/tokens`, `#/logs`, and `#/changelog`, defaulting to `#/overview`.
 - Sends `Client-Version: hiscores.admin/{{version}}` and signs in through the same Auth flow as the SPA, sharing its session.
-- Shows the brand `Hiscores Admin` in the top bar and keeps the sidebar to the six screens below, with `Back to Hiscores` at its end.
+- Shows the brand `Admin Console` in the top bar and keeps the sidebar to the six screens below, with `Back to Hiscores` at its end.
 - Never lets two bordered elements touch: buttons, chips, inputs, and cards keep at least one spacing step between them.
 - Puts every destructive action of a card or panel in a `Danger zone` at its end, with a sentence that says what happens and a right-aligned button.
 

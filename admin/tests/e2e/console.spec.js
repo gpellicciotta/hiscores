@@ -25,6 +25,8 @@ test('asks a signed-out visitor to sign in and offers Sign in', async ({ page })
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
     await expect(page.getByText('Sign in with an administrator account to use the Admin Console.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Overview' })).toBeVisible();
+    await expect(page.locator('[data-admin-console-brand]')).toHaveText('Admin Console');
+    await expect(page).toHaveTitle('Overview · Admin Console');
     expect(seen.problems).toEqual([]);
 });
 
@@ -34,7 +36,8 @@ test('shows the shell with the neutral look, the six screens, and no errors for 
     await mockApi(page);
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: 'Overview', level: 1 })).toBeVisible();
-    await expect(page).toHaveTitle('Overview · Hiscores Admin');
+    await expect(page.locator('[data-admin-console-brand]')).toHaveText('Admin Console');
+    await expect(page).toHaveTitle('Overview · Admin Console');
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav.getByRole('link')).toHaveText([...NAV, 'Back to Hiscores']);
     await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');

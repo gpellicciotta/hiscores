@@ -450,7 +450,7 @@ function viewClose(o) {
 }
 
 function topBar(o) {
-  const brand = o.admin ? link('Hiscores Admin', 'admin-overview', 'app__brand') : link(`${brandLogo()}<span>Hiscores</span>`, 'dashboard', 'app__brand');
+  const brand = o.admin ? link('Admin Console', 'admin-overview', 'app__brand') : link(`${brandLogo()}<span>Hiscores</span>`, 'dashboard', 'app__brand');
   const navState = o.navState ?? 'open';
   const navGlyph = navState === 'open' ? 'nav-collapse' : navState === 'rail' ? 'nav-hide' : 'nav-menu';
   const navLabel = navState === 'open' ? 'Collapse navigation' : navState === 'rail' ? 'Hide navigation' : 'Show navigation';
