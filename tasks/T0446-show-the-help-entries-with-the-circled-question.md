@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 531.4, input: 74, output: 15480, cache_read: 2579793, cache_write: 78088}
 work_duration: 528.3
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-13T09:06:54Z"
 ---
 # T0446: Show the Help entries with the circled question mark that Todos uses
 
@@ -60,4 +63,7 @@ See the technical spec for the cause, the glyph, and the tests.
 
 - [2026-12-13] **[Verify]**
   The new shell.spec.js test failed on all four projects, receiving the bright look sprite for Help.
+
+- [2026-12-13] **[Review]**
+  Round 1 requested (mode: agent).
 
