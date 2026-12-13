@@ -50,3 +50,6 @@ See the technical spec for the places and tests.
 - [2026-12-13] **[Implement]**
   Made both console.spec.js shell tests expect the brand Admin Console and the title Overview · Admin Console, signed in and signed out.
 
+- [2026-12-13] **[Verify]**
+  Red phase: console.spec.js failed 4 of 18 runs with Expected Admin Console, Received Hiscores Admin, as recorded in validation-proof.md.
+
