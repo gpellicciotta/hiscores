@@ -60,3 +60,6 @@ The technical spec quotes that approval, sets its limits, and holds the steps an
 - [2026-12-13] **[Decided]**
   On 2026-12-13 the owner approved fixing the production database URL, pushing it to main, and deploying v0.3.0 with its database upgrade.
 
+- [2026-12-13] **[Implement]**
+  Added allowPublicKeyRetrieval to the production database URL on main and pushed it; the deploy takes the URL from the main checkout, so v0.3.0 stays unchanged.
+
