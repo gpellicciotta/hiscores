@@ -5,7 +5,7 @@ session: claude-20261213-dd7e65
 needs: ['T0444']
 branch: task/T0448-release-all-changes-as-v0-3-0-push
 worktree: .plan/work/T0448-release-all-changes-as-v0-3-0-push
-status: active
+status: suspended
 started_at: "2026-12-13T09:08:42Z"
 ended_at: —
 review: none
