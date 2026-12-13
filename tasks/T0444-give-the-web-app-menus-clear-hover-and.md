@@ -40,3 +40,9 @@ See the technical spec for the causes, values, and tests.
   - Token test forbids overriding shared roles, so item rules use the token.
   - Danger items use the danger hover color, keeping 4.5:1 on dark.
 
+- [2026-12-13] **[Verify]**
+  Unit, lint, design, completion check, and full web app suites pass; evidence is in validation-proof.md.
+  - Unit: 243 passed.
+  - Completion check: 124 passed.
+  - Full suite: 668 passed, 24 review-instance skipped.
+
