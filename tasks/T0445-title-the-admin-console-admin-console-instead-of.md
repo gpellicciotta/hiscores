@@ -1,11 +1,11 @@
 ---
 id: T0445
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0445-title-the-admin-console-admin-console-instead-of
+worktree: .plan/work/T0445-title-the-admin-console-admin-console-instead-of
+status: active
+started_at: "2026-12-13T08:51:38Z"
 ended_at: —
 review: agent
 preview: none
