@@ -50,3 +50,7 @@ See the technical spec for the cause, the glyph, and the tests.
   - Lines touched: 41.
   - Reopenings: 0.
 
+- [2026-12-13] **[Verify]**
+  Completion validation found 1 errors; pending fix turn 1 of 2.
+  - TF020.
+
