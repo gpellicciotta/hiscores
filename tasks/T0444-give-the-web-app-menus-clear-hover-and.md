@@ -66,3 +66,6 @@ See the technical spec for the causes, values, and tests.
   Completion validation found 1 errors; pending fix turn 1 of 2.
   - TF020.
 
+- [2026-12-13] **[Read]**
+  Read the technical spec, shell.js, view-actions.js, account.js, the vendored menu.css, and the bright look tokens.
+
