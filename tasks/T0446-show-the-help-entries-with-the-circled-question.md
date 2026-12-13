@@ -58,3 +58,6 @@ See the technical spec for the cause, the glyph, and the tests.
 - [2026-12-13] **[Read]**
   Read the technical spec and the LOCAL_ICONS and localGlyph code that T0444 added to shell.js and view-actions.js.
 
+- [2026-12-13] **[Verify]**
+  The new shell.spec.js test failed on all four projects, receiving the bright look sprite for Help.
+
