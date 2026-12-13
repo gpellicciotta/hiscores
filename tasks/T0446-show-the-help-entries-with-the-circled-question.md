@@ -21,7 +21,7 @@ See the technical spec for the cause, the glyph, and the tests.
 ## Task Execution Steps
 - [x] **[Read]**      Read the technical spec and the local glyph code that T0444 added to `shell.js`.
 - [x] **[Implement]** Add the failing e2e test of the technical spec.
-- [ ] **[Verify]**    Run the new test and confirm it fails.
+- [x] **[Verify]**    Run the new test and confirm it fails.
 - [ ] **[Implement]** Add the glyph to the local sprite and draw the Help entries from it.
 - [ ] **[Verify]**    Run all web app tests and take before and after screenshots.
 - [ ] **[Doc]**       Update the style guide, the wireframes, and `CHANGELOG.md`.
