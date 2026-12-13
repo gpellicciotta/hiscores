@@ -13,6 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 512.1, input: 68, output: 14453, cache_read: 2301077, cache_write: 70572}
+work_duration: 512.1
 ---
 # T0446: Show the Help entries with the circled question mark that Todos uses
 
