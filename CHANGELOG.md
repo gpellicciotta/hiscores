@@ -8,10 +8,11 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
-## v0.2.1-pre
+## v0.3.0-pre
 - FrontEnd: Drew Help in the user and visitor menus with the circled question mark that Todos uses.
 - FrontEnd: Titled the Admin Console `Admin Console`, as Auth does, in its top bar, gate pages, and browser tab.
 - FrontEnd: Gave menu items a Todos-clear hover ground and no link underline, Admin Console the Auth shield, and Settings Account first.
+- Docs: Added the [implementor FAQ](docs/implementor-faq.md) on submitting scores by script, missing admin features, and review sign-in.
 - FrontEnd: Fixed the Recycle bin redraw at midnight, which closed an open row question and moved the focus to its checkbox.
 - DevOps: Added `devops.py review start|stop`, which serves a local instance on port 8090 preloaded with an invented review dataset.
 - BackEnd: Added the `--review-session-token` option, which signs a review instance's web app in without Auth and is refused in production.
@@ -27,6 +28,8 @@ A summarized overview of all changes, per version of this project.
 - DevEx: Capped Vitest at two workers per run to reduce machine load; override with `VITEST_MAX_WORKERS`.
 - DevEx: Capped Playwright at two workers per run to reduce machine load; override with `PW_WORKERS`.
 - BackEnd: Allowed players to delete and restore their own scores, and added batch recycle bin and notification routes.
+- BackEnd: Added schema version `0.2`, whose `upgrade-repository` adds the nullable column `scores.deleted-by-user-id`; existing rows stay.
+- Docs: Recorded the owner's web app review decisions of 2026-12-09, which follow the Todos UI patterns.
 - FrontEnd: Added the Todos side bar toggle, rail, resize, owned games, view menu slot, close button, and visitor menu.
 - DevOps: Fixed `devops.py versions {{version}}`, which left the web app and Admin Console manifests and `Client-Version` constants at the old version, so the next release check failed: it now sets them too.
 

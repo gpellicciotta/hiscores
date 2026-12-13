@@ -2,7 +2,7 @@
 
 /** Name and version this client reports in `Client-Version`; keep the version equal to the one in package.json. */
 export const CLIENT_NAME = 'hiscores.webapp';
-export const CLIENT_VERSION = '0.2.1';
+export const CLIENT_VERSION = '0.3.0';
 
 /** The most items one request of a batch route takes; the client splits longer lists. */
 const BATCH_LIMIT = 200;
