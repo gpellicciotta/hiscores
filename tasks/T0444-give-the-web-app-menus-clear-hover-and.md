@@ -74,3 +74,6 @@ See the technical spec for the causes, values, and tests.
   - Unit: 5 failed, 29 passed.
   - Completion check: 32 failed, 92 passed.
 
+- [2026-12-13] **[Doc]**
+  Updated the style guide token, glyph, menu, and Settings entries, the wireframes, and CHANGELOG.md.
+
