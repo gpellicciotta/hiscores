@@ -34,3 +34,8 @@ See the technical spec for the cause, the glyph, and the tests.
 - [2026-12-13] **[Implement]**
   Added the circled icon-help glyph to the local sprite and drew both Help entries from it through LOCAL_ICONS.
 
+- [2026-12-13] **[Verify]**
+  All web app tests and lint passed; proof in validation-proof.md.
+  - Before: [user 390](T0446-show-the-help-entries-with-the-circled-question/before-user-menu-390.png), [visitor 1280](T0446-show-the-help-entries-with-the-circled-question/before-visitor-menu-1280.png).
+  - After: [user 390](T0446-show-the-help-entries-with-the-circled-question/after-user-menu-390.png), [visitor 1280](T0446-show-the-help-entries-with-the-circled-question/after-visitor-menu-1280.png).
+
