@@ -4,7 +4,7 @@
 - Added `scores.deleted-by-user-id` in schema `0.2` (`setup-db.sql`, `upgrade-db.sql`, `Versions`, `SchemaManager`, `HiscoreRepository`), recording who moved a score to the recycle bin and clearing it on restore.
 - Updated `ScoreRoutes` and `RecycleBinRoutes` so signed-in players can delete their own scores, view and purge/empty scores they deleted themselves, and restore only scores they deleted themselves; game owners and administrators keep their permissions.
 - Added batch routes `POST /api/recycle-bin/restore`, `POST /api/recycle-bin/purge`, `POST /api/notifications/read`, and `POST /api/notifications/discard` with per-item mixed-outcome reporting.
-- Updated [rest-api-spec.md](../../../docs/specs/rest-api-spec.md), [data-model-spec.md](../../../docs/specs/data-model-spec.md), and [CHANGELOG.md](../../../CHANGELOG.md).
+- Updated [rest-api-spec.md](../../../../docs/specs/rest-api-spec.md), [data-model-spec.md](../../../../docs/specs/data-model-spec.md), and [CHANGELOG.md](../../../../CHANGELOG.md).
 - UI screenshots: not applicable (server, schema, and specification changes only; no UI files changed).
 
 ### Red Phase (Before Implementation)

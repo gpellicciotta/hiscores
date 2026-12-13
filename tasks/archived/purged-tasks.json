@@ -1,0 +1,10 @@
+{
+  "T0441": {
+    "description": "Adapt devops.py versions to support-python 3.1, which renamed set_version to sync_versions and breaks three script tests.",
+    "purged_at": "2026-12-12"
+  },
+  "T0443": {
+    "description": "Keep the focus in place when the recycle bin redraws while a row question is open.",
+    "purged_at": "2026-12-13"
+  }
+}

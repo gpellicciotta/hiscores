@@ -12,7 +12,7 @@
 - File: `scripts/review-dataset.json`, outside `webapp/`, `admin/`, and `server/`, so no image or published site ships it.
 - Format: one JSON object with `format-version`, `export-time`, and one array per table.
   - The arrays are `users`, `games`, `scores`, `notifications`, and `tokens`.
-  - Keys use the column names of [data-model-spec.md](../../../docs/specs/data-model-spec.md), such as `owner-user-id`.
+  - Keys use the column names of [data-model-spec.md](../../../../docs/specs/data-model-spec.md), such as `owner-user-id`.
   - Rows refer to each other by their `id` values in the file.
   - Follow the `json-guidelines` skill for casing and times.
 - All content is invented: no real names, emails, or addresses.
@@ -76,7 +76,7 @@
 - `python scripts/devops.py review stop` stops a background review server.
 - Follow `server start|stop`: reuse `launch_server`, `stop_server`, and `server_environment`.
   Use a separate PID file, so a review server and a dev server can run at the same time.
-- Add `review` to `devops help` and to [devops.md](../../../docs/devops.md).
+- Add `review` to `devops help` and to [devops.md](../../../../docs/devops.md).
 
 ### Declared Files
 - scripts/review-dataset.json (added; not counted)

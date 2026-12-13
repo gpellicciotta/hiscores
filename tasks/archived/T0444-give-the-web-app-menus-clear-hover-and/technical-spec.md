@@ -41,7 +41,7 @@ The measured values below come from that instance in Chromium, light theme.
 - Signed in with the account marked for deletion: Account, Appearance; the Danger zone stays hidden as today.
 - Visitor: Account, Appearance.
 - This replaces the choice "the account card last" of the 2026-12-09 review.
-  Leave [ui-review-2026-12-09.md](../../../docs/design/ui-review-2026-12-09.md) as the record of that day.
+  Leave [ui-review-2026-12-09.md](../../../../docs/design/ui-review-2026-12-09.md) as the record of that day.
 - Change the DOM order, not the visual order with CSS, so keyboard and screen reader order match.
 
 ### Documentation

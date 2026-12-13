@@ -5,7 +5,7 @@ This is an owner request from the 2026-12-13 review of `main` at `a924637`.
 - Name the Admin Console `Admin Console` everywhere it now says `Hiscores Admin`, as Auth does:
   - `TITLE` in `admin/js/main.js`, which sets the top bar brand, the gate pages, and document titles such as `Overview · Admin Console`;
   - `<title>` and the `<noscript>` text in `admin/index.html`;
-  - the brand in the admin wireframes and in [admin-spec.md](../../../docs/specs/admin-spec.md).
+  - the brand in the admin wireframes and in [admin-spec.md](../../../../docs/specs/admin-spec.md).
 - Keep the technical names: `hiscores.admin` in `Client-Version`, and the theme key `hiscores-admin`.
 - Keep the `Back to Hiscores` link, which still says which app the console belongs to.
 - Add one `FrontEnd` entry to `CHANGELOG.md`.
