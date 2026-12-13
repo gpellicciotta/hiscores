@@ -19,7 +19,7 @@ Show `Admin Console` as the brand and page title of the Admin Console, as Auth d
 See the technical spec for the places and tests.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec and the Admin Console entry point.
+- [x] **[Read]**      Read the technical spec and the Admin Console entry point.
 - [ ] **[Implement]** Change the e2e tests to expect the new title.
 - [ ] **[Verify]**    Run the changed tests and confirm they fail.
 - [ ] **[Implement]** Rename the title in the console and its page.
