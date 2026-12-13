@@ -34,3 +34,9 @@ See the technical spec for the causes, values, and tests.
 ## Execution Log
 - [2026-12-13] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-13] **[Implement]**
+  Added the menu hover token and rules, the Auth shield through localGlyph, and Settings cards in Account, Appearance, Danger zone order.
+  - Token test forbids overriding shared roles, so item rules use the token.
+  - Danger items use the danger hover color, keeping 4.5:1 on dark.
+
