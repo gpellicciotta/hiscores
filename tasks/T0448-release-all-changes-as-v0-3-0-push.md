@@ -13,6 +13,7 @@ preview: none
 protocol: adhoc
 usage:
   worker: {turns: 1, duration_s: 1377.6, input: 96, output: 18153, cache_read: 3287973, cache_write: 72038}
+work_duration: 1377.6
 ---
 # T0448: Release all changes as v0.3.0, push them, and deploy v0.3.0 to production
 
