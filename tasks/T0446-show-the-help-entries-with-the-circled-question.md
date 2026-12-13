@@ -19,7 +19,7 @@ Show Help in the user menu and the visitor menu with the circled question mark t
 See the technical spec for the cause, the glyph, and the tests.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec and the local glyph code that T0444 added to `shell.js`.
+- [x] **[Read]**      Read the technical spec and the local glyph code that T0444 added to `shell.js`.
 - [ ] **[Implement]** Add the failing e2e test of the technical spec.
 - [ ] **[Verify]**    Run the new test and confirm it fails.
 - [ ] **[Implement]** Add the glyph to the local sprite and draw the Help entries from it.
