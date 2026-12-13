@@ -22,7 +22,7 @@ The technical spec quotes that approval, sets its limits, and holds the steps an
 
 ## Task Execution Steps
 - [x] **[Read]**      Read the technical spec, above all its authorization and its limits.
-- [ ] **[Implement]** Commit the pending `.gitignore` change, complete the changelog, and start version 0.3.0-pre.
+- [x] **[Implement]** Commit the pending `.gitignore` change, complete the changelog, and start version 0.3.0-pre.
 - [ ] **[Verify]**    Run `devops.py check` and the release dry run on a clean `main`.
 - [ ] **[Implement]** Release v0.3.0 and push `main` and the tag.
 - [ ] **[Verify]**    Wait until CI passes on the tag, then run the deploy dry run.
