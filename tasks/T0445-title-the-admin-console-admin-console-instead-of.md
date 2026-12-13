@@ -34,3 +34,6 @@ See the technical spec for the places and tests.
 - [2026-12-13] **[Verify]**
   Red: four console.spec.js runs failed on brand Hiscores Admin. Green: 64 Playwright, 38 Vitest, and lint passed. Before and after 1280 px screenshots and evidence are in validation-proof.md.
 
+- [2026-12-13] **[Decide]**
+  Kept the package.json description, outside the declared files, because it names the Hiscores console rather than its title.
+
