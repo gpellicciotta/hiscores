@@ -14,9 +14,11 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 531.4, input: 74, output: 15480, cache_read: 2579793, cache_write: 78088}
 work_duration: 528.3
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-13T09:06:54Z"
+reviewed_by: "@codex"
+review_session: codex-20261213-03ceb1
 ---
 # T0446: Show the Help entries with the circled question mark that Todos uses
 
@@ -31,7 +33,7 @@ See the technical spec for the cause, the glyph, and the tests.
 - [x] **[Implement]** Add the glyph to the local sprite and draw the Help entries from it.
 - [x] **[Verify]**    Run all web app tests and take before and after screenshots.
 - [x] **[Doc]**       Update the style guide, the wireframes, and `CHANGELOG.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-13] **[Doc]**
@@ -66,4 +68,8 @@ See the technical spec for the cause, the glyph, and the tests.
 
 - [2026-12-13] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-13] **[Review]**
+  Round 1 approved by @codex: Approved.
+  - Findings: [review-findings-1.md](T0446-show-the-help-entries-with-the-circled-question/review-findings-1.md).
 
