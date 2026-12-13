@@ -21,7 +21,7 @@ See the technical spec for the places and tests.
 ## Task Execution Steps
 - [x] **[Read]**      Read the technical spec and the Admin Console entry point.
 - [x] **[Implement]** Change the e2e tests to expect the new title.
-- [ ] **[Verify]**    Run the changed tests and confirm they fail.
+- [x] **[Verify]**    Run the changed tests and confirm they fail.
 - [ ] **[Implement]** Rename the title in the console and its page.
 - [ ] **[Verify]**    Run all Admin Console tests and take before and after screenshots.
 - [ ] **[Doc]**       Update the admin spec, the wireframes, and `CHANGELOG.md`.
