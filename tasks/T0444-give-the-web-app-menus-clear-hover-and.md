@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 963.9, input: 184, output: 56672, cache_read: 13055935, cache_write: 192347}
-work_duration: 963.9
+work_duration: 990.7
 ---
 # T0444: Polish the web app menus, the Admin Console icon, and the Settings card order
 
