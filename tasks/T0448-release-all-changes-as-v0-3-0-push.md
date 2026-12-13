@@ -41,3 +41,7 @@ The technical spec quotes that approval, sets its limits, and holds the steps an
   Committed the .gitignore change and started version 0.3.0-pre on main with the completed changelog.
   - Commits cee2653 and 6abf61f.
 
+- [2026-12-13] **[Verify]**
+  devops.py check and release dry run passed on clean main; v0.2.0 server tolerates schema 0.2: explicit-column INSERT, no SELECT *, no startup version check.
+  - Only rerunning v0.2.0 upgrade-repository would refuse the newer schema.
+
