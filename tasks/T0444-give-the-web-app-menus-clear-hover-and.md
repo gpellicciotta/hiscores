@@ -24,7 +24,7 @@ See the technical spec for the causes, values, and tests.
 ## Task Execution Steps
 - [x] **[Read]**      Read the technical spec, `shell.js`, `view-actions.js`, `account.js`, and the vendored `menu.css`.
 - [x] **[Implement]** Add the failing unit and e2e tests of the technical spec.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Change the menu styles, the Admin Console icon, and the Settings card order.
 - [ ] **[Verify]**    Run all web app tests and the design check.
 - [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
