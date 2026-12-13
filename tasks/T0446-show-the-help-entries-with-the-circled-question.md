@@ -1,11 +1,11 @@
 ---
 id: T0446
-owner: ~
-needs: ['T0444']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0446-show-the-help-entries-with-the-circled-question
+worktree: .plan/work/T0446-show-the-help-entries-with-the-circled-question
+status: active
+started_at: "2026-12-13T08:57:21Z"
 ended_at: —
 review: agent
 preview: none
