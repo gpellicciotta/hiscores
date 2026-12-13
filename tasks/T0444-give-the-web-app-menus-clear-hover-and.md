@@ -1,11 +1,11 @@
 ---
 id: T0444
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0444-give-the-web-app-menus-clear-hover-and
+worktree: .plan/work/T0444-give-the-web-app-menus-clear-hover-and
+status: active
+started_at: "2026-12-13T08:32:26Z"
 ended_at: —
 review: agent
 preview: none
