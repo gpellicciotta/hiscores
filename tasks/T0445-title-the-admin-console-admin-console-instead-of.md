@@ -47,3 +47,6 @@ See the technical spec for the places and tests.
 - [2026-12-13] **[Read]**
   Read the technical spec, admin/js/main.js, admin/index.html, and how the shared console frame renders the brand and document title.
 
+- [2026-12-13] **[Implement]**
+  Made both console.spec.js shell tests expect the brand Admin Console and the title Overview · Admin Console, signed in and signed out.
+
