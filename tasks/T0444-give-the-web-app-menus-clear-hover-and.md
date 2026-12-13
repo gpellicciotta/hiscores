@@ -27,7 +27,7 @@ See the technical spec for the causes, values, and tests.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Change the menu styles, the Admin Console icon, and the Settings card order.
 - [x] **[Verify]**    Run all web app tests and the design check.
-- [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
+- [x] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
 - [ ] **[Doc]**       Update the style guide, the wireframes, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
