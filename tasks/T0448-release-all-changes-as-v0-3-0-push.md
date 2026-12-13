@@ -5,7 +5,7 @@ session: claude-20261213-dd7e65
 needs: ['T0444']
 branch: task/T0448-release-all-changes-as-v0-3-0-push
 worktree: .plan/work/T0448-release-all-changes-as-v0-3-0-push
-status: suspended
+status: active
 started_at: "2026-12-13T09:08:42Z"
 ended_at: —
 review: none
@@ -56,4 +56,7 @@ The technical spec quotes that approval, sets its limits, and holds the steps an
   Deploy skipped: production v0.2.0 cannot reach MySQL 8.4 since 2026-12-12; caching_sha2_password needs allowPublicKeyRetrieval. Fix is outside authorized scope.
   - Serving revision unchanged: hiscores-00002-9jh.
   - Details in validation-proof.md.
+
+- [2026-12-13] **[Decided]**
+  On 2026-12-13 the owner approved fixing the production database URL, pushing it to main, and deploying v0.3.0 with its database upgrade.
 
