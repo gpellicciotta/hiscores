@@ -6,11 +6,13 @@ output
 
 # Local environment, secrets, and IDE state
 .env
+**/*.local.md
 **/*.env
 /server/keys/
 /server/hiscore.config
 .idea/
 .vscode/
+.claude/worktrees/
 *.log
 hs_err_pid*.log
 .tmp*
