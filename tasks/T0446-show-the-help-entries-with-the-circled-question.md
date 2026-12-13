@@ -1,6 +1,7 @@
 ---
 id: T0446
 owner: "@claude"
+session: claude-20261213-33a842
 needs: []
 branch: task/T0446-show-the-help-entries-with-the-circled-question
 worktree: .plan/work/T0446-show-the-help-entries-with-the-circled-question
