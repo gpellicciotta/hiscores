@@ -69,3 +69,8 @@ See the technical spec for the causes, values, and tests.
 - [2026-12-13] **[Read]**
   Read the technical spec, shell.js, view-actions.js, account.js, the vendored menu.css, and the bright look tokens.
 
+- [2026-12-13] **[Verify]**
+  Red phase: the new unit and e2e tests failed for the intended causes before implementation.
+  - Unit: 5 failed, 29 passed.
+  - Completion check: 32 failed, 92 passed.
+
