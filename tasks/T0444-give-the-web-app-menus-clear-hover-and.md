@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 995.8, input: 198, output: 59098, cache_read: 14570507, cache_write: 203685}
 work_duration: 990.7
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-13T08:49:48Z"
 ---
 # T0444: Polish the web app menus, the Admin Console icon, and the Settings card order
 
@@ -76,4 +79,7 @@ See the technical spec for the causes, values, and tests.
 
 - [2026-12-13] **[Doc]**
   Updated the style guide token, glyph, menu, and Settings entries, the wireframes, and CHANGELOG.md.
+
+- [2026-12-13] **[Review]**
+  Round 1 requested (mode: agent).
 
