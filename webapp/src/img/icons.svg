@@ -13,4 +13,11 @@
     <path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6Z"/>
     <path d="M9 12l2 2 4-4"/>
   </symbol>
+
+  <!-- The Help entries of the user menu and the visitor menu: the circled question mark of the neutral look that Todos uses.
+       The bright look draws only the question mark; drop this glyph once its icon-help has the circle. -->
+  <symbol id="icon-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 16.5h.01"/>
+  </symbol>
 </svg>

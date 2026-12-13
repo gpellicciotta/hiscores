@@ -229,6 +229,23 @@ test.describe('menu items', () => {
         expect(await page.evaluate(async () => (await (await fetch('img/icons.svg')).text()).includes('<symbol id="icon-admin"'))).toBe(true);
         expect(problems).toEqual([]);
     });
+
+    test('shows the circled question mark that Todos uses for Help in the user menu and the visitor menu', async ({ page }) => {
+        const problems = watch(page);
+        await mockApi(page, { 'GET /api/games': GAMES });
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Visitor' }).click();
+        await expect(page.getByRole('menuitem', { name: 'Help' }).locator('svg.icon use')).toHaveAttribute('href', 'img/icons.svg#icon-help');
+        await page.keyboard.press('Escape');
+
+        await signInAs(page, USER);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES });
+        await page.reload();
+        await page.getByRole('button', { name: 'Hilde Jansen' }).click();
+        await expect(page.getByRole('menuitem', { name: 'Help' }).locator('svg.icon use')).toHaveAttribute('href', 'img/icons.svg#icon-help');
+        expect(await page.evaluate(async () => (await (await fetch('img/icons.svg')).text()).includes('<symbol id="icon-help"'))).toBe(true);
+        expect(problems).toEqual([]);
+    });
 });
 
 test.describe('user menu and notification bell', () => {

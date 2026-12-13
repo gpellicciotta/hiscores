@@ -80,7 +80,9 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
 - Local glyphs: the local `img/icons.svg` sprite adds glyphs, so `support.webapp` stays unchanged.
   - `more-vertical`: the three-dot button of a view menu.
   - `admin`: the shield with a check mark of Auth, for Admin Console in the user menu and side bar.
-  - `localGlyph` in `view-actions.js` builds both; Settings keeps the `settings` gear.
+  - `help`: the circled question mark of the neutral look that Todos uses, for Help in the user and visitor menus.
+    It goes away once the bright look of `support.webapp` draws the circle.
+  - `localGlyph` in `view-actions.js` builds them; Settings keeps the `settings` gear.
 - Menu items: rules in `app.css` restyle the items of every `.menu` without changing shared tokens.
   - Hover and pressed grounds use `--app-menu-item-hover`, also on the item of the current route.
   - The ground stands out at least as much as in Todos: 1.10:1 in light, 1.40:1 in dark.

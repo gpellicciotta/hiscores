@@ -42,8 +42,11 @@ const NAV = [
 /** Admin Console shows the shield with a check mark that Auth shows for its own Admin Console. */
 const ADMIN_CONSOLE = { label: 'Admin Console', icon: 'admin', href: '/admin/' };
 
-/** Entry glyphs that come from the local sprite (view-actions.js) instead of the look. */
-const LOCAL_ICONS = new Set(['admin']);
+/**
+ * Entry glyphs that come from the local sprite (view-actions.js) instead of the look.
+ * Help takes the circled question mark that Todos uses, which the bright look lacks.
+ */
+const LOCAL_ICONS = new Set(['admin', 'help']);
 
 /** The navigation and user menu entries of a visitor. */
 const GAMES = { label: 'Games', icon: 'lists', href: '#/' };

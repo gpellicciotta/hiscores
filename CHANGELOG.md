@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.2.1-pre
+- FrontEnd: Drew Help in the user and visitor menus with the circled question mark that Todos uses.
 - FrontEnd: Titled the Admin Console `Admin Console`, as Auth does, in its top bar, gate pages, and browser tab.
 - FrontEnd: Gave menu items a Todos-clear hover ground and no link underline, Admin Console the Auth shield, and Settings Account first.
 - FrontEnd: Fixed the Recycle bin redraw at midnight, which closed an open row question and moved the focus to its checkbox.
