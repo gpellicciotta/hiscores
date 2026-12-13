@@ -30,3 +30,7 @@ See the technical spec for the cause, the glyph, and the tests.
 ## Execution Log
 - [2026-12-13] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-13] **[Implement]**
+  Added the circled icon-help glyph to the local sprite and drew both Help entries from it through LOCAL_ICONS.
+
