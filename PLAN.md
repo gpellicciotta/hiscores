@@ -2,12 +2,12 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [~] T0444 [owner: @claude] Polish the web app menus, the Admin Console icon, and the Settings card order
+- [x] T0444 Polish the web app menus, the Admin Console icon, and the Settings card order
 - [ ] T0445 Title the Admin Console "Admin Console" instead of "Hiscores Admin"
 - [x] T0443 [owner: @claude, session: claude-20261212-3ca399] [protocol: adhoc] Keep the focus in place when the recycle bin redraws while a row question is open.
 - [x] T0442 Add an invented review dataset and a devops review command that starts a local instance preloaded with it.
 - [x] T0042 Rebuild the Recycle bin and Inbox views on the Todos pattern.
-- [ ] T0446 [needs: T0444] Show the Help entries with the circled question mark that Todos uses
+- [ ] T0446 Show the Help entries with the circled question mark that Todos uses
 
 ## Backlog
 - [!] T0447 [reason: Waits for a support.webapp release that holds its task T0318] Show the app icon in the top bar of the Admin Console

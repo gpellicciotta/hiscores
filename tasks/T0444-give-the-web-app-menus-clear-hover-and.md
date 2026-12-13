@@ -5,9 +5,9 @@ session: claude-20261213-811205
 needs: []
 branch: task/T0444-give-the-web-app-menus-clear-hover-and
 worktree: .plan/work/T0444-give-the-web-app-menus-clear-hover-and
-status: active
+status: completed
 started_at: "2026-12-13T08:32:26Z"
-ended_at: —
+ended_at: "2026-12-13T08:51:19Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 1
 review_requested_at: "2026-12-13T08:49:48Z"
 reviewed_by: "@codex"
 review_session: codex-20261213-e8c7f4
+completion-commit: 6d75b1d08f34a3deac53c732daa1788ac2b5bb81
 ---
 # T0444: Polish the web app menus, the Admin Console icon, and the Settings card order
 
@@ -89,4 +90,7 @@ See the technical spec for the causes, values, and tests.
 - [2026-12-13] **[Review]**
   Round 1 approved by @codex: The changes meet the task goals.
   - Findings: [review-findings-1.md](T0444-give-the-web-app-menus-clear-hover-and/review-findings-1.md).
+
+- [2026-12-13] **[Complete]**
+  Task completed successfully.
 
