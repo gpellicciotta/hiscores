@@ -30,3 +30,7 @@ See the technical spec for the places and tests.
 ## Execution Log
 - [2026-12-13] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-13] **[Verify]**
+  Red: four console.spec.js runs failed on brand Hiscores Admin. Green: 64 Playwright, 38 Vitest, and lint passed. Before and after 1280 px screenshots and evidence are in validation-proof.md.
+
