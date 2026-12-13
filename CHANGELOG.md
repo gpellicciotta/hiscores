@@ -8,6 +8,8 @@ A summarized overview of all changes, per version of this project.
 
 ---
 
+## v0.3.1-pre
+
 ## v0.3.0 [released: 2026-12-13]
 - FrontEnd: Drew Help in the user and visitor menus with the circled question mark that Todos uses.
 - FrontEnd: Titled the Admin Console `Admin Console`, as Auth does, in its top bar, gate pages, and browser tab.
