@@ -24,7 +24,7 @@ See the technical spec for the places and tests.
 - [x] **[Verify]**    Run the changed tests and confirm they fail.
 - [x] **[Implement]** Rename the title in the console and its page.
 - [x] **[Verify]**    Run all Admin Console tests and take before and after screenshots.
-- [ ] **[Doc]**       Update the admin spec, the wireframes, and `CHANGELOG.md`.
+- [x] **[Doc]**       Update the admin spec, the wireframes, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
