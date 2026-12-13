@@ -49,3 +49,8 @@ The technical spec quotes that approval, sets its limits, and holds the steps an
   Released v0.3.0 at bd3ab49, pushed main and the tag, published the GitHub release; CI passed on the tag and main.
   - main now at 626994f opening 0.3.1-pre.
 
+- [2026-12-13] **[Verify]**
+  Deploy skipped: production v0.2.0 cannot reach MySQL 8.4 since 2026-12-12; caching_sha2_password needs allowPublicKeyRetrieval. Fix is outside authorized scope.
+  - Serving revision unchanged: hiscores-00002-9jh.
+  - Details in validation-proof.md.
+
