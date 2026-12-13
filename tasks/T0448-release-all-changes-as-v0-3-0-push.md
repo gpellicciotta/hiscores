@@ -1,11 +1,11 @@
 ---
 id: T0448
-owner: ~
-needs: [T0444, T0445, T0446]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: ['T0444']
+branch: task/T0448-release-all-changes-as-v0-3-0-push
+worktree: .plan/work/T0448-release-all-changes-as-v0-3-0-push
+status: active
+started_at: "2026-12-13T09:08:42Z"
 ended_at: —
 review: none
 preview: none
