@@ -24,7 +24,7 @@ See the technical spec for the cause, the glyph, and the tests.
 - [x] **[Verify]**    Run the new test and confirm it fails.
 - [x] **[Implement]** Add the glyph to the local sprite and draw the Help entries from it.
 - [x] **[Verify]**    Run all web app tests and take before and after screenshots.
-- [ ] **[Doc]**       Update the style guide, the wireframes, and `CHANGELOG.md`.
+- [x] **[Doc]**       Update the style guide, the wireframes, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
