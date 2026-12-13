@@ -37,3 +37,7 @@ The technical spec quotes that approval, sets its limits, and holds the steps an
 - [2026-12-13] **[Doc]**
   Specified from the owner's 2026-12-13 request, which authorizes the push and the production deploy of v0.3.0.
 
+- [2026-12-13] **[Implement]**
+  Committed the .gitignore change and started version 0.3.0-pre on main with the completed changelog.
+  - Commits cee2653 and 6abf61f.
+
