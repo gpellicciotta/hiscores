@@ -3,15 +3,35 @@
  *
  * A view hands its button and menu to the slot while it shows, and takes them out when it leaves.
  * The slot hides while it holds nothing. The vertical three-dot glyph comes from the local sprite,
- * so the vendored support.webapp copy stays unchanged.
+ * so the vendored support.webapp copy stays unchanged; the shell builds its local glyphs here too.
  */
 
 import { attachMenu } from '../vendor/design/js/menu.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
+/** The local sprite, which holds the glyphs the vendored look lacks. */
+const LOCAL_SPRITE = 'img/icons.svg';
+
 /** The sprite reference of the three-dot glyph. */
-export const MORE_GLYPH_HREF = 'img/icons.svg#icon-more-vertical';
+export const MORE_GLYPH_HREF = `${LOCAL_SPRITE}#icon-more-vertical`;
+
+/**
+ * Build a decorative glyph of the local sprite, drawn like the icons of the look.
+ * @param {Document} doc the page
+ * @param {string} name the glyph name without the `icon-` prefix, such as `admin`
+ * @returns {SVGSVGElement} the glyph
+ */
+export function localGlyph(doc, name) {
+    const svg = doc.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = doc.createElementNS(SVG, 'use');
+    use.setAttribute('href', `${LOCAL_SPRITE}#icon-${name}`);
+    svg.append(use);
+    return svg;
+}
 
 /**
  * Build the decorative vertical three-dot glyph.
@@ -19,14 +39,7 @@ export const MORE_GLYPH_HREF = 'img/icons.svg#icon-more-vertical';
  * @returns {SVGSVGElement} the glyph
  */
 export function moreGlyph(doc) {
-    const svg = doc.createElementNS(SVG, 'svg');
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const use = doc.createElementNS(SVG, 'use');
-    use.setAttribute('href', MORE_GLYPH_HREF);
-    svg.append(use);
-    return svg;
+    return localGlyph(doc, 'more-vertical');
 }
 
 /**

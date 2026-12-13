@@ -7,8 +7,19 @@ it('enables saving only for a changed zone on an active account', () => {
     expect(canSaveProfile('UTC', 'Europe/Brussels', true)).toBe(false);
 });
 
-it('offers visitors appearance and account cards', () => {
-    expect(settingsCardNames(null)).toEqual(['Appearance', 'Account']);
+describe('settingsCardNames', () => {
+    it('offers visitors the account card before appearance', () => {
+        expect(settingsCardNames(null)).toEqual(['Account', 'Appearance']);
+        expect(settingsCardNames()).toEqual(['Account', 'Appearance']);
+    });
+
+    it('puts the account card first and the danger zone last for a signed-in user', () => {
+        expect(settingsCardNames({ id: 3, 'deletion-time': null })).toEqual(['Account', 'Appearance', 'Danger zone']);
+    });
+
+    it('leaves the danger zone out for an account marked for deletion', () => {
+        expect(settingsCardNames({ id: 3, 'deletion-time': '2026-11-24T10:15:00Z' })).toEqual(['Account', 'Appearance']);
+    });
 });
 
 describe('isValidTimeZone', () => {

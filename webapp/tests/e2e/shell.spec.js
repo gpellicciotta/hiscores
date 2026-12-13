@@ -80,6 +80,157 @@ async function mockApi(page, answers) {
     return requests;
 }
 
+/**
+ * Compute the WCAG contrast ratio of two opaque colors.
+ * @param {string} first a color as `rgb(r, g, b)` or `#rrggbb`
+ * @param {string} second a color as `rgb(r, g, b)` or `#rrggbb`
+ * @returns {number} the ratio, from 1 to 21
+ */
+function contrast(first, second) {
+    const luminance = color => {
+        const channels = color.startsWith('#')
+            ? [1, 3, 5].map(index => Number.parseInt(color.slice(index, index + 2), 16))
+            : color.match(/\d+(?:\.\d+)?/gu).slice(0, 3).map(Number);
+        const [red, green, blue] = channels.map(value => value / 255).map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+    return (light + 0.05) / (dark + 0.05);
+}
+
+/** The hover ground of a Todos menu item against its menu, in light (gray-100 on white) and dark (gray-800 on gray-900). */
+const TODOS_HOVER = { light: contrast('#f1f5f9', '#ffffff'), dark: contrast('#1e293b', '#0f172a') };
+
+/** Read the computed ground and text color of an element. */
+const paint = locator => locator.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { ground: style.backgroundColor, text: style.color };
+});
+
+/**
+ * Hover a menu item and check that its ground stands out from the menu at least as much as in Todos, with readable text.
+ * @param {import('@playwright/test').Page} page the page
+ * @param {import('@playwright/test').Locator} menu the open menu
+ * @param {import('@playwright/test').Locator} item the item to hover
+ * @returns {Promise<{ground: string, text: string}>} the hovered paint
+ */
+async function expectClearHover(page, menu, item) {
+    const dark = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+    const { ground: menuGround } = await paint(menu);
+    await item.hover();
+    const hovered = await paint(item);
+    expect(contrast(hovered.ground, menuGround)).toBeGreaterThanOrEqual(dark ? TODOS_HOVER.dark : TODOS_HOVER.light);
+    expect(contrast(hovered.text, hovered.ground)).toBeGreaterThanOrEqual(4.5);
+    return hovered;
+}
+
+/** Read the text style of a menu item that links and buttons must share. */
+const textStyle = locator => locator.evaluate(element => {
+    const style = getComputedStyle(element);
+    return {
+        color: style.color, decoration: style.textDecorationLine, family: style.fontFamily,
+        size: style.fontSize, weight: style.fontWeight, lineHeight: style.lineHeight, ground: style.backgroundColor
+    };
+});
+
+test.describe('menu items', () => {
+    test('gives user menu items a hover ground as clear as in Todos, also on the current route', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, ADMIN);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES, 'GET /api/users/me': ADMIN });
+        await page.goto('/#/settings');
+        await page.getByRole('button', { name: 'Alex North' }).click();
+        const menu = page.locator('#account-menu');
+        await expectClearHover(page, menu, menu.getByRole('menuitem', { name: 'Recycle bin' }));
+        await expectClearHover(page, menu, menu.getByRole('menuitem', { name: 'Admin Console' }));
+
+        const current = menu.getByRole('menuitem', { name: 'Settings' });
+        await expect(current).toHaveAttribute('aria-current', 'page');
+        await menu.locator('.account-menu__name').hover();
+        const resting = await paint(current);
+        const hovered = await expectClearHover(page, menu, current);
+        expect(hovered.ground).not.toBe(resting.ground);
+        expect(problems).toEqual([]);
+    });
+
+    test('gives the visitor menu items the same clear hover ground', async ({ page }) => {
+        const problems = watch(page);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/status': STATUS, 'GET /api/changelog': { releases: [] } });
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Visitor' }).click();
+        const menu = page.locator('#account-menu');
+        await expectClearHover(page, menu, menu.getByRole('menuitem', { name: 'Help' }));
+        expect(problems).toEqual([]);
+    });
+
+    test('shows link and button items of a game menu alike, without underline, with a clear hover ground', async ({ page }) => {
+        const problems = watch(page);
+        const snake = { ...GAMES[0], 'owner-id': USER.id, 'owner-name': USER.name, revision: 4 };
+        await signInAs(page, USER);
+        await mockApi(page, {
+            'GET /api/games': [snake],
+            'GET /api/notifications': NOTES,
+            'GET /api/games/2': snake,
+            'GET /api/games/2/scores': { elements: [], 'page-size': 25, 'start-bookmark': null, 'end-bookmark': null }
+        });
+        await page.goto('/#/games/2');
+        await page.getByRole('button', { name: 'Snake actions' }).click();
+        const menu = page.getByRole('menu', { name: 'Snake actions' });
+        const links = ['Edit game', 'Sharing tokens', 'Add score'].map(name => menu.getByRole('menuitem', { name }));
+        const showTop = menu.getByRole('menuitem', { name: 'Show top 10' });
+        await expect(showTop).toHaveJSProperty('tagName', 'BUTTON');
+        // Move the pointer off the menu so no item shows its hover ground while the styles are compared.
+        await page.mouse.move(0, 0);
+        const buttonStyle = await textStyle(showTop);
+        expect(buttonStyle.decoration).toBe('none');
+        for (const link of links) {
+            await expect(link).toHaveJSProperty('tagName', 'A');
+            expect(await textStyle(link)).toEqual(buttonStyle);
+        }
+        await expectClearHover(page, menu, links[0]);
+        await expectClearHover(page, menu, showTop);
+        expect(problems).toEqual([]);
+    });
+
+    test('keeps the danger item readable on its hover and pressed grounds', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, USER);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES });
+        await page.goto('/');
+        await page.evaluate(async () => {
+            const { createViewMenu } = await import('./js/view-actions.js');
+            createViewMenu(document, document.querySelector('[data-view-actions]'), {
+                label: 'Bin actions',
+                items: [{ label: 'Refresh', onSelect: () => {} }, { label: 'Empty recycle bin', danger: true, onSelect: () => {} }]
+            });
+        });
+        await page.getByRole('button', { name: 'Bin actions' }).click();
+        const menu = page.getByRole('menu', { name: 'Bin actions' });
+        const danger = menu.getByRole('menuitem', { name: 'Empty recycle bin' });
+        await expectClearHover(page, menu, danger);
+        await page.mouse.down();
+        const pressed = await paint(danger);
+        expect(contrast(pressed.text, pressed.ground)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(pressed.ground, (await paint(menu)).ground)).toBeGreaterThan(1);
+        await page.mouse.up();
+        expect(problems).toEqual([]);
+    });
+
+    test('shows the Auth shield for Admin Console in the user menu and the side bar', async ({ page }) => {
+        const problems = watch(page);
+        await signInAs(page, ADMIN);
+        await mockApi(page, { 'GET /api/games': GAMES, 'GET /api/notifications': NOTES });
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Alex North' }).click();
+        await expect(page.getByRole('menuitem', { name: 'Admin Console' }).locator('svg.icon use')).toHaveAttribute('href', 'img/icons.svg#icon-admin');
+        // Phones hide the side bar, so a CSS locator checks it at every width.
+        await expect(page.locator('.app__sidebar .app__nav-list--end a[href="/admin/"] svg.icon use')).toHaveAttribute('href', 'img/icons.svg#icon-admin');
+        await expect(page.getByRole('menuitem', { name: 'Settings' }).locator('use')).toHaveAttribute('href', /#icon-settings$/u);
+        expect(await page.evaluate(async () => (await (await fetch('img/icons.svg')).text()).includes('<symbol id="icon-admin"'))).toBe(true);
+        expect(problems).toEqual([]);
+    });
+});
+
 test.describe('user menu and notification bell', () => {
     test('gives a signed-out visitor Sign in and a visitor menu with Settings and Help, with no bell', async ({ page }) => {
         const problems = watch(page);

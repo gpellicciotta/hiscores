@@ -47,19 +47,25 @@ test('asks a visitor to sign in', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Account', level: 2 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in' }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Profile' })).toHaveCount(0);
+    await expect(page.locator('[data-account-cards] > section > h2')).toHaveText(['Account', 'Appearance']);
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/#\/$/u);
 });
 
-test('shows the profile, appearance, session, and danger zone cards', async ({ page }) => {
+test('shows the account card first, then appearance, and the danger zone last', async ({ page }) => {
     await signIn(page);
     await mockApi(page, { 'GET /api/users/me': USER });
     await page.goto('/#/account');
     await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
-    for (const name of ['Appearance', 'Account', 'Danger zone']) {
+    for (const name of ['Account', 'Appearance', 'Danger zone']) {
         await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
     }
-    await expect(page.locator('[data-account-cards] > section > h2')).toHaveText(['Appearance', 'Danger zone', 'Account']);
+    await expect(page.locator('[data-account-cards] > section > h2')).toHaveText(['Account', 'Appearance', 'Danger zone']);
+    // Tab order follows the cards: the account fields come before the theme switch and the danger zone.
+    const order = await page.evaluate(() => ['#account-time-zone', '[data-theme-switch] input', '.danger-zone button']
+        .map(selector => document.querySelector(selector))
+        .every((element, index, all) => index === 0 || (all[index - 1].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0));
+    expect(order).toBe(true);
     await expect(page.getByLabel('Name')).toHaveValue('Hilde Jansen');
     await expect(page.getByLabel('Name')).toHaveAttribute('readonly', '');
     await expect(page.getByLabel('Email')).toHaveValue('hilde@example.com');
@@ -159,6 +165,7 @@ test('shows a marked account with the recovery notice on load', async ({ page })
     await page.goto('/#/account');
     await expect(page.getByText('will be removed on 2026-12-24')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Undo deletion' })).toBeVisible();
+    await expect(page.locator('[data-account-cards] > section > h2')).toHaveText(['Account', 'Appearance']);
 });
 
 test('offers a retry when the profile cannot be loaded', async ({ page }) => {

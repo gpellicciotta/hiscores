@@ -199,6 +199,10 @@ a { color: var(--wf-accent) }
     <circle cx="12" cy="12" r="3"></circle>
     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
   </symbol>
+  <symbol id="icon-admin" viewBox="0 0 24 24">
+    <path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6Z"/>
+    <path d="M9 12l2 2 4-4"/>
+  </symbol>
   <symbol id="icon-overview" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="9"/>
     <path d="M12 12l4-4M7 16h10"/>
@@ -471,7 +475,7 @@ function topBar(o) {
   else {
     const entries = o.admin
       ? [['Back to Hiscores', 'dashboard', 'back'], ['Sign out', 'dashboard/signed-out', '']]
-      : [['Settings', 'settings', 'settings'], ['Recycle bin', 'recycle-bin', 'bin'], ...(o.isAdmin ? [['Admin Console', 'admin-overview', 'overview']] : []), ['Help', 'help', 'help']];
+      : [['Settings', 'settings', 'settings'], ['Recycle bin', 'recycle-bin', 'bin'], ...(o.isAdmin ? [['Admin Console', 'admin-overview', 'admin']] : []), ['Help', 'help', 'help']];
     actions = (o.admin ? '' : bell(o))
       + (o.viewActions ?? '')
       + viewClose(o)
@@ -505,7 +509,7 @@ function sidebar(o) {
       + `<li><a class="app__nav-item" href="#my-scores" title="My scores"${current(o.current === 'My scores')}>${icon('status-completed')}<span class="nav-item__label">My scores</span></a></li>`
     : `<li><a class="app__nav-item" href="#dashboard" title="Games"${current(o.current === 'Games')}>${icon('lists')}<span class="nav-item__label">Games</span></a></li>`;
   const end = o.user && o.isAdmin
-    ? `<ul class="app__nav-list app__nav-list--end"><li><a class="app__nav-item" href="#admin-overview" title="Admin Console">${icon('overview')}<span class="nav-item__label">Admin Console</span></a></li></ul>`
+    ? `<ul class="app__nav-list app__nav-list--end"><li><a class="app__nav-item" href="#admin-overview" title="Admin Console">${icon('admin')}<span class="nav-item__label">Admin Console</span></a></li></ul>`
     : '';
   return `<nav class="app__sidebar" id="wf-nav-panel" aria-label="Main" popover="auto"${hiddenAttr}><ul class="app__nav-list">${items}</ul>${end}</nav>`
     + '<div class="panel-resize panel-resize--sidebar" role="separator" aria-orientation="vertical" aria-label="Resize navigation sidebar" tabindex="0"></div>';
@@ -764,7 +768,7 @@ function settings(o) {
     : s === 'confirm-delete'
       ? dangerZone(text, inlineConfirm('Mark your account for deletion?', 'Mark for deletion'), { raw: true })
       : dangerZone(text, button('Delete account', 'button--danger', 'data-wf-go="settings/confirm-delete"'));
-  return spa({ user: !visitor, current: 'Settings', close: ['Close Settings', 'dashboard'], banners, view: head + `<div class="account-cards">${appearance}${danger}${accountCard}</div>`, toast: s === 'saved' ? toast('Profile saved.') : '' });
+  return spa({ user: !visitor, current: 'Settings', close: ['Close Settings', 'dashboard'], banners, view: head + `<div class="account-cards">${accountCard}${appearance}${danger}</div>`, toast: s === 'saved' ? toast('Profile saved.') : '' });
 }
 
 function authCallback(o) {
@@ -1169,13 +1173,13 @@ const SCREENS = [
   },
   {
     id: 'settings', group: 'spa', title: 'Settings', route: '#/settings', api: 'GET/PUT /api/users/me ({"delete": true} marks the account; {"undo-delete": true} undoes it) · DELETE /api/auth-token',
-    caption: 'Renamed from Account, with a top-bar close button before the account button, and Escape. Appearance comes first and Account last; visitors can change theme or sign in. Save profile stays disabled until changed, and Delete account is a filled danger button.',
+    caption: 'Renamed from Account, with a top-bar close button before the account button, and Escape. Account comes first, then Appearance, and the Danger zone last; visitors can sign in or change theme. Save profile stays disabled until changed, and Delete account is a filled danger button.',
     states: [state('profile', 'Signed in'), state('changed', 'Unsaved change'), state('saved', 'Saved'), state('confirm-delete', 'Confirm deletion'), state('pending-deletion', 'Marked for deletion'), state('visitor', 'Visitor')],
     render: settings,
   },
   {
     id: 'user-menu', group: 'spa', title: 'User menu', route: '#/ (any view)', api: 'GET /api/users/me · DELETE /api/auth-token',
-    caption: 'The round account button opens Settings, Recycle bin, Admin Console (admins only, also last in the sidebar), and Help. Visitors see Sign in beside a visitor menu with Settings and Help.',
+    caption: 'The round account button opens Settings, Recycle bin, Admin Console with the Auth shield (admins only, also last in the sidebar), and Help. Hovered items take a clear ground, and link items show no underline. Visitors see Sign in beside a visitor menu with Settings and Help.',
     states: [state('admin', 'Admin'), state('user', 'Plain user'), state('visitor', 'Visitor')],
     render: userMenu,
   },

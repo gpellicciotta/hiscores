@@ -8,4 +8,19 @@
 :root {
     /* Layout: the gap between the sections of the main area. */
     --app-section-gap: var(--space-6);
+
+    /*
+     * Menus: the hover and pressed ground of a menu item, as clear as in Todos.
+     * The look's sunken ground is almost invisible on a menu: 1.05:1 in light and 1.13:1 in dark.
+     * Light uses the Todos gray-100 (1.10:1 on white); dark uses the bright slate-800 (1.40:1 on slate-900).
+     * The look keeps its palette private, so the dark value repeats slate-800 as a raw value.
+     */
+    --app-menu-item-hover: light-dark(#f1f5f9, #294350);
+}
+
+/* Without light-dark() the look keeps the light theme, so the menu ground keeps its light value. */
+@supports not (color: light-dark(#000000, #ffffff)) {
+    :root {
+        --app-menu-item-hover: #f1f5f9;
+    }
 }

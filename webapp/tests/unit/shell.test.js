@@ -44,11 +44,11 @@ describe('menuEntries', () => {
         ]);
     });
 
-    it('includes Admin Console before Help for an admin', () => {
+    it('includes Admin Console with the Auth shield before Help for an admin', () => {
         expect(menuEntries(ADMIN)).toEqual([
             { label: 'Settings', icon: 'settings', href: '#/settings' },
             { label: 'Recycle bin', icon: 'bin', href: '#/bin' },
-            { label: 'Admin Console', icon: 'settings', href: '/admin/' },
+            { label: 'Admin Console', icon: 'admin', href: '/admin/' },
             { label: 'Help', icon: 'help', href: '#/help' }
         ]);
     });
@@ -72,7 +72,7 @@ describe('sidebarEntries', () => {
         });
     });
 
-    it('adds Admin Console in the end list for an admin', () => {
+    it('adds Admin Console with the Auth shield in the end list for an admin', () => {
         expect(sidebarEntries(ADMIN)).toEqual({
             main: [
                 { label: 'Games', icon: 'lists', href: '#/' },
@@ -80,7 +80,7 @@ describe('sidebarEntries', () => {
                 { label: 'My scores', icon: 'status-completed', href: '#/my-scores' }
             ],
             end: [
-                { label: 'Admin Console', icon: 'settings', href: '/admin/' }
+                { label: 'Admin Console', icon: 'admin', href: '/admin/' }
             ]
         });
     });

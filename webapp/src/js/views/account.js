@@ -8,9 +8,13 @@ import { banner, loadFailure, loading, viewHeader } from './common.js';
 const RECOVERY_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Return the cards available to a visitor. */
-export function settingsCardNames() {
-    return ['Appearance', 'Account'];
+/**
+ * List the Settings cards in display and DOM order: Account first, then Appearance, and the Danger zone last.
+ * @param {{'deletion-time'?: string | null} | null} [user] the account, or null for a visitor
+ * @returns {string[]} the card titles; visitors and accounts marked for deletion get no Danger zone
+ */
+export function settingsCardNames(user = null) {
+    return user && !isMarkedForDeletion(user) ? ['Account', 'Appearance', 'Danger zone'] : ['Account', 'Appearance'];
 }
 
 /** Whether a changed profile can be saved. */
@@ -118,11 +122,13 @@ function themeSwitch(appName) {
 export function showAccount(context) {
     const { root, api, app, appName, toaster, win } = context;
     if (!app.user()) {
-        const [appearance, account] = settingsCardNames();
+        const cards = {
+            Account: () => card('Account', h('p', {}, 'Not signed in. Sign in to create games, track your scores, and set your time zone.'),
+                h('div', { class: 'card__actions' }, button('Sign in', () => app.startSignIn(win.location.hash || '#/settings'), { kind: 'primary' }))),
+            Appearance: () => card('Appearance', themeSwitch(appName))
+        };
         root.replaceChildren(viewHeader('Settings'), h('div', { class: 'account-cards', 'data-account-cards': '' },
-            card(appearance, themeSwitch(appName)),
-            card(account, h('p', {}, 'Not signed in. Sign in to create games, track your scores, and set your time zone.'),
-                h('div', { class: 'card__actions' }, button('Sign in', () => app.startSignIn(win.location.hash || '#/settings'), { kind: 'primary' })))));
+            settingsCardNames(null).map(name => cards[name]())));
         return undefined;
     }
     let live = true;
@@ -201,18 +207,19 @@ export function showAccount(context) {
             save.disabled = true;
             change({ timezone: zone.value }, 'Your profile could not be saved', () => toaster.show('Profile saved.'), zone.value);
         });
-        const danger = marked ? null : dangerZone();
+        const cards = {
+            Account: () => card('Account', form, h('hr', { class: 'settings-divider' }),
+                h('p', {}, 'Signed in for up to 30 days on this device.'),
+                h('div', { class: 'card__actions' }, button('Sign out', () => app.signOut(), { kind: 'secondary' }))),
+            Appearance: () => card('Appearance', themeSwitch(appName)),
+            'Danger zone': dangerZone
+        };
         root.replaceChildren(...[
             viewHeader('Settings'),
             marked ? banner(root.ownerDocument, 'warning', `Your account is marked for deletion and will be removed on ${removalDate(user['deletion-time'])}.`,
                 button('Undo deletion', () => change({ 'undo-delete': true }, 'The deletion could not be undone'), { kind: 'quiet' })) : null,
             problem ? errorBanner(problem) : null,
-            h('div', { class: 'account-cards', 'data-account-cards': '' },
-                card('Appearance', themeSwitch(appName)),
-                danger,
-                card('Account', form, h('hr', { class: 'settings-divider' }),
-                    h('p', {}, 'Signed in for up to 30 days on this device.'),
-                    h('div', { class: 'card__actions' }, button('Sign out', () => app.signOut(), { kind: 'secondary' }))))
+            h('div', { class: 'account-cards', 'data-account-cards': '' }, settingsCardNames(user).map(name => cards[name]()))
         ].filter(Boolean));
     }
 

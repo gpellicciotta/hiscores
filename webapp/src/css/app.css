@@ -19,6 +19,28 @@
     color: var(--color-text);
 }
 
+/*
+ * Menus: the user menu, the visitor menu, and the three-dot menus share one item look.
+ * Hover and pressed grounds take the clearer menu token; the selector also outranks the selected ground
+ * of the current route, so that item changes on hover too. Disabled items keep their clear ground.
+ */
+.menu .menu__item:is(:hover, .is-hover, :active, .is-active):not([aria-disabled='true']) {
+    background-color: var(--app-menu-item-hover);
+}
+
+/* Link items lose the underline, so they look like button items and still open in a new tab. */
+.menu a.menu__item {
+    text-decoration: none;
+}
+
+/*
+ * The danger color drops below 4.5:1 on the dark menu ground, so hovered and pressed danger items take its hover shade.
+ * The class comes last, as tokens.test.js would read "--danger:" as a token definition.
+ */
+.menu :is(:hover, .is-hover, :active, .is-active):not([aria-disabled='true']).menu__item--danger {
+    color: var(--color-danger-hover);
+}
+
 /* The brand name truncates before any top-bar button moves or clips on a narrow screen. */
 .app__brand {
     flex: 0 1 auto;

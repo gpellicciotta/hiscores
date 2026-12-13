@@ -17,6 +17,9 @@ The design system of Hiscores and the app's local additions.
 ## Local Tokens
 Defined in [tokens.css](../../webapp/src/css/tokens.css):
 - `--app-section-gap`: the gap between the sections of the main area, a shared spacing step.
+- `--app-menu-item-hover`: the hover and pressed ground of every `.menu` item, as clear as in Todos.
+  Light is `#f1f5f9`, the Todos `gray-100`; dark is `#294350`, the bright `slate-800`.
+  The look keeps its palette private, so the dark value is repeated as a raw value.
   The Admin Console defines no local tokens.
 
 ---
@@ -62,7 +65,8 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
 - `inbox-view` and `inbox-view__toolbar`: Todos Inbox with sticky selection toolbar, wide-screen cards, and Open-only rows.
   Drops the Danger zone; discarding all asks nothing; see [ui-wireframes.html](../design/ui-wireframes.html#inbox).
 
-- `account-cards`: stacked cards of the Settings view with a `--space-5` gap and Appearance first.
+- `account-cards`: stacked cards of the Settings view with a `--space-5` gap.
+  Account comes first, then Appearance, and the Danger zone last, in DOM order.
   Use it only for Settings; see [the specimen](../../webapp/src/demo/visual-style-gallery.html#danger-zone).
 
 - `danger-zone`: a danger-bordered card holding an explanation and right-aligned filled `button--danger` actions in `danger-zone__actions`.
@@ -73,9 +77,19 @@ Defined in [app.css](../../webapp/src/css/app.css) and shown in the [gallery](..
 ## Deviations
 - None on shared tokens: the app overrides no shared token.
 - Wide shell action bar: from `64rem`, `.app__action-bar` spans only the main column so the search-and-add bar stays beside the sidebar.
-- Three-dot glyph: `more-vertical` is added locally so `support.webapp` stays unchanged.
+- Local glyphs: the local `img/icons.svg` sprite adds glyphs, so `support.webapp` stays unchanged.
+  - `more-vertical`: the three-dot button of a view menu.
+  - `admin`: the shield with a check mark of Auth, for Admin Console in the user menu and side bar.
+  - `localGlyph` in `view-actions.js` builds both; Settings keeps the `settings` gear.
+- Menu items: rules in `app.css` restyle the items of every `.menu` without changing shared tokens.
+  - Hover and pressed grounds use `--app-menu-item-hover`, also on the item of the current route.
+  - The ground stands out at least as much as in Todos: 1.10:1 in light, 1.40:1 in dark.
+  - Link items drop the underline, so they match button items and still open in a new tab.
+  - Danger items take `--color-danger-hover` on that ground, keeping text at 4.5:1 or more.
+  - Rows and the side bar keep the hover ground of the look.
 - The Settings view (`#/settings`, renamed from Account) follows Todos and Auth with these differences:
-  - Appearance sits first and Account sits last, closed with the top-bar close button or Escape.
+  - Account sits first, then Appearance, and the Danger zone last; the 2026-12-13 review reversed the earlier order.
+  - The top-bar close button or Escape closes it.
   - Visitors can open Settings and Help, and see Games in the sidebar.
   - Sign out sits only in the Account card, not in the user menu.
   - Time zone is a browser-known select; Name and Email are read-only; Save profile stays disabled until changed.

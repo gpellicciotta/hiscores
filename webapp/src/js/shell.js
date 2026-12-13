@@ -14,6 +14,7 @@ import { attachAppNav } from '../vendor/design/js/app-nav.js';
 import { button, h } from '../vendor/design/js/dom-builders.js';
 import { createIcon, setSpriteUrl } from '../vendor/design/js/icon.js';
 import { attachLabelTooltips } from '../vendor/design/js/tooltip.js';
+import { localGlyph } from './view-actions.js';
 
 setSpriteUrl('vendor/design/looks/bright/icons.svg');
 
@@ -38,7 +39,11 @@ const NAV = [
     { label: 'My scores', icon: 'status-completed', href: '#/my-scores', matches: path => path === '/my-scores' }
 ];
 
-const ADMIN_CONSOLE = { label: 'Admin Console', icon: 'settings', href: '/admin/' };
+/** Admin Console shows the shield with a check mark that Auth shows for its own Admin Console. */
+const ADMIN_CONSOLE = { label: 'Admin Console', icon: 'admin', href: '/admin/' };
+
+/** Entry glyphs that come from the local sprite (view-actions.js) instead of the look. */
+const LOCAL_ICONS = new Set(['admin']);
 
 /** The navigation and user menu entries of a visitor. */
 const GAMES = { label: 'Games', icon: 'lists', href: '#/' };
@@ -463,13 +468,22 @@ export function createShell(doc, { onSignIn, navigate, navMedia }) {
     }
 
     /**
+     * Build the glyph of a menu or navigation entry, from the local sprite when the look lacks it.
+     * @param {string} name the glyph name, such as `settings` or `admin`
+     * @returns {SVGSVGElement} the glyph
+     */
+    function entryIcon(name) {
+        return LOCAL_ICONS.has(name) ? localGlyph(doc, name) : createIcon(doc, name);
+    }
+
+    /**
      * Build a navigation entry with its glyph and label; the title names it in the rail tooltip.
      * @param {{label: string, icon: string, href: string}} entry the entry
      * @returns {HTMLElement} the list item
      */
     function navItem(entry) {
         return h('li', {}, h('a', { class: 'app__nav-item', href: entry.href, title: entry.label, 'data-nav': entry.label },
-            createIcon(doc, entry.icon), h('span', { class: 'nav-item__label' }, entry.label)));
+            entryIcon(entry.icon), h('span', { class: 'nav-item__label' }, entry.label)));
     }
 
     /**
@@ -502,7 +516,7 @@ export function createShell(doc, { onSignIn, navigate, navMedia }) {
         if (currentUser) {
             bottomNav = h('nav', { class: 'app__bottom-nav', 'aria-label': 'Main' },
                 h('ul', { class: 'app__nav-list' }, sidebarEntries(currentUser).main.map(item => h('li', {},
-                    h('a', { class: 'app__nav-item', href: item.href, 'data-nav': item.label }, createIcon(doc, item.icon), item.label)))));
+                    h('a', { class: 'app__nav-item', href: item.href, 'data-nav': item.label }, entryIcon(item.icon), item.label)))));
             doc.querySelector('#main').after(bottomNav);
         }
     }
@@ -607,7 +621,7 @@ export function createShell(doc, { onSignIn, navigate, navMedia }) {
     function accountMenu(user) {
         const panel = h('div', { class: 'menu account-menu__panel', id: 'account-menu', popover: 'auto' },
             h('p', { class: 'account-menu__name', id: 'account-menu-name', 'data-account-menu-name': '' }),
-            menuEntries(user).map(entry => h('a', { class: 'menu__item', role: 'menuitem', href: entry.href }, createIcon(doc, entry.icon), entry.label)));
+            menuEntries(user).map(entry => h('a', { class: 'menu__item', role: 'menuitem', href: entry.href }, entryIcon(entry.icon), entry.label)));
         const root = h('div', { class: 'account-menu' },
             h('button', { class: 'account-menu__button', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'account-menu' }),
             panel);
