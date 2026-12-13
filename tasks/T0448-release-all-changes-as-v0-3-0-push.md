@@ -14,13 +14,25 @@ protocol: adhoc
 # T0448: Release all changes as v0.3.0, push them, and deploy v0.3.0 to production
 
 ## Goals
-Release all changes as v0.3.0, push them, and deploy v0.3.0 to production.
+Release everything on `main` as v0.3.0, including T0444, T0445, and T0446.
+Push `main` and the tag `v0.3.0`, publish the GitHub release, and deploy v0.3.0 to production.
+The owner fully authorized the push and the deploy on 2026-12-13.
+The technical spec quotes that approval, sets its limits, and holds the steps and checks.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0448.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec, above all its authorization and its limits.
+- [ ] **[Implement]** Commit the pending `.gitignore` change, complete the changelog, and start version 0.3.0-pre.
+- [ ] **[Verify]**    Run `devops.py check` and the release dry run on a clean `main`.
+- [ ] **[Implement]** Release v0.3.0 and push `main` and the tag.
+- [ ] **[Verify]**    Wait until CI passes on the tag, then run the deploy dry run.
+- [ ] **[Implement]** Deploy v0.3.0 to production.
+- [ ] **[Verify]**    Smoke-test production without changing data.
+- [ ] **[Doc]**       Record the tag, the revision, and all output in `validation-proof.md`.
 
 ## Execution Log
 - [2026-12-13] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-13] **[Doc]**
+  Specified from the owner's 2026-12-13 request, which authorizes the push and the production deploy of v0.3.0.
+
