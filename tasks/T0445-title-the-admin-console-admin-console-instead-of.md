@@ -39,3 +39,7 @@ See the technical spec for the places and tests.
 - [2026-12-13] **[Decide]**
   Kept the package.json description, outside the declared files, because it names the Hiscores console rather than its title.
 
+- [2026-12-13] **[Verify]**
+  Completion validation found 1 errors; pending fix turn 1 of 2.
+  - TF020.
+
