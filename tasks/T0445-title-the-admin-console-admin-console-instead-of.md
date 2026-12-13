@@ -12,7 +12,7 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 209.1, input: 60, output: 9569, cache_read: 1529517, cache_write: 51308}
+  worker: {turns: 2, duration_s: 234.0, input: 70, output: 10835, cache_read: 1905635, cache_write: 58718}
 work_duration: 222.6
 ---
 # T0445: Title the Admin Console "Admin Console" instead of "Hiscores Admin"
