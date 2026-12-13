@@ -22,7 +22,7 @@ Show the Account card first in Settings and the Danger zone last.
 See the technical spec for the causes, values, and tests.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, `shell.js`, `view-actions.js`, `account.js`, and the vendored `menu.css`.
+- [x] **[Read]**      Read the technical spec, `shell.js`, `view-actions.js`, `account.js`, and the vendored `menu.css`.
 - [ ] **[Implement]** Add the failing unit and e2e tests of the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Change the menu styles, the Admin Console icon, and the Settings card order.
