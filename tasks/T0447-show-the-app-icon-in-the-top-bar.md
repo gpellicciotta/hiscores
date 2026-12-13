@@ -14,12 +14,17 @@ protocol: standard
 # T0447: Show the app icon in the top bar of the Admin Console
 
 ## Goals
-Show the app icon in the top bar of the Admin Console.
+Show the Hiscores icon before the title in the top bar of the Admin Console.
+It needs a support.webapp release that holds its task T0318.
+See the technical spec for the details and tests.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0447.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec and the upgrade notes of the new support.webapp release.
+- [ ] **[Implement]** Add the failing e2e test of the technical spec.
+- [ ] **[Verify]**    Run the new test and confirm it fails.
+- [ ] **[Implement]** Upgrade the vendored design system of the Admin Console and pass the icon.
+- [ ] **[Verify]**    Run all Admin Console tests and the design check, and take before and after screenshots.
+- [ ] **[Doc]**       Update the admin spec, the wireframes, the devops guide, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
