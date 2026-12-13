@@ -25,7 +25,7 @@ See the technical spec for the causes, values, and tests.
 - [x] **[Read]**      Read the technical spec, `shell.js`, `view-actions.js`, `account.js`, and the vendored `menu.css`.
 - [x] **[Implement]** Add the failing unit and e2e tests of the technical spec.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Change the menu styles, the Admin Console icon, and the Settings card order.
+- [x] **[Implement]** Change the menu styles, the Admin Console icon, and the Settings card order.
 - [ ] **[Verify]**    Run all web app tests and the design check.
 - [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
 - [ ] **[Doc]**       Update the style guide, the wireframes, and `CHANGELOG.md`.
