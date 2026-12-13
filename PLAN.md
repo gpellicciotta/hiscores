@@ -10,4 +10,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0446 [needs: T0444] Show the Help entries with the circled question mark that Todos uses
 
 ## Backlog
-- [ ] T0447 Show the app icon in the top bar of the Admin Console
+- [!] T0447 [reason: Waits for a support.webapp release that holds its task T0318] Show the app icon in the top bar of the Admin Console
