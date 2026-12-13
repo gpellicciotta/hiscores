@@ -45,6 +45,6 @@ See the technical spec for the cause, the glyph, and the tests.
 - [2026-12-13] **[Verify]**
   Recorded task outcomes.
   - Files touched: 6.
-  - Lines touched: 39.
+  - Lines touched: 41.
   - Reopenings: 0.
 
