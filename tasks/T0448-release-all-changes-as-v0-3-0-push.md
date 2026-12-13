@@ -45,3 +45,7 @@ The technical spec quotes that approval, sets its limits, and holds the steps an
   devops.py check and release dry run passed on clean main; v0.2.0 server tolerates schema 0.2: explicit-column INSERT, no SELECT *, no startup version check.
   - Only rerunning v0.2.0 upgrade-repository would refuse the newer schema.
 
+- [2026-12-13] **[Implement]**
+  Released v0.3.0 at bd3ab49, pushed main and the tag, published the GitHub release; CI passed on the tag and main.
+  - main now at 626994f opening 0.3.1-pre.
+
