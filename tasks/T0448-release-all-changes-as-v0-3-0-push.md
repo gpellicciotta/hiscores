@@ -25,7 +25,7 @@ The technical spec quotes that approval, sets its limits, and holds the steps an
 - [x] **[Implement]** Commit the pending `.gitignore` change, complete the changelog, and start version 0.3.0-pre.
 - [x] **[Verify]**    Run `devops.py check` and the release dry run on a clean `main`.
 - [x] **[Implement]** Release v0.3.0 and push `main` and the tag.
-- [ ] **[Verify]**    Wait until CI passes on the tag, then run the deploy dry run.
+- [x] **[Verify]**    Wait until CI passes on the tag, then run the deploy dry run.
 - [ ] **[Implement]** Deploy v0.3.0 to production.
 - [ ] **[Verify]**    Smoke-test production without changing data.
 - [ ] **[Doc]**       Record the tag, the revision, and all output in `validation-proof.md`.
