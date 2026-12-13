@@ -14,12 +14,16 @@ protocol: standard
 # T0445: Title the Admin Console "Admin Console" instead of "Hiscores Admin"
 
 ## Goals
-Title the Admin Console "Admin Console" instead of "Hiscores Admin".
+Show `Admin Console` as the brand and page title of the Admin Console, as Auth does.
+See the technical spec for the places and tests.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0445.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec and the Admin Console entry point.
+- [ ] **[Implement]** Change the e2e tests to expect the new title.
+- [ ] **[Verify]**    Run the changed tests and confirm they fail.
+- [ ] **[Implement]** Rename the title in the console and its page.
+- [ ] **[Verify]**    Run all Admin Console tests and take before and after screenshots.
+- [ ] **[Doc]**       Update the admin spec, the wireframes, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
