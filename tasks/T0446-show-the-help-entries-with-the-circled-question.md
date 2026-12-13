@@ -39,3 +39,6 @@ See the technical spec for the cause, the glyph, and the tests.
   - Before: [user 390](T0446-show-the-help-entries-with-the-circled-question/before-user-menu-390.png), [visitor 1280](T0446-show-the-help-entries-with-the-circled-question/before-visitor-menu-1280.png).
   - After: [user 390](T0446-show-the-help-entries-with-the-circled-question/after-user-menu-390.png), [visitor 1280](T0446-show-the-help-entries-with-the-circled-question/after-visitor-menu-1280.png).
 
+- [2026-12-13] **[Doc]**
+  Corrected the wireframe help glyph, noted the local glyph in the style guide, and added a FrontEnd changelog entry.
+
