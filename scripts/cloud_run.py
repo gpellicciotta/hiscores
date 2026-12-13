@@ -42,6 +42,7 @@ GITHUB_REPOSITORY = "gpellicciotta/hiscores"
 WORKLOAD_POOL = "github"
 WORKLOAD_PROVIDER = "github-hiscores"
 DOCKER_CONTEXT = "server/build/docker"
+ENVIRONMENT_FILE = "server/build/cloud-run-environment.yaml"
 ALREADY_EXISTS = "ALREADY_EXISTS"
 REQUIRED_APIS = (
     "run.googleapis.com",
@@ -70,14 +71,20 @@ def image_tag(version: str, project: str = PROJECT, region: str = REGION) -> str
 
 
 def environment_variables() -> dict[str, str]:
-    """Return the non-secret environment variables of the service and the upgrade job."""
+    """Return the non-secret environment variables of the service and the upgrade job.
+
+    The database user signs in with `caching_sha2_password`. Once the server's cache is empty, the driver needs the
+    server's public key, and fetches it only with `allowPublicKeyRetrieval`. The `/cloudsql` socket encrypts that exchange.
+    """
     return {
         "HISCORES_ENVIRONMENT": "production",
         "HISCORES_BASE_URL": f"{SERVICE_URL}/api",
         "HISCORES_AUTH_BASE_URL": "https://auth.pellicciotta.com",
         "HISCORES_AUTH_APP_NAME": "hiscores",
         "HISCORES_DB_USER": DATABASE_USER,
-        "HISCORES_DB_JDBC_URL": f"jdbc:mariadb://localhost/{DATABASE}?localSocket=/cloudsql/{CLOUD_SQL_INSTANCE}",
+        "HISCORES_DB_JDBC_URL": (
+            f"jdbc:mariadb://localhost/{DATABASE}?localSocket=/cloudsql/{CLOUD_SQL_INSTANCE}&allowPublicKeyRetrieval=true"
+        ),
         "JAVA_TOOL_OPTIONS": "-Xmx256M",
     }
 
@@ -87,23 +94,16 @@ def secret_bindings() -> dict[str, str]:
     return {name: f"{name}:latest" for name in SECRET_NAMES}
 
 
-UNSAFE_ENVIRONMENT_CHARACTERS = frozenset(',|&<>^%" 	')
+def write_environment_file(root: Path) -> Path:
+    """Write the environment variables to `ENVIRONMENT_FILE` below `root` for `--env-vars-file`, and return its path.
 
-
-def format_environment_variables(variables: Mapping[str, str] | None = None) -> str:
-    """Format environment variables as the comma-separated list of `--set-env-vars`.
-
-    gcloud's custom delimiter (`^|^`) cannot be used: `gcloud.cmd` on Windows hands the argument to `cmd.exe`, which reads
-    `|` as a pipe and `^` as its escape character. So no name or value may hold a comma, a shell metacharacter, or a space.
-
-    Raises:
-        ValueError: When a name or value holds one of those characters.
+    A file, because `gcloud.cmd` on Windows hands its arguments to `cmd.exe`, which reads the `&` of the JDBC URL as a
+    command separator. The content is JSON, which is also valid YAML.
     """
-    variables = environment_variables() if variables is None else variables
-    for name, value in variables.items():
-        if UNSAFE_ENVIRONMENT_CHARACTERS & set(f"{name}{value}"):
-            raise ValueError(f"environment variable {name} holds a comma, a shell metacharacter, or a space")
-    return ",".join(f"{name}={value}" for name, value in variables.items())
+    path = root / ENVIRONMENT_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(environment_variables(), indent=2) + "\n", encoding="utf-8")
+    return path
 
 
 def format_secret_bindings(bindings: Mapping[str, str] | None = None) -> str:
@@ -135,7 +135,7 @@ def build_deploy_service_cmd(gcloud: str, image: str, project: str = PROJECT, re
         "--max-instances=2",
         "--cpu-boost",
         "--allow-unauthenticated",
-        f"--set-env-vars={format_environment_variables()}",
+        f"--env-vars-file={ENVIRONMENT_FILE}",
         f"--set-secrets={format_secret_bindings()}",
     ]
 
@@ -157,7 +157,7 @@ def build_deploy_job_cmd(gcloud: str, image: str, project: str = PROJECT, region
         "--max-retries=0",
         "--task-timeout=600s",
         "--args=upgrade-repository",
-        f"--set-env-vars={format_environment_variables()}",
+        f"--env-vars-file={ENVIRONMENT_FILE}",
         f"--set-secrets={format_secret_bindings()}",
     ]
 
@@ -239,6 +239,10 @@ def build_deploy_steps(
         command = [str(Path(context.root) / wrapper), "--console=plain", ":server:dockerBuildContext"]
         return context.project.runner(command, Path(context.root), context.logger) == 0
 
+    def write_environment(context: DeployContext) -> bool:
+        context.logger.info(f"Wrote {write_environment_file(Path(context.root))}")
+        return True
+
     def record_previous_revision(context: DeployContext) -> bool:
         state.previous_revision = get_active_revision(gcloud, Path(context.root), project, region)
         context.logger.info(f"Currently active production revision: {state.previous_revision or 'none'}")
@@ -266,6 +270,7 @@ def build_deploy_steps(
             command=[gcloud, "builds", "submit", f"--project={project}", f"--tag={image}", DOCKER_CONTEXT],
         ),
         DeployStep("tag the image as latest", command=[gcloud, "artifacts", "docker", "tags", "add", image, latest, "--quiet"]),
+        PlannedActionStep("write the environment variables", action=write_environment, plan=ENVIRONMENT_FILE),
         DeployStep("deploy the upgrade job", command=build_deploy_job_cmd(gcloud, image, project, region)),
         DeployStep("migrate the production database", command=build_execute_job_cmd(gcloud, project, region)),
         DeployStep("record the active revision", action=record_previous_revision),

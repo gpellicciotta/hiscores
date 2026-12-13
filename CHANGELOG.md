@@ -9,6 +9,7 @@ A summarized overview of all changes, per version of this project.
 ---
 
 ## v0.3.1-pre
+- DevOps: Fixed production losing its database by letting the driver fetch the server's public key when the sign-in cache is empty.
 
 ## v0.3.0 [released: 2026-12-13]
 - FrontEnd: Drew Help in the user and visitor menus with the circled question mark that Todos uses.

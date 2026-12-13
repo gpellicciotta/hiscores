@@ -209,19 +209,22 @@ That cannot be tested here, because the Playwright tests in [console.spec.js](..
 ### Configuration in Production
 - The service and the job share these settings, set by [cloud_run.py](../scripts/cloud_run.py) on every deploy:
 
-| Variable                   | Value                                                                                  | Source          |
-| :------------------------- | :------------------------------------------------------------------------------------- | :-------------- |
-| `HISCORES_ENVIRONMENT`     | `production`                                                                           | Plain variable. |
-| `HISCORES_BASE_URL`        | `https://hiscores.pellicciotta.com/api`                                                | Plain variable. |
-| `HISCORES_AUTH_BASE_URL`   | `https://auth.pellicciotta.com`                                                        | Plain variable. |
-| `HISCORES_AUTH_APP_NAME`   | `hiscores`, the name that the web app sends to Auth.                                   | Plain variable. |
-| `HISCORES_DB_USER`         | `hiscores`                                                                             | Plain variable. |
-| `HISCORES_DB_JDBC_URL`     | `jdbc:mariadb://localhost/hiscores?localSocket=/cloudsql/{{instance-connection-name}}` | Plain variable. |
-| `HISCORES_DB_PASSWORD`     | Password of the database user.                                                         | Secret Manager. |
-| `HISCORES_AUTH_APP_SECRET` | Secret of the relying party `hiscores` in Auth.                                        | Secret Manager. |
+| Variable                   | Value                                                                                                               | Source          |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------------ | :-------------- |
+| `HISCORES_ENVIRONMENT`     | `production`                                                                                                        | Plain variable. |
+| `HISCORES_BASE_URL`        | `https://hiscores.pellicciotta.com/api`                                                                             | Plain variable. |
+| `HISCORES_AUTH_BASE_URL`   | `https://auth.pellicciotta.com`                                                                                     | Plain variable. |
+| `HISCORES_AUTH_APP_NAME`   | `hiscores`, the name that the web app sends to Auth.                                                                | Plain variable. |
+| `HISCORES_DB_USER`         | `hiscores`                                                                                                          | Plain variable. |
+| `HISCORES_DB_JDBC_URL`     | `jdbc:mariadb://localhost/hiscores?localSocket=/cloudsql/{{instance-connection-name}}&allowPublicKeyRetrieval=true` | Plain variable. |
+| `HISCORES_DB_PASSWORD`     | Password of the database user.                                                                                      | Secret Manager. |
+| `HISCORES_AUTH_APP_SECRET` | Secret of the relying party `hiscores` in Auth.                                                                     | Secret Manager. |
 
 - Cloud Run mounts the Cloud SQL instance as the Unix socket `/cloudsql/pellicciotta-apps:europe-west1:db-1`.
   MariaDB Connector/J reaches a Unix socket through JNA, so the server declares `net.java.dev.jna:jna`, and its start script passes `--enable-native-access=ALL-UNNAMED`.
+- `allowPublicKeyRetrieval=true` lets the driver sign in when the cache of `caching_sha2_password` is empty.
+  Without it, every new connection fails with "RSA public key is not available client side" after the database restarts.
+  The connection to Cloud SQL is encrypted, so the key cannot be replaced on the way.
 - Secret bindings use the version `latest`, which a new revision resolves when it starts.
   After rotating a secret, deploy again or create a new revision, because running instances keep the old value.
 - The service runs as `hiscores-api-service@pellicciotta-apps.iam.gserviceaccount.com` with `roles/cloudsql.client` and `roles/secretmanager.secretAccessor` on its two secrets only.
@@ -260,9 +263,10 @@ python scripts/devops.py deploy v{{version}}
 It asks you to type `deploy v{{version}}`, then works from a temporary worktree of the tag and stops at the first failing step:
 1. `gradlew :server:dockerBuildContext` stages the Dockerfile and the installed distribution in `server/build/docker`.
 2. Cloud Build builds and pushes the image, and the image also gets the tag `latest`.
-3. The job `hiscores-upgrade` is deployed with the new image and executed with `--wait`; a failed upgrade stops the deploy while the previous revision keeps serving.
-4. The service is deployed, and all traffic goes to the new revision.
-5. The check polls `GET /api/status` for up to a minute until it reports the deployed version, `running`, and `connected`.
+3. The plain variables are written to `server/build/cloud-run-environment.yaml`, which both `gcloud` deploys read.
+4. The job `hiscores-upgrade` is deployed with the new image and executed with `--wait`; a failed upgrade stops the deploy while the previous revision keeps serving.
+5. The service is deployed, and all traffic goes to the new revision.
+6. The check polls `GET /api/status` for up to a minute until it reports the deployed version, `running`, and `connected`.
 
 When the check fails, the deploy pins the traffic to the previous revision again.
 The schema upgrade stays applied, because `upgrade-repository` keeps existing data.

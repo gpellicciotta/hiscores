@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import cloud_run
@@ -45,7 +46,7 @@ def test_environment_variables_configure_production_without_any_secret():
     assert env["HISCORES_AUTH_APP_NAME"] == "hiscores"
     assert env["HISCORES_DB_USER"] == "hiscores"
     assert env["HISCORES_DB_JDBC_URL"] == (
-        "jdbc:mariadb://localhost/hiscores?localSocket=/cloudsql/pellicciotta-apps:europe-west1:db-1"
+        "jdbc:mariadb://localhost/hiscores?localSocket=/cloudsql/pellicciotta-apps:europe-west1:db-1&allowPublicKeyRetrieval=true"
     )
     assert not set(env) & set(cloud_run.secret_bindings())
 
@@ -57,20 +58,29 @@ def test_secrets_bind_the_latest_secret_manager_version_by_name():
     }
 
 
-def test_environment_variables_are_comma_separated_without_shell_metacharacters():
-    assert cloud_run.format_environment_variables({"A": "1", "B": "x:y?z=1"}) == "A=1,B=x:y?z=1"
-    assert "|" not in cloud_run.format_environment_variables()
-    assert "^" not in cloud_run.format_environment_variables()
+def test_environment_file_holds_every_variable_unchanged_as_text(tmp_path):
+    path = cloud_run.write_environment_file(tmp_path)
+
+    assert path == tmp_path / cloud_run.ENVIRONMENT_FILE
+    written = json.loads(path.read_text(encoding="utf-8"))
+    assert written == cloud_run.environment_variables()
+    assert all(isinstance(value, str) for value in written.values())
 
 
-def test_environment_variables_reject_values_that_a_shell_or_the_list_would_misread():
-    for value in ("1,2", "a|b", "a^b", "a&b", "a b", "50%"):
-        try:
-            cloud_run.format_environment_variables({"A": value})
-        except ValueError as error:
-            assert "A" in str(error)
-        else:
-            raise AssertionError(value)
+def test_deploy_commands_read_the_environment_file_and_hold_no_shell_metacharacter():
+    for argv in (cloud_run.build_deploy_service_cmd(GCLOUD, IMAGE), cloud_run.build_deploy_job_cmd(GCLOUD, IMAGE)):
+        assert f"--env-vars-file={cloud_run.ENVIRONMENT_FILE}" in argv
+        assert not any(arg.startswith("--set-env-vars") for arg in argv)
+        assert not set("".join(argv)) & set('|&<>^%"')
+
+
+def test_environment_file_step_writes_into_the_deploy_root(tmp_path):
+    steps = cloud_run.build_deploy_steps(GCLOUD, "0.2.0", DeployState())
+    step = next(step for step in steps if step.name == "write the environment variables")
+    context = type("Context", (), {"project": FakeProject(), "version": "0.2.0", "logger": Logger(), "root": tmp_path})()
+
+    assert step.action(context) is True
+    assert (tmp_path / cloud_run.ENVIRONMENT_FILE).is_file()
 
 
 def test_service_command_deploys_the_image_with_cloud_sql_secrets_and_the_service_port():
@@ -87,7 +97,6 @@ def test_service_command_deploys_the_image_with_cloud_sql_secrets_and_the_servic
     assert option(argv, "--set-secrets=") == (
         "--set-secrets=HISCORES_DB_PASSWORD=HISCORES_DB_PASSWORD:latest,HISCORES_AUTH_APP_SECRET=HISCORES_AUTH_APP_SECRET:latest"
     )
-    assert option(argv, "--set-env-vars=").startswith("--set-env-vars=HISCORES_ENVIRONMENT=production,")
 
 
 def test_job_command_runs_upgrade_repository_with_the_same_image_and_secrets():
@@ -121,6 +130,7 @@ def test_deploy_steps_build_push_migrate_then_deploy_in_order():
         "build the Docker context",
         "build and push the container image",
         "tag the image as latest",
+        "write the environment variables",
         "deploy the upgrade job",
         "migrate the production database",
         "record the active revision",
