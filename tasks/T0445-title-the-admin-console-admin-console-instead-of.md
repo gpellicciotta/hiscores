@@ -53,3 +53,6 @@ See the technical spec for the places and tests.
 - [2026-12-13] **[Verify]**
   Red phase: console.spec.js failed 4 of 18 runs with Expected Admin Console, Received Hiscores Admin, as recorded in validation-proof.md.
 
+- [2026-12-13] **[Implement]**
+  Set TITLE in admin/js/main.js and the title and noscript text in admin/index.html to Admin Console.
+
