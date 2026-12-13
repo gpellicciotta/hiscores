@@ -56,3 +56,6 @@ See the technical spec for the places and tests.
 - [2026-12-13] **[Implement]**
   Set TITLE in admin/js/main.js and the title and noscript text in admin/index.html to Admin Console.
 
+- [2026-12-13] **[Doc]**
+  Updated the brand in admin-spec.md and ui-wireframes.html, and added one FrontEnd entry to CHANGELOG.md.
+
