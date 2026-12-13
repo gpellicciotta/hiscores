@@ -44,3 +44,6 @@ See the technical spec for the places and tests.
   Completion validation found 1 errors; pending fix turn 1 of 2.
   - TF020.
 
+- [2026-12-13] **[Read]**
+  Read the technical spec, admin/js/main.js, admin/index.html, and how the shared console frame renders the brand and document title.
+
