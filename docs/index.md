@@ -10,6 +10,7 @@ Documentation for the Hiscores service, web application, and Admin Console.
 - [LICENSE.md](../LICENSE.md): MIT open-source license.
 - [requirements.md](requirements.md): Functional requirements (`R1`-`R9`, `R17`-`R18`), technical requirements (`R10`-`R16`), and non-goals.
 - [devops.md](devops.md): Development setup, testing, versioning, and deployment procedures.
+- [implementor-faq.md](implementor-faq.md): Answers to questions about how and why Hiscores works the way it does.
 
 ---
 
