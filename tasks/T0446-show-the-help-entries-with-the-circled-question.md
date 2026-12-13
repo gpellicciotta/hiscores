@@ -5,9 +5,9 @@ session: claude-20261213-33a842
 needs: []
 branch: task/T0446-show-the-help-entries-with-the-circled-question
 worktree: .plan/work/T0446-show-the-help-entries-with-the-circled-question
-status: active
+status: completed
 started_at: "2026-12-13T08:57:21Z"
-ended_at: —
+ended_at: "2026-12-13T09:08:19Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 1
 review_requested_at: "2026-12-13T09:06:54Z"
 reviewed_by: "@codex"
 review_session: codex-20261213-03ceb1
+completion-commit: 44096c7b65143e26eac156feb28c0419cf95ddc1
 ---
 # T0446: Show the Help entries with the circled question mark that Todos uses
 
@@ -73,4 +74,7 @@ See the technical spec for the cause, the glyph, and the tests.
 - [2026-12-13] **[Review]**
   Round 1 approved by @codex: Approved.
   - Findings: [review-findings-1.md](T0446-show-the-help-entries-with-the-circled-question/review-findings-1.md).
+
+- [2026-12-13] **[Complete]**
+  Task completed successfully.
 
