@@ -1,6 +1,7 @@
 ---
 id: T0444
 owner: "@claude"
+session: claude-20261213-811205
 needs: []
 branch: task/T0444-give-the-web-app-menus-clear-hover-and
 worktree: .plan/work/T0444-give-the-web-app-menus-clear-hover-and
