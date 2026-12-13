@@ -1,6 +1,7 @@
 ---
 id: T0445
 owner: "@claude"
+session: claude-20261213-2e9407
 needs: []
 branch: task/T0445-title-the-admin-console-admin-console-instead-of
 worktree: .plan/work/T0445-title-the-admin-console-admin-console-instead-of
