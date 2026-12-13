@@ -5,9 +5,9 @@ session: claude-20261213-2e9407
 needs: []
 branch: task/T0445-title-the-admin-console-admin-console-instead-of
 worktree: .plan/work/T0445-title-the-admin-console-admin-console-instead-of
-status: active
+status: completed
 started_at: "2026-12-13T08:51:38Z"
-ended_at: —
+ended_at: "2026-12-13T08:57:01Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 1
 review_requested_at: "2026-12-13T08:56:07Z"
 reviewed_by: "@codex"
 review_session: codex-20261213-9d22e8
+completion-commit: 41dba46fbe9b25fb4a866ac0aa4ff6a0dcb49925
 ---
 # T0445: Title the Admin Console "Admin Console" instead of "Hiscores Admin"
 
@@ -71,4 +72,7 @@ See the technical spec for the places and tests.
 - [2026-12-13] **[Review]**
   Round 1 approved by @codex: [Decided]** Approved.
   - Findings: [review-findings-1.md](T0445-title-the-admin-console-admin-console-instead-of/review-findings-1.md).
+
+- [2026-12-13] **[Complete]**
+  Task completed successfully.
 
