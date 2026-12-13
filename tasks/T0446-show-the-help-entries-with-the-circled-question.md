@@ -55,3 +55,6 @@ See the technical spec for the cause, the glyph, and the tests.
   Completion validation found 1 errors; pending fix turn 1 of 2.
   - TF020.
 
+- [2026-12-13] **[Read]**
+  Read the technical spec and the LOCAL_ICONS and localGlyph code that T0444 added to shell.js and view-actions.js.
+
