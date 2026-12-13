@@ -42,3 +42,9 @@ See the technical spec for the cause, the glyph, and the tests.
 - [2026-12-13] **[Doc]**
   Corrected the wireframe help glyph, noted the local glyph in the style guide, and added a FrontEnd changelog entry.
 
+- [2026-12-13] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 6.
+  - Lines touched: 39.
+  - Reopenings: 0.
+
