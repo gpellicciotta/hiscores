@@ -61,3 +61,7 @@ See the technical spec for the causes, values, and tests.
   - Lines touched: 346.
   - Reopenings: 0.
 
+- [2026-12-13] **[Verify]**
+  Completion validation found 1 errors; pending fix turn 1 of 2.
+  - TF020.
+
