@@ -11,15 +11,23 @@ review: agent
 preview: none
 protocol: standard
 ---
-# T0444: Give the web app menus clear hover and link styles, use the Auth shield for Admin Console, and reorder the Settings cards
+# T0444: Polish the web app menus, the Admin Console icon, and the Settings card order
 
 ## Goals
-Give the web app menus clear hover and link styles, use the Auth shield for Admin Console, and reorder the Settings cards.
+Make the hover state of menu items as clear as in Todos.
+Show links and buttons in the three-dot menus in the same style, without underlines.
+Use the shield icon of Auth for the Admin Console entries.
+Show the Account card first in Settings and the Danger zone last.
+See the technical spec for the causes, values, and tests.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0444.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec, `shell.js`, `view-actions.js`, `account.js`, and the vendored `menu.css`.
+- [ ] **[Implement]** Add the failing unit and e2e tests of the technical spec.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Change the menu styles, the Admin Console icon, and the Settings card order.
+- [ ] **[Verify]**    Run all web app tests and the design check.
+- [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
+- [ ] **[Doc]**       Update the style guide, the wireframes, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log

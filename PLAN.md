@@ -2,6 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
+- [ ] T0444 Polish the web app menus, the Admin Console icon, and the Settings card order
 - [ ] T0445 Title the Admin Console "Admin Console" instead of "Hiscores Admin"
 - [x] T0443 [owner: @claude, session: claude-20261212-3ca399] [protocol: adhoc] Keep the focus in place when the recycle bin redraws while a row question is open.
 - [x] T0442 Add an invented review dataset and a devops review command that starts a local instance preloaded with it.
