@@ -14,9 +14,11 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 995.8, input: 198, output: 59098, cache_read: 14570507, cache_write: 203685}
 work_duration: 990.7
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-13T08:49:48Z"
+reviewed_by: "@codex"
+review_session: codex-20261213-e8c7f4
 ---
 # T0444: Polish the web app menus, the Admin Console icon, and the Settings card order
 
@@ -35,7 +37,7 @@ See the technical spec for the causes, values, and tests.
 - [x] **[Verify]**    Run all web app tests and the design check.
 - [x] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
 - [x] **[Doc]**       Update the style guide, the wireframes, and `CHANGELOG.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-13] **[Doc]**
@@ -82,4 +84,8 @@ See the technical spec for the causes, values, and tests.
 
 - [2026-12-13] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-13] **[Review]**
+  Round 1 approved by @codex: The changes meet the task goals.
+  - Findings: [review-findings-1.md](T0444-give-the-web-app-menus-clear-hover-and/review-findings-1.md).
 
